@@ -10,6 +10,19 @@ OwnRecall aims to let any authorized agent answer **“640 px was approved and i
 
 > **Project stage — design and research.** This repository contains runnable experiments and a proposed architecture. The application, importers and MCP service are planned. The 36 source groups in the inventory describe upstream formats and integration targets. No personal account is needed to run the experiments.
 
+## Replay a source without sharing any data
+
+The [P0 input contract](docs/input-v1.md) is ready to test. Use Node.js 24.12 or later in the 24.x line and npm from the repository root.
+
+~~~sh
+npm ci --ignore-scripts
+npm run check
+~~~
+
+This checks the types, JSON Schemas and replay rules, then processes nine synthetic cases across six input formats. A truncated log should stop at the last complete record. A denied page should stay unread. Look for three intentionally incomplete cases and six complete ones.
+
+[Channel registry](fixtures/v1/channels.tsv) · [Fixture inputs](packages/replay/src/fixtures.ts) · [24 cross-source questions](fixtures/v1/questions.jsonl) · [P0 report (中文)](docs/p0.zh-CN.md)
+
 ## Try the evidence checks
 
 From the repository root, use Python 3.12 with SQLite FTS5. Both scripts use synthetic records, run offline and require only the standard library.

@@ -1,0 +1,300 @@
+{
+  "chat": {
+    "plan": {
+      "binding": {
+        "vault": "test",
+        "account": "alice",
+        "profile": "default",
+        "device": "lab",
+        "channel": "tree",
+        "provider": "chatgpt"
+      },
+      "scan": "chat-01",
+      "policyEpoch": 1,
+      "manifest": {
+        "protocol": "ownrecall.input/1",
+        "connector": "synthetic/chat",
+        "version": "1.0.0",
+        "format": "tree",
+        "deletion": "unknown",
+        "fidelity": "projection",
+        "network": "none",
+        "unsupported": [
+          "metadata"
+        ],
+        "cursorUnit": "rows"
+      }
+    },
+    "receipt": {
+      "key": "dc9838ea947b090852497defd7ff2b231d4167b3370d7a19384dcaf0f8e87c28",
+      "digest": "4827f9ba239dcd91e8b88bf31af45ff08b74b14e1e03484a8c1b8a2f1e6193c7",
+      "next": 4,
+      "state": "complete"
+    }
+  },
+  "log": {
+    "plan": {
+      "binding": {
+        "vault": "test",
+        "account": "alice",
+        "profile": "default",
+        "device": "lab",
+        "channel": "jsonl",
+        "provider": "dsh"
+      },
+      "scan": "log-01",
+      "policyEpoch": 1,
+      "manifest": {
+        "protocol": "ownrecall.input/1",
+        "connector": "synthetic/log",
+        "version": "1.0.0",
+        "format": "jsonl",
+        "deletion": "unknown",
+        "fidelity": "projection",
+        "network": "none",
+        "unsupported": [
+          "metadata"
+        ],
+        "cursorUnit": "bytes"
+      }
+    },
+    "receipt": {
+      "key": "e0af2f4ad21e2b2fb9118c7a0a7605047b709f14f25caf5def261a57128898a9",
+      "digest": "bce92edb3460e4b7757dcbad9e51584663d8e8faa689e59cd8ce1f3389a07a23",
+      "next": 140,
+      "state": "incomplete"
+    }
+  },
+  "frames": {
+    "plan": {
+      "binding": {
+        "vault": "test",
+        "account": "alice",
+        "profile": "default",
+        "device": "lab",
+        "channel": "zstd-jsonl",
+        "provider": "dsh"
+      },
+      "scan": "frames-01",
+      "policyEpoch": 1,
+      "manifest": {
+        "protocol": "ownrecall.input/1",
+        "connector": "synthetic/frames",
+        "version": "1.0.0",
+        "format": "zstd-jsonl",
+        "deletion": "unknown",
+        "fidelity": "projection",
+        "network": "none",
+        "unsupported": [
+          "metadata"
+        ],
+        "cursorUnit": "bytes"
+      }
+    },
+    "receipt": {
+      "key": "15e892eeda9110f6fb996628585404c67b88c084717c65c1090948524bf37870",
+      "digest": "111c679b4dff2404a709088f564df335c8a82f07cd0b817c2a69259a5d5666fb",
+      "next": 244,
+      "state": "incomplete"
+    }
+  },
+  "db": {
+    "plan": {
+      "binding": {
+        "vault": "test",
+        "account": "alice",
+        "profile": "default",
+        "device": "lab",
+        "channel": "sqlite",
+        "provider": "synthetic-sqlite"
+      },
+      "scan": "db-01",
+      "policyEpoch": 1,
+      "manifest": {
+        "protocol": "ownrecall.input/1",
+        "connector": "synthetic/db",
+        "version": "1.0.0",
+        "format": "sqlite",
+        "deletion": "unknown",
+        "fidelity": "projection",
+        "network": "none",
+        "unsupported": [
+          "metadata"
+        ],
+        "cursorUnit": "rows"
+      }
+    },
+    "receipt": {
+      "key": "37f3270ba39556585b4680cb8f02e2c541e5fa50b47499bd12aa402cdce3512a",
+      "digest": "d537cd76d2f1271560f2020402fa3af32cb413cefe25975bb39809ddfcaa502e",
+      "next": 2,
+      "state": "complete"
+    }
+  },
+  "mail": {
+    "plan": {
+      "binding": {
+        "vault": "test",
+        "account": "alice",
+        "profile": "default",
+        "device": "lab",
+        "channel": "export",
+        "provider": "synthetic-mail"
+      },
+      "scan": "mail-01",
+      "policyEpoch": 1,
+      "manifest": {
+        "protocol": "ownrecall.input/1",
+        "connector": "synthetic/mail",
+        "version": "1.0.0",
+        "format": "export",
+        "deletion": "unknown",
+        "fidelity": "projection",
+        "network": "none",
+        "unsupported": [
+          "metadata",
+          "attachments"
+        ],
+        "cursorUnit": "rows"
+      }
+    },
+    "receipt": {
+      "key": "0d8831a51ed40b755e8d966343d96f08d62af1b748291c8abc01500eb6ce975c",
+      "digest": "cc7dbbd7f0dc367aba53557ffb36b2d76702c5a07bc988cdb8ce0e9ea08c7e77",
+      "next": 3,
+      "state": "complete"
+    }
+  },
+  "test": {
+    "plan": {
+      "binding": {
+        "vault": "test",
+        "account": "alice",
+        "profile": "default",
+        "device": "lab",
+        "channel": "export",
+        "provider": "synthetic-sheet"
+      },
+      "scan": "test-01",
+      "policyEpoch": 1,
+      "manifest": {
+        "protocol": "ownrecall.input/1",
+        "connector": "synthetic/test",
+        "version": "1.0.0",
+        "format": "export",
+        "deletion": "unknown",
+        "fidelity": "projection",
+        "network": "none",
+        "unsupported": [
+          "metadata"
+        ],
+        "cursorUnit": "rows"
+      }
+    },
+    "receipt": {
+      "key": "beba6c9d5a5cf30ab7fc0a0dd10a3f0dfc27cf8da05aa67656ab6cfeda0037d5",
+      "digest": "4523b3209a8e88c646234ad012b5d3822d300c4de88d667cdcd883999a5c3469",
+      "next": 2,
+      "state": "complete"
+    }
+  },
+  "repo": {
+    "plan": {
+      "binding": {
+        "vault": "test",
+        "account": "alice",
+        "profile": "default",
+        "device": "lab",
+        "channel": "export",
+        "provider": "synthetic-git"
+      },
+      "scan": "repo-01",
+      "policyEpoch": 1,
+      "manifest": {
+        "protocol": "ownrecall.input/1",
+        "connector": "synthetic/repo",
+        "version": "1.0.0",
+        "format": "export",
+        "deletion": "unknown",
+        "fidelity": "projection",
+        "network": "none",
+        "unsupported": [
+          "metadata"
+        ],
+        "cursorUnit": "rows"
+      }
+    },
+    "receipt": {
+      "key": "fa64353bfb2d65156874ed7a852e778c673ce15b6f499c9d6590117bfac2b631",
+      "digest": "e9b4f590d3989af3f9c7facce7ae027e3012e8bee623a87787d9e5efd1437176",
+      "next": 2,
+      "state": "complete"
+    }
+  },
+  "cal": {
+    "plan": {
+      "binding": {
+        "vault": "test",
+        "account": "alice",
+        "profile": "default",
+        "device": "lab",
+        "channel": "export",
+        "provider": "synthetic-calendar"
+      },
+      "scan": "cal-01",
+      "policyEpoch": 1,
+      "manifest": {
+        "protocol": "ownrecall.input/1",
+        "connector": "synthetic/cal",
+        "version": "1.0.0",
+        "format": "export",
+        "deletion": "unknown",
+        "fidelity": "projection",
+        "network": "none",
+        "unsupported": [
+          "metadata"
+        ],
+        "cursorUnit": "rows"
+      }
+    },
+    "receipt": {
+      "key": "63afe78efe7b27a1e7896edf1660c35a5885a18a7b10002a594dbf8ab3ba25dc",
+      "digest": "6f965f4804354a31f633b69b2293539ee23be87a68e7a4f8db3f180557d7720a",
+      "next": 2,
+      "state": "complete"
+    }
+  },
+  "web": {
+    "plan": {
+      "binding": {
+        "vault": "test",
+        "account": "alice",
+        "profile": "default",
+        "device": "lab",
+        "channel": "mock-page",
+        "provider": "synthetic-web"
+      },
+      "scan": "web-01",
+      "policyEpoch": 1,
+      "manifest": {
+        "protocol": "ownrecall.input/1",
+        "connector": "synthetic/web",
+        "version": "1.0.0",
+        "format": "mock-page",
+        "deletion": "unknown",
+        "fidelity": "projection",
+        "network": "none",
+        "unsupported": [
+          "metadata"
+        ],
+        "cursorUnit": "pages"
+      }
+    },
+    "receipt": {
+      "key": "6eba16280c1a4c4b97fb4a13c109265a328e178398a423e810218cbaaebff1c0",
+      "digest": "c68ee85b6da5dedcb99388f0f166a3175b85d8983d01c1cc8b58a8079fe67c9f",
+      "next": 1,
+      "state": "incomplete"
+    }
+  }
+}

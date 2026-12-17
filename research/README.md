@@ -2,6 +2,16 @@
 
 Run the first two experiments offline with Python 3.12 and SQLite FTS5. For the optional adapter tests, work from a separate directory with the pinned upstream revisions. The shell script executes upstream code. Use a disposable environment with no personal files or credentials.
 
+## Comparing the P0 projection
+
+After installing the root npm dependencies, run the command below from the repository root. Use the pinned checkout described below. The comparison reads 58 expected JSON outputs as data, verifies each blob and compares the resulting receipt with [projection.tsv](evidence/projection.tsv). Run the original adapter suite separately to verify how these outputs were produced.
+
+~~~sh
+npm run compare:upstream -- /path/to/hstry
+~~~
+
+The projection preserves role, text, native conversation ID and available message times. Message IDs are fixture positions. It does not certify branch fidelity, attachments, tool details or incremental import. See [input v1](../docs/input-v1.md) and [the channel inventory](../fixtures/v1/channels.tsv).
+
 ## 复现范围
 
 本目录保存完整的本轮复现脚本和固定版本日志。它只处理合成夹具。未运行任何个人账号同步、浏览器登录、Rust 守护进程、完整记忆框架或真实模型评测。两个上游项目及其他开源项目的源码不随仓库分发。

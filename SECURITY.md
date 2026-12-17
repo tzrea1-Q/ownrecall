@@ -10,6 +10,7 @@ A private report should include the affected commit, environment, impact and a m
 
 ## Running experiments
 
+- Node replay is limited to repository fixtures. Its in-memory session cannot authenticate a caller or persist a revocation. Never point the fixture readers at a live archive.
 - The two Python demonstrations construct their data in memory. Their access checks illustrate proposed rules. They do not secure a real archive.
 - Optional compatibility tests execute upstream programs. Review the pinned code and run in an isolated, disposable environment without personal files, credentials or network access after setup.
 - The compatibility wrapper and Git ignore patterns do not provide process isolation.

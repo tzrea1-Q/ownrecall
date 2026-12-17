@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "binding": {
+      "type": "object",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+        },
+        "account": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+        },
+        "device": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+        },
+        "channel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+        }
+      },
+      "required": [
+        "vault",
+        "provider",
+        "account",
+        "device",
+        "profile",
+        "channel"
+      ],
+      "additionalProperties": false
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "const": "ownrecall.input/1"
+        },
+        "connector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "tree",
+            "jsonl",
+            "zstd-jsonl",
+            "sqlite",
+            "export",
+            "mock-page"
+          ]
+        },
+        "cursorUnit": {
+          "type": "string",
+          "enum": [
+            "bytes",
+            "rows",
+            "pages"
+          ]
+        },
+        "deletion": {
+          "type": "string",
+          "enum": [
+            "unknown",
+            "explicit"
+          ]
+        },
+        "fidelity": {
+          "type": "string",
+          "enum": [
+            "projection",
+            "native"
+          ]
+        },
+        "unsupported": {
+          "maxItems": 7,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "attachments",
+              "branch",
+              "content",
+              "role",
+              "time",
+              "metadata",
+              "relation"
+            ]
+          }
+        },
+        "network": {
+          "type": "string",
+          "const": "none"
+        }
+      },
+      "required": [
+        "protocol",
+        "connector",
+        "version",
+        "format",
+        "cursorUnit",
+        "deletion",
+        "fidelity",
+        "unsupported",
+        "network"
+      ],
+      "additionalProperties": false
+    },
+    "scan": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+    },
+    "policyEpoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "binding",
+    "manifest",
+    "scan",
+    "policyEpoch"
+  ],
+  "additionalProperties": false
+}

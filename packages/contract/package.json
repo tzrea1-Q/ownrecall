@@ -1,0 +1,11 @@
+{
+  "name": "@ownrecall/contract",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "zod": "3.25.76"
+  }
+}

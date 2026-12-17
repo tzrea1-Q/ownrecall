@@ -1,6 +1,6 @@
 # OwnRecall roadmap
 
-The current repository is a research snapshot. Milestones below describe acceptance criteria. The [design review](docs/design.zh-CN.md) records the rationale and alternatives.
+The [P0 protocol and replay suite](docs/input-v1.md) are available. The next milestone is durable evidence storage. Milestones below describe acceptance criteria. The [design review](docs/design.zh-CN.md) records the rationale and alternatives.
 
 ## First handoff
 
@@ -15,7 +15,7 @@ A project chat proposes an 800 px thumbnail. An email approves 640 px. A CSV rec
 
 | Stage | Scope | Exit test |
 | --- | --- | --- |
-| P0 · Inputs | Freeze the connector contract and collect synthetic cases for trees, logs, snapshots and exports. | Each fixture declares identities, expected losses and unsupported fields. Record at least 20 cross-source questions. |
+| P0 · Inputs | [Input v1](docs/input-v1.md) and [47 registered channels](fixtures/v1/channels.tsv) | [Nine synthetic cases](packages/replay/src/fixtures.ts) declare source identity and loss expectations. [24 questions](fixtures/v1/questions.jsonl) include required and excluded references. |
 | P1 · Evidence | Build a local store for revisions, references, branches, source receipts and grants. | Replay after interruption, recover from a backup and verify all citations. Revoked material stays hidden. |
 | P2 · Preview | Target 15 source groups plus Markdown, CSV, Git, EML and ICS. Add a read-only agent interface. | Run the first handoff and a calendar rescheduling case. Publish exact supported formats, versions and channels. |
 | P3 · Memory | Compare lexical, hybrid and time-aware retrieval. Add correction and review. | Reproduce the first 100 questions with fixed budgets. Separate retrieval errors from answer errors. |

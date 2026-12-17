@@ -12,15 +12,17 @@ The most useful early contribution is a small, reproducible example of a memory 
 
 ## Check a change
 
-Use Python 3.12 with SQLite FTS5 and run these commands from the repository root.
+Use Node.js 24.12+ (24.x), npm and Python 3.12 with SQLite FTS5. Run these commands from the repository root.
 
 ~~~sh
+npm ci --ignore-scripts
+npm run check
 python3 -m unittest discover -s tests -v
 python3 research/repro/evidence_probe.py
 git diff --check
 ~~~
 
-The fast suite checks the source inventory, evidence records, local Markdown links and memory rules. The larger synthetic experiment reports timings that vary by machine. See [research](research/README.md) for optional upstream replays.
+[Input v1](docs/input-v1.md) explains schema updates and replay invariants. Add a negative test for any new loss or cursor behavior. The Python suite checks the source inventory, evidence records, local Markdown links and memory rules. The larger synthetic experiment reports timings that vary by machine. See [research](research/README.md) for optional upstream replays.
 
 ## Protect contributors and users
 

@@ -1,0 +1,24 @@
+{
+  "name": "ownrecall",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.12 <25"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "replay": "node packages/replay/src/check.ts",
+    "check": "npm run typecheck && npm run schema && npm test && npm run replay",
+    "compare:upstream": "node packages/replay/src/upstream.ts",
+    "schema": "node packages/contract/src/export.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.19",
+    "typescript": "5.9.3"
+  }
+}
