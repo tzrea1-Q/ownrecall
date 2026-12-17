@@ -36,11 +36,15 @@ npm run --silent preview -- remember "$work/db" demo writing "$work/proposal.jso
 npm run --silent preview -- recall "$work/db" demo writing theme
 ~~~
 
-The approval token binds the store stamp, task and proposal. It does not authenticate the operator. A write between preview and commit requires a fresh preview. Never auto-approve a token from imported content. Delete disposable files and browser downloads when finished. No automated deletion, remote service or model is involved.
+The approval token binds the store stamp, task and proposal. It does not authenticate the operator. A write between preview and commit requires a fresh preview. Never auto-approve a token from imported content. Delete disposable files and browser downloads when finished. The default flow uses local rules. There is no automated deletion or remote service.
 
 The default page selects explicit phrases and possible corrections in user text blocks. Review a flagged change with the original and the previous approved ID from `recall`. The page leaves its type blank. Enter the ID to retire, or explicitly choose to keep both records independently. The latter can produce a conflict. Only the owner-approved `replaces` array changes the ledger. This UI check does not infer or enforce a relationship for hand-written JSON.
 
 Questions, conditional wording and fenced code are suppressed by heuristics. A missing suggestion can leave an old fact in use. Use a fresh output filename and append `--manual` to the review command to include unclassified user passages. Pick the type yourself. The page inspects up to 25 matching user-text records and 16 candidates per record, showing up to 50 quotes. It splits on newlines and selected punctuation and skips passages over 512 UTF-16 units. A match can yield other passages in the same record. The programmatic `pin` helper can select a shorter contiguous range. Imported roles can be wrong. A missing suggestion must not be treated as evidence that nothing changed.
+
+### Optional intent classification
+
+Append `--semantic` to `review` to add the offline classifier. Use only one mode per page. Model-only candidates require an explicit type for assertions. For a possible withdrawal, inspect the old ID with `recall`, select the effective time and explicitly confirm the retirement target. The exported withdrawal carries the exact evidence anchor. Both preview and commit validate it. Discard a mistaken action suggestion and re-open with `--manual` to record a different interpretation. Owner-written withdrawals without an anchor remain valid. See the [measured limitations](p32.zh-CN.md).
 
 ## Correct, withdraw and read history
 
@@ -70,7 +74,11 @@ For an unconfirmed clue use `search_evidence` with `{"query":"theme","mode":"per
 
 This opt-in ranking is for finding statements, including ones that may be obsolete. A scope authorizing the whole source still permits other literal searches and reads. A candidate is not an approved answer, nor is a missing hit proof that nothing changed. Use `get_context` on an approved topic to evaluate conflicts, effective time and current permission. Use the default search for documents, code, tool output and messages from other roles.
 
+Use `"mode":"semantic"` to apply the same experimental intent filter to those lexical results. This can also return `candidate: "withdrawal"`. All three candidate labels are untrusted leads. The classifier cannot expand source grants, search unseen paraphrases or affect approved state.
+
 ## Verify an authorized export locally
+
+For the [interactive pilot](first-run.zh-CN.md), use `node packages/preview/src/pilot-cli.ts --doctor` and then `--demo` in a checkout with dependencies installed. Run without arguments in a private terminal for one authorized snapshot. Enable `--save` only from a private directory to create an exclusive summary. The packaged equivalent is `node pilot.mjs`. The original non-interactive tools remain available below.
 
 ~~~sh
 npm run --silent preview -- report chatgpt unknown /private/path/conversations.json

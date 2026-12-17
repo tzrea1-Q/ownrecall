@@ -39,3 +39,6 @@ dist/
 # Private offline review output
 review.html
 proposal.json
+
+# Optional local validation summary
+ownrecall-pilot.json

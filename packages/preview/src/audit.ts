@@ -71,7 +71,7 @@ export function audit(format: Format, bytes: Buffer) {
 // No free-form input fields. A report is local evidence for later review,
 // never an automatic promotion from synthetic support to real-world support.
 const supported = ["chatgpt", "dsh", "codex", "claude-code", "opencode"] as const;
-function validate(format: string, release: string): asserts format is typeof supported[number] {
+export function validate(format: string, release: string): asserts format is typeof supported[number] {
   check(supported.some(f => f === format), "unsupported report format");
   check(/^(?:unknown|[0-9]{1,4}\.[0-9]{1,3}(?:\.[0-9]{1,4})?)$/.test(release), "numeric release required");
 }
@@ -81,7 +81,7 @@ export function report(format: Format, bytes: Buffer, release: string) {
   return aggregate(audit(format,bytes),release);
 }
 
-function aggregate(summary: ReturnType<typeof audit>, release: string) {
+export function aggregate(summary: ReturnType<typeof audit>, release: string) {
   const { format } = summary;
   const kib = (n: number) => Math.ceil(n / 1024);
   return {

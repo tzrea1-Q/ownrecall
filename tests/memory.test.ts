@@ -223,3 +223,58 @@ test("location changes and replacements surface without accepting plans or repor
     ["档案已移至五层。",true,undefined], ["The red folder has replaced the green one.",true,undefined],
   ]);
 });
+
+test("opt-in semantic review separates withdrawal from replacement and rechecks its quote", t => {
+  const { v, load, write, recall, dir } = setup(t);
+  const first=write(load("a","我偏好蓝色主题。").value);
+  const {s,row}=load("b","上次记录🖊️。  我撤回之前的主题偏好。");
+  assert.equal(suggest(s,row).length,0);
+  const edits=suggest(s,row,"semantic");
+  assert.equal(edits.length,1);
+  const edit=edits[0]!;
+  assert(edit.update && edit.withdrawal && edit.inferred && edit.kind===undefined);
+  const stamp=v.stamp();
+  const path=join(dir,"withdraw.html");
+  assert.equal(reviewPage(v,"test",s,"主题",path,"semantic").candidates,1);
+  assert.equal(v.stamp(),stamp);
+  const call=session(v,config);
+  const search=call("search_evidence",{query:"主题",mode:"semantic"});
+  assert("results" in search);
+  const hit=search.results[0]!;
+  assert("candidate" in hit && hit.candidate==="withdrawal");
+  const slice=call("read_evidence",{ref:hit.ref,offset:hit.offset,length:hit.preview.length});
+  assert("text" in slice && slice.text===edit.text);
+  const value={action:"withdraw",topic,validFrom:200,replaces:[first],evidence:edit.evidence};
+  assert.throws(()=>write({...value,replaces:[]}));
+  assert.throws(()=>write({...value,evidence:{...edit.evidence,start:0}}),/unavailable evidence/);
+  const preview=remember(v,"test","docs",value);
+  assert("quote" in preview);
+  assert.equal(preview.quote,"我撤回之前的主题偏好。");
+  assert.equal(recall().entries[0]!.id,first);
+  v.setAccess(binding("test",s),false);
+  assert.throws(()=>call("read_evidence",{ref:hit.ref}),/unavailable/);
+  assert.throws(()=>remember(v,"test","docs",value,preview.token),/unavailable evidence/);
+  v.setAccess(binding("test",s),true);
+  assert.throws(()=>remember(v,"test","docs",value,preview.token),/stale preview/);
+  write(value,220);
+  v.setAccess(binding("test",s),false);
+  assert.equal(recall().status,"unknown");
+  assert.equal(recall(199).entries[0]!.id,first);
+});
+
+test("semantic classification leaves manual fallback, source permissions and approval intact", t => {
+  const {v,load,recall}=setup(t);
+  const {s,row}=load("a","我更爱暖色主题。\n我偏好紫色主题吗？\n同事建议我改用圆角主题。");
+  assert.deepEqual(suggest(s,row,"semantic").map(c=>[c.text,c.kind,c.inferred]),
+    [["我更爱暖色主题。","preference",true]]);
+  assert.equal(suggest(s,row,true).length,3);
+  assert.deepEqual(suggest(s,row),[]);
+  assert(row.item.op==="upsert");
+  for(const role of ["unknown","assistant","tool","system"] as const)
+    assert.deepEqual(suggest(s,{...row,item:{...row.item,role}},"semantic"),[]);
+  const fenced=load("b","示例代码如下。\n~~~\n我更爱暖色主题。\n~~~");
+  assert.deepEqual(suggest(fenced.s,fenced.row,"semantic"),[]);
+  const call=session(v,{...config,sources:[fenced.s]});
+  assert.deepEqual(call("search_evidence",{query:"主题",mode:"semantic"}),{results:[]});
+  assert.equal(recall().status,"unknown");
+});

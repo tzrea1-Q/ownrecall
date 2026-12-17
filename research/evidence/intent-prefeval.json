@@ -1,0 +1,54 @@
+{
+  "dataset": "PrefEval explicit preference (diagnostic only)",
+  "topics": 20,
+  "pairs": 1000,
+  "outputs": [
+    "none",
+    "preference",
+    "change",
+    "withdraw",
+    "other"
+  ],
+  "rules": {
+    "found": 82,
+    "exact": 82,
+    "controls": 0,
+    "matrix": {
+      "preference": [
+        918,
+        82,
+        0,
+        0,
+        0
+      ],
+      "question": [
+        1000,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "semantic": {
+    "found": 818,
+    "exact": 812,
+    "controls": 3,
+    "matrix": {
+      "preference": [
+        182,
+        812,
+        6,
+        0,
+        0
+      ],
+      "question": [
+        997,
+        1,
+        2,
+        0,
+        0
+      ]
+    }
+  }
+}
