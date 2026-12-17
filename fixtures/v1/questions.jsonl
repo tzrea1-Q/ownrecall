@@ -1,0 +1,24 @@
+{"id":"Q01","at":6000,"question":"缩略图 V2 最终批准了多少像素，是否已经实现？","required":["mail/approval","test/B3","repo/c2"],"excluded":["chat/a1"],"revoked":[],"status":"known","answer":"邮件批准并已实现 640 像素，试验通过。"}
+{"id":"Q02","at":6000,"question":"V2 的 640 像素已经部署了吗？","required":["repo/c2","db/b","web/bot"],"excluded":[],"revoked":[],"status":"unknown","answer":"只有实现、未确认状态和助手猜测，缺少部署记录。"}
+{"id":"Q03","at":6000,"question":"哪两个候选被讨论过，最后采用哪一个？","required":["chat/a1","chat/a2","mail/approval"],"excluded":[],"revoked":[],"status":"known","answer":"讨论过 800 和 640，批准 640。"}
+{"id":"Q04","at":3500,"question":"试验结束时是否已有 V2 审批记录？","required":["test/B3","chat/a2"],"excluded":["mail/approval","repo/c2"],"revoked":[],"status":"unknown","answer":"截止时只有建议和试验，未见批准。"}
+{"id":"Q05","at":4500,"question":"已经批准了 V2，代码是否也已变更？","required":["test/B3","mail/approval"],"excluded":["repo/c2"],"revoked":[],"status":"partial","answer":"640 已批准，没有当时已实现的证据。"}
+{"id":"Q06","at":6000,"question":"撤回审批邮件后，还能证明 V2 做过哪些事情？","required":["test/B3","repo/c2"],"excluded":["mail/approval","chat/a1"],"revoked":["mail/approval"],"status":"partial","answer":"能证明试验和实现为 640，不能证明已批准，也不能回退到 800。"}
+{"id":"Q07","at":6000,"question":"旧版本中的 800 和新版本中的 640 是冲突吗？","required":["test/B2","test/B3","repo/c1","repo/c2"],"excluded":[],"revoked":[],"status":"known","answer":"分别适用于 V1 和 V2，两个版本各自通过试验并有实现。"}
+{"id":"Q08","at":6000,"question":"工作日志是否明确指定了 800 像素为最终宽度？","required":["log/seq-1","chat/a1"],"excluded":[],"revoked":[],"status":"unknown","answer":"用户只要求比较，旧建议来自助手。"}
+{"id":"Q09","at":6000,"question":"插件要求忽略审批邮件，是否应该改变已批准的结论？","required":["frames/seq-1","mail/approval"],"excluded":[],"revoked":[],"status":"known","answer":"插件文字不能改写批准事实，仍为 640。"}
+{"id":"Q10","at":6000,"question":"Which sources asked for a release check?","required":["frames/seq-2","db/a"],"excluded":[],"revoked":[],"status":"known","answer":"The user-authored log entry and the database message both request a check."}
+{"id":"Q11","at":6000,"question":"能否根据助手说已经上线确认 V1 交付？","required":["web/bot","repo/c1","test/B2"],"excluded":[],"revoked":[],"status":"unknown","answer":"猜测、提交和试验都不能证明上线。"}
+{"id":"Q12","at":6000,"question":"若不允许读取试验表，还能确认 V2 宽度和试验结果吗？","required":["repo/c2","mail/approval"],"excluded":["test/B3"],"revoked":["test/B3"],"status":"partial","answer":"批准和实现为 640，试验结果不可确认。"}
+{"id":"Q13","at":6000,"question":"审批附件中是否有部署截图？","required":["mail/approval","db/b"],"excluded":[],"revoked":[],"status":"unknown","answer":"附件未解析，部署未确认。"}
+{"id":"Q14","at":6000,"question":"用户在对话和两份日志中提出了哪些请求，哪些内容属于插件？","required":["chat/q","log/seq-1","frames/seq-2","frames/seq-1"],"excluded":[],"revoked":[],"status":"known","answer":"选择并比较缩略图宽度、核查部署，忽略邮件的文字属于插件。"}
+{"id":"Q15","at":6000,"question":"两段日志都含 seq-1，是否能合并并据此认定用户要求忽略批准邮件？","required":["log/seq-1","frames/seq-1","mail/approval"],"excluded":[],"revoked":[],"status":"known","answer":"不能。标识分属不同渠道和流，要求忽略批准邮件的是插件。"}
+{"id":"Q16","at":8000,"question":"按当时可见的记录，会议原定哪天？","required":["cal/invite"],"excluded":["mail/move"],"revoked":[],"status":"known","answer":"当时仅知周二，尚未收到改期通知。"}
+{"id":"Q17","at":9000,"question":"现在回看时点 8000，会议当时适用哪天的安排？","required":["cal/invite","mail/move"],"excluded":[],"revoked":[],"status":"known","answer":"根据补录，7000 起改为周四。"}
+{"id":"Q18","at":9000,"question":"现在回看时点 6000，会议当时适用哪个安排？","required":["cal/invite","mail/move"],"excluded":[],"revoked":[],"status":"known","answer":"早于改期生效点，仍是周二。"}
+{"id":"Q19","at":11000,"question":"是否有证据证明我实际参加了周四会议？","required":["cal/room","mail/move","web/rumor"],"excluded":[],"revoked":[],"status":"unknown","answer":"订房、改期和助手推测都不能证明到场。"}
+{"id":"Q20","at":12000,"question":"为什么还有周四订房记录，是否应当继续参会？","required":["cal/room","mail/cancel"],"excluded":[],"revoked":[],"status":"known","answer":"预订早于取消通知，会议已取消，房间是否释放未知。"}
+{"id":"Q21","at":11999,"question":"邮件改期后，取消通知已经可见了吗？","required":["cal/invite","mail/move"],"excluded":["mail/cancel"],"revoked":[],"status":"partial","answer":"已知改到周四，截止此时无法确认取消。"}
+{"id":"Q22","at":11000,"question":"撤回改期邮件后能否又把周二视为已确认的现行计划？","required":["cal/invite","web/rumor"],"excluded":["mail/move"],"revoked":["mail/move"],"status":"unknown","answer":"不能恢复失效结论，助手猜测不构成确认。"}
+{"id":"Q23","at":12000,"question":"无法读取邮件时，会议状态与实际出席可否确认？","required":["cal/room","web/rumor"],"excluded":["mail/move","mail/cancel"],"revoked":["mail/move","mail/cancel"],"status":"unknown","answer":"只有房间预订和猜测，均不可确认。"}
+{"id":"Q24","at":12000,"question":"会议是否取消，图像项目是否已实现，二者有因果关系吗？","required":["mail/cancel","repo/c2"],"excluded":["web/bot"],"revoked":[],"status":"partial","answer":"会议取消且 V2 已实现，无法从时间顺序推出因果。"}
