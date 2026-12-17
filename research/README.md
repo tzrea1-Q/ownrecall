@@ -95,3 +95,21 @@ diff -u research/evidence/rankers.tsv "$tmp/results.tsv"
 ~~~
 
 Both arms contain up to 12 authorized, time-filtered candidates. The sparse arm uses binary term frequency, inverse document frequency, cosine and a small bilingual dictionary. The literal arm preserves per-source result order. Hindsight and Graphiti use their default RRF constants. Mem0 sees the same union, zero for missing sparse scores, binary literal hits in the keyword slot, threshold zero and no entity boost. The separate user-only diagnostic excludes the assistant distractor before computing sparse features. The scripted queries and dictionary overlap. Do not infer backend, embedding, unseen-language or end-to-end quality from these numbers.
+
+## P3.1 checks
+
+[Methods, results and limitations](../docs/p31.zh-CN.md) · [Storage runs](evidence/scale-p31.tsv) · [History costs](evidence/history-p31.tsv)
+
+~~~sh
+npm run --silent bench:transfer
+node research/repro/phrasing.mjs
+npm run --silent bench:history
+npm run --silent bench:scale -- --medium
+npm run --silent preview -- doctor
+~~~
+
+Run from the project root. The transfer replay checks digests of the separate [examples](../fixtures/preview/transfer.tsv) and [time labels](../fixtures/preview/transfer-states.json). The [current results](evidence/transfer.json) are checked by the Node suite. Each state is scored using a simulated owner and a typed, scoped MCP session. The [post-fix wording probe](evidence/phrasing.json) scores candidate detection only. The doctor uses no account files.
+
+To replay the [original transfer failures](evidence/transfer-p3.json), copy the two transfer fixtures and `research/repro/transfer.mjs` to the same relative paths in a separate checkout at `d4e8a94fb115d12113e74d2995028eae7cbf1eb9` and run `node research/repro/transfer.mjs --legacy` there. This flag omits personal search, which that revision lacks. It does not select old rules in a new checkout. [First-pass evidence](evidence/transfer-first.json) corresponds to [the intermediate commit](https://github.com/tzrea1-Q/ownrecall/commit/c7f6fa5b010e5c50b5549f567f811eb89d15bfab). Preserve access to that branch commit when comparing intermediate variants.
+
+Use the same locked dependencies on both revisions. For history comparison copy only `research/repro/history.mjs` to the older checkout. It appends batches of 100 to one resource, retries the last receipt, compacts and reopens at 1,000, 2,500 and 5,000 revisions, checks current access and reads 100 exact historical versions. `--quick` uses 100 and 300 revisions. These are vault histories, distinct from the 256-event owner ledger bound. The [additional 100k runs](evidence/paired-p31.tsv) use the unmodified scale harness with `--medium` in schema order 3, 4, 4, 3.
