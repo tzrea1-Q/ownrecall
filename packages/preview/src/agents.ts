@@ -134,7 +134,7 @@ function event(format: Format, x: Obj, stream: string, loc: string): Entry | und
 
 // One closed session per file. Event offsets refer to the decompressed UTF-8 bytes.
 // Incomplete tails are rejected before writing anything, including earlier rows.
-export function logs(format: Format, input: Buffer, out: Records) {
+export function logs(format: Format, input: Buffer, out: Records, startAt = 0, priorSession?: string) {
   const bytes = input.readUIntLE(0, Math.min(4, input.length)) === 0xfd2fb528 ?
     zstdDecompressSync(input, { maxOutputLength: maxBytes }) : input;
   if (format === "qwen") {
@@ -152,8 +152,8 @@ export function logs(format: Format, input: Buffer, out: Records) {
     }
   }
   check(bytes.at(-1) === 10, "incomplete JSONL snapshot");
-  let session: string | undefined;
-  for (let start = 0; start < bytes.length;) {
+  let session = priorSession;
+  for (let start = startAt; start < bytes.length;) {
     const end = bytes.indexOf(10, start);
     const loc = "byte:" + start;
     const line = decode(bytes.subarray(start, end));
@@ -174,4 +174,5 @@ export function logs(format: Format, input: Buffer, out: Records) {
     if (!row) out.skip(loc);
     else out.add(row);
   }
+  return session;
 }

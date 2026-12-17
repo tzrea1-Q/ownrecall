@@ -35,3 +35,7 @@ dist/
 *.evidence.jsonl
 *.sqlite-*
 .vault/
+
+# Private offline review output
+review.html
+proposal.json

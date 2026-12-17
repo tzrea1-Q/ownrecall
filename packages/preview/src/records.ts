@@ -112,6 +112,8 @@ export class Records {
   losses: Loss[] = [];
   #bytes = 0;
 
+  get projectedBytes() { return this.#bytes; }
+
   skip(locator: string) {
     check(this.losses.length < 100_000, "too many losses");
     this.losses.push({ action: "skip", locator, field: null, code: "unsupported" });
@@ -138,8 +140,8 @@ export class Records {
 
   // Emit parents before children across v1 batch boundaries. A missing parent is
   // an explicit loss. Duplicate identities and cycles invalidate the snapshot.
-  finish() {
-    check(this.items.some(i => i.blocks.length), "no supported records");
+  finish(continuation = false) {
+    check(continuation || this.items.some(i => i.blocks.length), "no supported records");
     const key = (s: string, n: string) => JSON.stringify([s, n]);
     const byId = new Map(this.items.map(i => [key(i.stream, i.nativeId), i]));
     check(byId.size === this.items.length, "duplicate source identity");

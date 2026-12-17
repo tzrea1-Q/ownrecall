@@ -211,8 +211,9 @@ export function stageBatch(db: Db, inputPlan: unknown, input: unknown, options: 
       const header = item.op === "delete" ? [item.locator, item.timeMs] :
         [item.locator, item.timeMs, item.kind, item.role];
       const id = Number(db.run(
-        "INSERT INTO versions(resource,revision,header,digest,deleted,scan,start) VALUES(?,?,?,?,?,?,?)",
-        row.id, item.revision, JSON.stringify(header), digest, +(item.op === "delete"), scan.id, batch.from).lastInsertRowid);
+        "INSERT INTO versions(resource,packed,header,digest,deleted,scan,start) VALUES(?,?,?,?,?,?,?)",
+        row.id, /^[0-9a-f]{64}$/.test(item.revision) ? Buffer.from(item.revision, "hex") : item.revision,
+        JSON.stringify(header), digest, +(item.op === "delete"), scan.id, batch.from).lastInsertRowid);
       storeParts(db, meta.profile, id, item, original);
       db.run("UPDATE resources SET head=? WHERE id=?", id, row.id);
       row.head = id;

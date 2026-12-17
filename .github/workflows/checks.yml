@@ -41,6 +41,14 @@ jobs:
         run: |
           npm run demo:handoff
           npm run bench:preview -- --quick
+      - name: Exercise compact storage, memory decisions and the offline review page
+        run: |
+          npm run bench:scale -- --quick
+          node research/repro/memory-eval.mjs > "$RUNNER_TEMP/memory.json"
+          diff -u research/evidence/memory-dev.json "$RUNNER_TEMP/memory.json"
+          node research/repro/memory-eval.mjs --questions > "$RUNNER_TEMP/questions.jsonl"
+          diff -u fixtures/preview/memory-questions.jsonl "$RUNNER_TEMP/questions.jsonl"
+          node research/repro/review-smoke.mjs
       - name: Fetch pinned hstry fixtures as data
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

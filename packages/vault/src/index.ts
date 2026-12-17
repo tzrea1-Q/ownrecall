@@ -38,7 +38,7 @@ function size(path: string) {
 }
 
 function openChecked(path: string, id: string) {
-  const db = new Db(path);
+  const db = new Db(path, undefined, false, id);
   try {
     const meta = db.meta();
     requireThat(meta.vault === id, "wrong vault");
@@ -99,8 +99,17 @@ export class Vault {
     return { epoch: row.epoch, generation: row.generation };
   }
 
+  logTail(binding: Binding): unknown {
+    const db = this.#db;
+    const src = source(db, binding);
+    const row = db.one<{ metadata: string }>(
+      "SELECT metadata FROM log_tails WHERE source=? AND epoch=? AND generation=?",
+      src.id, src.epoch, src.generation);
+    return row && JSON.parse(row.metadata);
+  }
+
   // A reviewed offline snapshot is all-or-nothing, including registration.
-  commitSnapshot(plan: Plan, batches: readonly Batch[], options: Options, expectedStamp: string) {
+  commitSnapshot(plan: Plan, batches: readonly Batch[], options: Options, expectedStamp: string, tail?: object) {
     const db = this.#db;
     const staged = batches.map(b => stageBatch(db, plan, b, options));
     return db.transaction(() => {
@@ -111,7 +120,11 @@ export class Vault {
       db.run("INSERT OR IGNORE INTO sources(binding) VALUES(?)", bindingKey(meta, plan.binding));
       const src = source(db, plan.binding, plan.policyEpoch);
       requireThat(options.generation === src.generation + 1, "stale snapshot generation");
-      return staged.map(apply => apply());
+      const receipts = staged.map(apply => apply());
+      db.run("DELETE FROM log_tails WHERE source=?", src.id);
+      if (tail) db.run("INSERT INTO log_tails VALUES(?,?,?,?)", src.id, src.epoch, options.generation,
+        JSON.stringify(tail));
+      return receipts;
     });
   }
 
@@ -186,6 +199,7 @@ export class Vault {
       // loss categories on this source once an object has been forgotten.
       db.run(`UPDATE receipts SET losses=(SELECT json_group_array(json_set(value,'$.locator','removed'))
         FROM json_each(receipts.losses)) WHERE scan IN (SELECT id FROM scans WHERE source=?)`, src.id);
+      db.run("DELETE FROM log_tails WHERE source=?", src.id);
       db.run("DELETE FROM pending WHERE scan IN (SELECT id FROM scans WHERE source=?)", src.id);
       db.run("DELETE FROM chunks WHERE NOT EXISTS(SELECT 1 FROM parts WHERE chunk=chunks.id)");
       db.run("UPDATE sources SET epoch=epoch+1 WHERE id=?", src.id);
