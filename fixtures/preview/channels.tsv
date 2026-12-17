@@ -1,0 +1,21 @@
+group	format	grade	verified_input	limits
+01	chatgpt	C2	conversations.json mapping tree	active choice omitted, no browser
+02	dsh	C2	session JSONL and Zstd JSONL	closed snapshots, no partial frames
+03	codex	C2	rollout JSONL response_item	no mirrored event_msg or reasoning
+04	opencode	C2	SQLite message/part and session_message	no legacy directory import
+05	claude-code	C2	project JSONL user/assistant/message	no subagent discovery
+06	claude-web	C2	conversations.json chat_messages	no attachments or browser
+07	gemini	C2	AI Studio chunkedPrompt and conversations JSON	no Takeout, no browser
+08	gemini-cli	C2	session JSONL user/gemini	no thought or tool-call metadata
+09	cursor	C2	SQLite cursorDiskKV and legacy ItemTable	no live workspace scan
+10	antigravity	C2	CLI transcript JSONL	selected step types only
+11	pi	C2	session JSONL message events	no durable backend or compaction replay
+12	github-copilot	C2	events JSONL CLI	no M365 or IDE history
+13	kimi	C2	wire.jsonl append_message and text loop events	no turn.prompt duplicates or state.json
+14	qwen	C2	Code JSONL and legacy session JSON	no web chat
+15	openwebui	C2	single-user SQLite chat history or messages	no mixed accounts
+local	markdown	C2	single UTF-8 document	one logical document
+local	csv	C2	UTF-8 comma-separated cells	positional row and column
+local	git	C2	NUL-framed git log export	first parent and commit message only
+local	eml	C2	single plain-text message	no attachments, HTML or multipart
+local	ics	C2	standalone UTC VEVENT	no recurrence, TZID or alarms

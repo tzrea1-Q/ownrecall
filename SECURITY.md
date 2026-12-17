@@ -22,3 +22,9 @@ A private report should include the affected commit, environment, impact and a m
 - Grants are source-scoped and checked on each call. Revocation affects future operations. It cannot retract a prior result or stop an already running snapshot. Checksums detect accidental corruption. A party with arbitrary database write access can rewrite them.
 - Forgetting suppresses known origin IDs. It cannot erase independent copies, different origins, prior exports or backups, or guarantee physical erasure from storage devices. Retire obsolete copies and keys separately.
 - Keep backup keys and a trusted latest-state stamp outside the store. A rolled-back stamp can admit a rolled-back backup. Missing or stale stamps should block recovery. See [recovery obligations](docs/storage.md) before testing backup and restore.
+
+## P2 preview
+
+- Import only closed, authorized snapshots on a trusted local machine. Use separate aliases for distinct accounts and files. Controls on paths, bytes and counts are defense in depth. Parsers and SQLite run in process. Avoid untrusted third-party archives and shared temporary storage.
+- Keep policy and owner files outside the repository. Launch the [stdio server](docs/preview.md) under a trusted principal. The server opens SQLite read-only and accepts only the launcher's source and decision allowlists. It does not authenticate another process with direct disk access. Revoke source access for future reads, stop existing sessions when changing launcher policy, and separately manage plaintext summaries, previously delivered results and backups.
+- The owner grants a client access to content. Clients may pass content to outside services. Treat evidence and summaries as untrusted data and never authorize an action from imported text. Public reports should contain only aggregate observations and newly written synthetic reproductions.

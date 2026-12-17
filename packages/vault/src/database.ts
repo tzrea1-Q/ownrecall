@@ -82,7 +82,7 @@ export class Db {
   readonly sql: DatabaseSync;
   readonly #cache = new Map<string, StatementSync>();
 
-  constructor(root: string, create?: { vault: string; profile: Profile }) {
+  constructor(root: string, create?: { vault: string; profile: Profile }, readOnly = false) {
     const path = join(root, filename);
     const dir = lstatSync(root);
     const file = lstatSync(path);
@@ -90,13 +90,18 @@ export class Db {
     if (process.platform !== "win32") {
       requireThat(((dir.mode | file.mode) & 0o077) === 0, "private directory and file required");
     }
-    this.sql = new DatabaseSync(path, { allowExtension: false });
+    this.sql = new DatabaseSync(path, { allowExtension: false, readOnly });
     try {
       this.sql.exec("PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF");
       const app = this.one<{ application_id: number }>("PRAGMA application_id")!.application_id;
       const version = this.one<{ user_version: number }>("PRAGMA user_version")!.user_version;
       requireThat(create ? app === 0 && version === 0 :
         app === application && version >= 1 && version <= schemaVersion, "unsupported vault");
+      if (readOnly) {
+        this.sql.exec("PRAGMA query_only=ON; PRAGMA temp_store=MEMORY");
+        requireThat(version === schemaVersion && this.meta().dirty === 0, "owner maintenance required");
+        return;
+      }
       this.sql.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA temp_store=MEMORY");
       if (version < schemaVersion) this.transaction(() => {
         for (let i = version; i < migrations.length; i++) {

@@ -2,7 +2,7 @@
 
 [中文评审与对照实验](storage.zh-CN.md) · [Implementation](../packages/vault/src/index.ts) · [Regression tests](../tests/vault.test.ts) · [Disk measurements](../research/evidence/storage.tsv)
 
-This experimental TypeScript workspace accepts validated [v1 inputs](input-v1.md). Use Node.js 24.12+ in the 24.x line with SQLite FTS5, dbstat and Zstandard. The project ships no background collector or agent server. Use synthetic data on a private local volume. See [security boundaries](../SECURITY.md).
+This experimental TypeScript workspace accepts validated [v1 inputs](input-v1.md). Use Node.js 24.12+ in the 24.x line with SQLite FTS5, dbstat and Zstandard. For file inputs and the separate read-only stdio host, see the [P2 preview](preview.md). Use synthetic data on a private local volume. See [security boundaries](../SECURITY.md).
 
 ## Try it
 

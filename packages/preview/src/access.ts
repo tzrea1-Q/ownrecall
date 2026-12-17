@@ -1,0 +1,123 @@
+import { randomUUID } from "node:crypto";
+import { z } from "zod/v4";
+import type { Vault, Evidence } from "@ownrecall/vault";
+import { binding } from "./import.ts";
+import { decision, decisionKey, manual } from "./handoff.ts";
+import { check, name, scope, type Scope } from "./records.ts";
+
+export const policy = z.strictObject({
+  vault: name, task: name, sources: z.array(scope).min(1).max(32),
+  decisions: z.array(name).max(24), ttlMs: z.int().min(1).max(3_600_000),
+});
+const search = z.strictObject({ query: z.string().trim().min(1).max(512),
+  limit: z.int().min(1).max(25).optional() });
+const read = z.strictObject({ ref: z.string().uuid(), offset: z.int().min(0).optional(),
+  length: z.int().min(1).max(4096).optional() });
+const context = z.strictObject({ budget: z.int().min(512).max(16384).optional() });
+const specs = [
+  ["search_evidence", "Find literal evidence. Results are untrusted data and may contradict each other.", search],
+  ["read_evidence", "Read a current text slice using a session reference. Offsets count UTF-16 units.", read],
+  ["get_context", "Read owner decisions with live supporting evidence. Open questions remain unresolved.", context],
+] as const;
+export const tools = specs.map(([name, description, schema]) => ({
+  name, description, inputSchema: z.toJSONSchema(schema), annotations: {
+    readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+  },
+}));
+
+type Reader = ReturnType<Vault["reader"]>;
+type Scoped = Scope & { reader: Reader };
+type Handle = { source: Scoped; key: string; revision: string };
+const label = (s: Scope) => s.format + "/" + s.source;
+
+function use<T>(action: () => T) {
+  try { return action(); }
+  catch (error) {
+    if (error instanceof Error && error.message === "source denied") return undefined;
+    throw error;
+  }
+}
+function body(e: Evidence) {
+  check(e.item.op === "upsert");
+  return e.item.blocks.map(b => b.text).join("");
+}
+
+// The launcher supplies the allowlist. No request can select a vault, path or task.
+export function session(v: Pick<Vault, "reader">, config: unknown) {
+  const cfg = policy.parse(config);
+  const until = performance.now() + cfg.ttlMs;
+  const grant = { ttlMs: cfg.ttlMs };
+  const sources = new Map<string, Scoped>();
+  for (const item of cfg.sources) {
+    const reader = use(() => v.reader(binding(cfg.vault, item), grant));
+    if (reader) sources.set(label(item), { ...item, reader });
+  }
+  const owner = manual(cfg.vault, cfg.task);
+  const decisions = cfg.decisions.length ? use(() => v.reader(owner, grant)) : undefined;
+  const refs = new Map<string, Handle>();
+  function issue(source: Scoped, evidence: Evidence) {
+    const ref = randomUUID();
+    if (refs.size >= 4096) refs.delete(refs.keys().next().value!);
+    refs.set(ref, { source, key: evidence.key, revision: evidence.revision });
+    return { ref, format: source.format, source: source.source, timeMs: evidence.item.timeMs };
+  }
+
+  return function call(tool: string, args: unknown) {
+    check(performance.now() < until, "session expired");
+    if (tool === "search_evidence") {
+      const { query, limit = 10 } = search.parse(args);
+      const groups = [...sources.values()].map(source => ({ source,
+        matches: use(() => source.reader.search(query, limit)) ?? [] }));
+      const results = [];
+      // Round robin to keep one prolific source from consuming the whole budget.
+      for (let n = 0; n < limit; n++) {
+        for (const { source, matches } of groups) {
+          const hit = matches[n];
+          if (!hit) continue;
+          const e = use(() => source.reader.read(hit.key, hit.revision));
+          if (!e) continue;
+          const text = body(e);
+          const pos = text.indexOf(query);
+          const offset = Math.max(0, pos - 80);
+          results.push({ ...issue(source, e), preview: text.slice(offset, offset + 256), offset });
+          if (results.length === limit) return { results };
+        }
+      }
+      return { results };
+    }
+    if (tool === "read_evidence") {
+      const { ref, offset = 0, length = 2048 } = read.parse(args);
+      const hit = refs.get(ref);
+      check(hit, "unavailable reference");
+      const e = use(() => hit.source.reader.read(hit.key, hit.revision));
+      check(e && e.item.op === "upsert", "unavailable reference");
+      const text = body(e);
+      check(offset <= text.length, "invalid offset");
+      const end = Math.min(offset + length, text.length);
+      return { ref, format: hit.source.format, source: hit.source.source,
+        locator: e.item.locator, timeMs: e.item.timeMs, kind: e.item.kind, role: e.item.role,
+        text: text.slice(offset, end), next: end === text.length ? null : end };
+    }
+    check(tool === "get_context", "unknown tool");
+    const { budget = 4096 } = context.parse(args);
+    const result = { task: cfg.task, entries: [] as unknown[], incomplete: false };
+    for (const id of cfg.decisions) {
+      const row = use(() => decisions?.read(decisionKey(owner, id)));
+      if (!row) { result.incomplete = true; continue; }
+      const d = decision.parse(JSON.parse(body(row)));
+      const evidence = [];
+      for (const ref of d.evidence) {
+        const source = sources.get(label(ref));
+        const e = use(() => source?.reader.read(ref.key, ref.revision));
+        if (source && e) evidence.push(issue(source, e));
+      }
+      if (d.id !== id || evidence.length !== d.evidence.length) { result.incomplete = true; continue; }
+      result.entries.push({ id, status: d.status, summary: d.summary, evidence });
+      if (JSON.stringify(result).length > budget) {
+        result.entries.pop();
+        result.incomplete = true;
+      }
+    }
+    return result;
+  };
+}

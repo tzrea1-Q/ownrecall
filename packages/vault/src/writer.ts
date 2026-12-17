@@ -167,11 +167,17 @@ function link(db: Db, meta: Meta, src: Source, entries: Entry[]) {
 }
 
 export function ingest(db: Db, inputPlan: unknown, input: unknown, options: Options): Receipt {
+  return db.transaction(stageBatch(db, inputPlan, input, options));
+}
+
+// Validate and materialize input before acquiring the write lock. A staged
+// operation is internal and always invoked under the host's transaction.
+export function stageBatch(db: Db, inputPlan: unknown, input: unknown, options: Options) {
   const plan = parsePlan(inputPlan);
   const batch = validateBatch(plan, input);
   const { entries, extra } = prepare(plan, batch, options);
   const receipt = batchReceipt(plan, batch);
-  return db.transaction(() => {
+  return () => {
     const meta = db.meta();
     const src = source(db, plan.binding, plan.policyEpoch);
     const scan = scanFor(db, src, plan, batch, options);
@@ -218,5 +224,5 @@ export function ingest(db: Db, inputPlan: unknown, input: unknown, options: Opti
       options.prefix?.after ?? null, scan.id);
     db.stamp();
     return receipt;
-  });
+  };
 }
