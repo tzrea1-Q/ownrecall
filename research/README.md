@@ -2,9 +2,13 @@
 
 Run the first two experiments offline with Python 3.12 and SQLite FTS5. For the optional adapter tests, work from a separate directory with the pinned upstream revisions. The shell script executes upstream code. Use a disposable environment with no personal files or credentials.
 
+## Reproducing P1 storage measurements
+
+With root npm dependencies installed, run `npm run --silent bench:vault` in the repository root. Compare [storage.tsv](evidence/storage.tsv) with a fresh run. The [methodology](../docs/storage.zh-CN.md) separates payload, database, WAL, shared memory and encrypted backup sizes. Timings vary. All four profiles must pass identical read and recovery checks. Use `-- --quick` for CI-sized workloads.
+
 ## Comparing the P0 projection
 
-After installing the root npm dependencies, run the command below from the repository root. Use the pinned checkout described below. The comparison reads 58 expected JSON outputs as data, verifies each blob and compares the resulting receipt with [projection.tsv](evidence/projection.tsv). Run the original adapter suite separately to verify how these outputs were produced.
+After installing the root npm dependencies, run the command below from the repository root. Use the pinned checkout described below. The comparison reads 58 expected JSON outputs as data, verifies each blob and compares the resulting receipt with [projection.tsv](evidence/projection.tsv). It also writes each case to a temporary P1 vault, reopens it and checks every projected field and receipt. Run the original adapter suite separately to verify how these outputs were produced.
 
 ~~~sh
 npm run compare:upstream -- /path/to/hstry

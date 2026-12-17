@@ -8,7 +8,7 @@ What should a new assistant know when you ask it to pick up an old project? A ch
 
 OwnRecall aims to let any authorized agent answer **“640 px was approved and implemented. Deployment is unconfirmed.”** You should be able to open the evidence, correct a mistake and decide which agent can see it.
 
-> **Project stage — design and research.** This repository contains runnable experiments and a proposed architecture. The application, importers and MCP service are planned. The 36 source groups in the inventory describe upstream formats and integration targets. No personal account is needed to run the experiments.
+> **P1 research prototype.** The repository contains a local evidence store and runnable experiments. The application, importers and MCP service are planned. The 36 source groups in the inventory describe upstream formats and integration targets. No personal account is needed to run the experiments.
 
 ## Replay a source without sharing any data
 
@@ -17,9 +17,14 @@ The [P0 input contract](docs/input-v1.md) is ready to test. Use Node.js 24.12 or
 ~~~sh
 npm ci --ignore-scripts
 npm run check
+npm run bench:vault -- --quick
 ~~~
 
 This checks the types, JSON Schemas and replay rules, then processes nine synthetic cases across six input formats. A truncated log should stop at the last complete record. A denied page should stay unread. Look for three intentionally incomplete cases and six complete ones.
+
+The [P1 store](docs/storage.md) persists evidence and precise source references in SQLite. It includes revision checks, scoped readers, revocation, forgetting, rebuildable search and encrypted snapshots. Live data and exports are plaintext. Review the [security boundaries](SECURITY.md) before running experiments.
+
+For a full comparison, run `npm run bench:vault`. With the same indexing policy, exact deduplication and adaptive lossless compression reduced the compacted database by 81.3% on mixed synthetic conversations and 89.4% on highly repetitive logs. Unique short messages and pseudorandom attachments saved nothing. See the [measurements](research/evidence/storage.tsv) and [methodology in Chinese](docs/storage.zh-CN.md).
 
 [Channel registry](fixtures/v1/channels.tsv) · [Fixture inputs](packages/replay/src/fixtures.ts) · [24 cross-source questions](fixtures/v1/questions.jsonl) · [P0 report (中文)](docs/p0.zh-CN.md)
 

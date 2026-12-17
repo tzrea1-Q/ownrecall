@@ -2,9 +2,32 @@
 // bridge for testing the wire format. It does not parse raw platform exports.
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { ReplaySession, type Item, type Plan } from "@ownrecall/contract";
+import { Vault } from "@ownrecall/vault";
+import { origin, ReplaySession, type Item, type Plan, type Receipt } from "@ownrecall/contract";
+
+// Separate stores keep unrelated conformance inputs from sharing synthetic IDs.
+// Preserve the P0 receipt and check every projected field after a cold reopen.
+function roundTrip(plan: Plan, batch: unknown, items: Item[], receipt: Receipt) {
+  const tmp = mkdtempSync(resolve(tmpdir(), "ownrecall-projection-"));
+  const path = resolve(tmp, "store");
+  try {
+    const db = Vault.create(path, plan.binding.vault);
+    try {
+      db.register(plan.binding);
+      assert.deepEqual(db.commit(plan, batch, { generation: 1 }), receipt);
+    } finally { db.close(); }
+    const reopened = Vault.open(path, plan.binding.vault);
+    try {
+      assert.deepEqual(reopened.commit(plan, batch, { generation: 1 }), receipt);
+      assert.equal(reopened.verify(), items.length);
+      const reader = reopened.reader(plan.binding);
+      for (const item of items) assert.deepEqual(reader.read(origin(plan.binding, item))?.item, item);
+    } finally { reopened.close(); }
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
 
 const manifest = new URL("../../../research/evidence/files.tsv", import.meta.url);
 const reference = new URL("../../../research/evidence/projection.tsv", import.meta.url);
@@ -54,6 +77,7 @@ for (const line of readFileSync(manifest, "utf8").trimEnd().split("\n")) {
   const session = new ReplaySession(plan);
   const receipt = session.accept(batch, 1);
   assert.deepEqual(session.accept(batch, 1), receipt);
+  roundTrip(plan, batch, items, receipt);
   output.push([provider + "/" + name, actual, records.length, items.length,
     items.filter(m => m.timeMs === null).length, receipt.digest].join("\t"));
 }
@@ -62,5 +86,5 @@ const report = output.join("\n") + "\n";
 if (process.argv[3] === "--print") process.stdout.write(report);
 else {
   assert.equal(report, readFileSync(reference, "utf8"));
-  console.log("Verified all 58 pinned projections and duplicate receipts.");
+  console.log("Verified all 58 pinned projections, duplicate receipts and disk round trips.");
 }

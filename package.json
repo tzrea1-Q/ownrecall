@@ -15,7 +15,8 @@
     "replay": "node packages/replay/src/check.ts",
     "check": "npm run typecheck && npm run schema && npm test && npm run replay",
     "compare:upstream": "node packages/replay/src/upstream.ts",
-    "schema": "node packages/contract/src/export.ts"
+    "schema": "node packages/contract/src/export.ts",
+    "bench:vault": "node packages/vault/bench.ts"
   },
   "devDependencies": {
     "@types/node": "22.19.19",
