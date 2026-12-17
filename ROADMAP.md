@@ -1,6 +1,6 @@
 # OwnRecall roadmap
 
-The [P0 protocol](docs/input-v1.md) and [P1 local evidence prototype](docs/storage.md) are available for synthetic testing. P2 will focus on verifiable imports and read-only access. Milestones below describe acceptance criteria. The [design review](docs/design.zh-CN.md) records the rationale and alternatives.
+The [P0 protocol](docs/input-v1.md) and [P1 local evidence prototype](docs/storage.md) are available for synthetic testing. [P2 offline preview](docs/preview.md) adds explicit file imports, owner decisions and read-only MCP. The next evaluation covers authorized real versions and P3 memory retrieval. Milestones below describe acceptance criteria. The [design review](docs/design.zh-CN.md) records the rationale and alternatives.
 
 ## First handoff
 
@@ -17,7 +17,7 @@ A project chat proposes an 800 px thumbnail. An email approves 640 px. A CSV rec
 | --- | --- | --- |
 | P0 · Inputs | [Input v1](docs/input-v1.md) and [47 registered channels](fixtures/v1/channels.tsv) | [Nine synthetic cases](packages/replay/src/fixtures.ts) declare source identity and loss expectations. [24 questions](fixtures/v1/questions.jsonl) include required and excluded references. |
 | P1 · Evidence | [SQLite evidence, revisions, branches, receipts and scoped readers](packages/vault/src/index.ts). | [Recovery and revocation tests](tests/vault.test.ts) and [four disk profiles](research/evidence/storage.tsv) verify fidelity and citation lookup. |
-| P2 · Preview | Target 15 source groups plus Markdown, CSV, Git, EML and ICS. Add a read-only agent interface. | Run the first handoff and a calendar rescheduling case. Publish exact supported formats, versions, channels, losses and per-source storage costs. |
+| P2 · Preview | [C2 file inputs](fixtures/preview/channels.tsv) for 15 groups plus Markdown, CSV, Git, EML and ICS. Read-only stdio MCP. | [Two handoffs](packages/preview/src/demo.ts), [per-format costs](research/evidence/preview.tsv) and [known gaps](docs/preview.zh-CN.md). C3 verification is pending. |
 | P3 · Memory | Compare lexical, hybrid and time-aware retrieval. Add correction and review. | Reproduce the first 100 questions with fixed budgets. Separate retrieval errors from answer errors. Measure recall, invalid citations and abstentions at fixed disk and context budgets. |
 | P4 · Coverage | Evaluate 14 more source groups. Add document anchors and directory updates. | Report per-channel failures, coverage and known gaps. Verify incremental updates against a new import. |
 | P5 · Media | Assess the last 7 groups, photo metadata, optional OCR and transcripts. | Cite a region or time range. Distinguish planned, simulated and verified channels. |

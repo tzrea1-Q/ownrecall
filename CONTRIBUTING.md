@@ -18,6 +18,8 @@ Use Node.js 24.12+ (24.x), npm and Python 3.12 with SQLite FTS5. Run these comma
 npm ci --ignore-scripts
 npm run check
 npm run bench:vault -- --quick
+npm run bench:preview -- --quick
+npm run demo:handoff
 python3 -m unittest discover -s tests -v
 python3 research/repro/evidence_probe.py
 git diff --check

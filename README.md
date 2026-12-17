@@ -8,7 +8,20 @@ What should a new assistant know when you ask it to pick up an old project? A ch
 
 OwnRecall aims to let any authorized agent answer **“640 px was approved and implemented. Deployment is unconfirmed.”** You should be able to open the evidence, correct a mistake and decide which agent can see it.
 
-> **P1 research prototype.** The repository contains a local evidence store and runnable experiments. The application, importers and MCP service are planned. The 36 source groups in the inventory describe upstream formats and integration targets. No personal account is needed to run the experiments.
+> **P2 offline preview.** Try [20 offline formats](fixtures/preview/channels.tsv), a SQLite evidence store and a scoped read-only MCP server. The preview covers one or more file shapes for each of the first 15 AI groups plus five personal formats. C2 uses synthetic data. No real account sync or C3 sign-off is claimed.
+
+## Try the handoff
+
+Use Node.js 24.12+ in the 24.x line. This example uses temporary synthetic data and no model or network service.
+
+~~~sh
+npm ci --ignore-scripts
+npm run demo:handoff
+~~~
+
+[Import a file, record a decision and connect a client](docs/preview.md) · [Storage and precision results in Chinese](docs/preview.zh-CN.md) · [Per-format measurements](research/evidence/preview.tsv)
+
+The handoff keeps implementation evidence when approval email access is withdrawn. The calendar case withholds an outdated plan after access to a rescheduling message changes. Decisions come from the owner. Live data, temporary files and exports can contain plaintext.
 
 ## Replay a source without sharing any data
 
@@ -51,7 +64,7 @@ The retrieval experiment supplies correct labels by construction. It measures se
 - **Control over access.** Check the current grant before each read. Revoking a source must also invalidate dependent summaries and cached answers.
 - **Portability.** Preserve records and human decisions in an exportable format. Rebuild search indexes when a model or backend changes.
 
-The first planned handoff combines a conversation, an approval email, a test table and a Git commit. The [roadmap](ROADMAP.md) defines how to check it.
+The [handoff demo](packages/preview/src/demo.ts) combines a conversation, an approval email, a test table and a Git commit. The [roadmap](ROADMAP.md) defines how to check it.
 
 ## Contribute
 

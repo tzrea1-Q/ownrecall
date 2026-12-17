@@ -16,7 +16,11 @@
     "check": "npm run typecheck && npm run schema && npm test && npm run replay",
     "compare:upstream": "node packages/replay/src/upstream.ts",
     "schema": "node packages/contract/src/export.ts",
-    "bench:vault": "node packages/vault/bench.ts"
+    "bench:vault": "node packages/vault/bench.ts",
+    "preview": "node packages/preview/src/cli.ts",
+    "mcp": "node packages/preview/src/stdio.ts",
+    "bench:preview": "node packages/preview/src/bench.ts",
+    "demo:handoff": "node packages/preview/src/demo.ts"
   },
   "devDependencies": {
     "@types/node": "22.19.19",

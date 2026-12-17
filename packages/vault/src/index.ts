@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { lstatSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { type Binding, origin, type Loss, type Receipt } from "@ownrecall/contract";
+import { type Batch, type Binding, type Plan, origin, type Loss, type Receipt } from "@ownrecall/contract";
 import { Db, type Profile, type Source, createDirectory, filename, requireThat } from "./database.ts";
-import { bindingKey, ingest, mark, source, type Options } from "./writer.ts";
+import { bindingKey, ingest, mark, source, stageBatch, type Options } from "./writer.ts";
 import { grant, keyBytes, type Grant } from "./reader.ts";
 import { materialize, rebuild, type Version } from "./blocks.ts";
 import { exportEvidence, seal, unseal } from "./files.ts";
@@ -77,7 +77,43 @@ export class Vault {
     return new Vault(root, openChecked(root, id));
   }
 
+  // The stdio host never runs a migration or acquires a writable connection.
+  static readOnly(directory: string, id: string) {
+    const root = resolve(directory);
+    const db = new Db(root, undefined, true);
+    if (db.meta().vault !== id) {
+      db.sql.close();
+      throw new Error("wrong vault");
+    }
+    const vault = new Vault(root, db);
+    return Object.freeze({ reader: vault.reader.bind(vault), close: vault.close.bind(vault) });
+  }
+
   close() { this.#db.sql.close(); }
+
+  snapshotStatus(binding: Binding) {
+    const db = this.#db;
+    const row = db.one<Source>("SELECT * FROM sources WHERE binding=?", bindingKey(db.meta(), binding));
+    if (!row) return undefined;
+    requireThat(row.enabled, "source denied");
+    return { epoch: row.epoch, generation: row.generation };
+  }
+
+  // A reviewed offline snapshot is all-or-nothing, including registration.
+  commitSnapshot(plan: Plan, batches: readonly Batch[], options: Options, expectedStamp: string) {
+    const db = this.#db;
+    const staged = batches.map(b => stageBatch(db, plan, b, options));
+    return db.transaction(() => {
+      const meta = db.meta();
+      requireThat(meta.stamp === expectedStamp, "stale preview");
+      requireThat(batches.length && batches[0]!.from === 0 && batches.every((b, i) =>
+        b.state === (i === batches.length - 1 ? "complete" : "more")), "incomplete snapshot");
+      db.run("INSERT OR IGNORE INTO sources(binding) VALUES(?)", bindingKey(meta, plan.binding));
+      const src = source(db, plan.binding, plan.policyEpoch);
+      requireThat(options.generation === src.generation + 1, "stale snapshot generation");
+      return staged.map(apply => apply());
+    });
+  }
 
   register(binding: Binding): number {
     const db = this.#db;

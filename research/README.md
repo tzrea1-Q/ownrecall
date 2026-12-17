@@ -58,3 +58,11 @@ bash "$scripts/run.sh"
 - 脚本在当前目录寻找 hstry 和 idid，缺失会退出。会覆盖本地 results 目录的同名三份日志，保留 evidence 里的本轮原始记录。
 - repro/compat.mjs 只替换离线协议用到的 Bun 子进程入口。repro/sqlite.mjs 对接 node:sqlite。repro/ext-test.mjs 替换一个测试脚本用到的 Bun 文件读取。兼容层未修改上游源码，也不提供安全沙箱。
 - 预期 results/hstry.log 中有 58 条 ok，汇总 36 个适配器。results/idid.tap 中 31 条测试通过。results/web.log 有 19 条 PASS 输出，来源为 8 份脚本。脚本使用模拟数据，不验证网页可访问性。TAP 用时允许变化。
+
+## P2 import costs and fidelity
+
+Run `npm run --silent bench:preview` for the [20 small and two scaled synthetic workloads](evidence/preview.tsv). The command compares projections, validates disk state, repeats each import, checks 20 search calls and appends one row in the two larger cases. Application timings cover reparse, validation and commit after preview. Repeated-import timing excludes preview. Shown sizes are file lengths after compaction. The optional local `audit` command and reporting limits are in the [preview guide](../docs/preview.md).
+
+To verify four raw Codex and Claude Code files from the pinned checkout, run `node research/repro/preview-raw.mjs /path/to/hstry`. CI checks Git blob IDs, counts, projection digests and a cold replay. This step reads data only.
+
+For the optional [full raw-format comparison](evidence/preview-upstream.tsv), review the pinned hstry conformance generators first. From the repository root, execute `node research/repro/preview-adapters.mjs /path/to/hstry` in a disposable offline environment with private temporary storage. The harness checks generator and data Git blob IDs, stages copies and substitutes Node SQLite for the fixture builders' Bun SQLite calls. It executes the generators and parses their raw files with OwnRecall. No hstry adapter code runs. GitHub Copilot produces two files. Excluded forms are Gemini Takeout and OpenCode legacy directory layouts. The separate DSH tests use synthetic event shapes from the pinned idid review. Never run this optional generator step with personal files, network access or credentials.

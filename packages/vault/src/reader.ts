@@ -27,18 +27,23 @@ function search(db: Db, id: number, input: string, limit: number): Reference[] {
   requireThat(query && Number.isInteger(limit) && limit > 0 && limit <= 100, "invalid search");
   const filter = db.meta().profile === "archive" ? "" : expression(query);
   const results = new Map<number, Reference>();
-  const sql = `SELECT c.id,v.id AS versionId,v.revision,r.origin
-    FROM resources r JOIN versions v ON v.id=r.head JOIN parts p ON p.version=v.id
-    JOIN chunks c ON c.id=p.chunk
-    WHERE r.source=? AND v.deleted=0 AND c.original=0` +
-    (filter ? " AND c.id IN (SELECT rowid FROM terms WHERE terms MATCH ?)" : "") +
-    " ORDER BY v.id DESC, p.position";
-  const rows = db.stmt(sql).iterate(id, ...(filter ? [filter] : []));
+  // Drive indexed queries from postings exactly once. A source-first IN subquery
+  // can otherwise try each matching chunk against every version in a source.
+  const projection = "SELECT p.chunk AS id,v.id AS versionId,v.revision,r.origin ";
+  const order = " AND v.deleted=0 AND p.position>=0 ORDER BY v.id DESC,p.position";
+  const rows = filter ? db.stmt(projection + `FROM terms
+    CROSS JOIN parts p INDEXED BY chunk_refs ON p.chunk=terms.rowid
+    CROSS JOIN versions v ON v.id=p.version
+    CROSS JOIN resources r ON r.id=v.resource AND r.head=v.id
+    WHERE terms MATCH ? AND r.source=?` + order).iterate(filter, id) :
+    db.stmt(projection + `FROM resources r JOIN versions v ON v.id=r.head
+      JOIN parts p ON p.version=v.id WHERE r.source=?` + order).iterate(id);
   for (const candidate of rows) {
     const row = candidate as { id: number; origin: Uint8Array; revision: string; versionId: number };
     if (results.has(row.versionId)) continue;
     // Avoid putting potentially large payloads into the candidate sort.
     const block = db.one<Block>("SELECT * FROM chunks WHERE id=?", row.id)!;
+    requireThat(block.original === 0, "invalid search block");
     if (!matches(JSON.parse(unpack(block).toString("utf8")), query)) continue;
     results.set(row.versionId, { key: Buffer.from(row.origin).toString("hex"), revision: row.revision });
     if (results.size === limit) break;
