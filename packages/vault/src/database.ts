@@ -137,7 +137,7 @@ export class Db {
         requireThat(version === schemaVersion && this.meta().dirty === 0, "owner maintenance required");
         return;
       }
-      this.sql.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-32768");
+      this.sql.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA temp_store=MEMORY");
       if (version < schemaVersion) {
         // Replacing versions must never cascade into parts. Disable enforcement
         // only on this private connection and validate all edges before COMMIT.

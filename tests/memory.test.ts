@@ -214,3 +214,12 @@ test("personal search filters before limiting, rechecks grants and keeps literal
     assert.equal("status" in call("get_context",{topic}),true);
   }
 });
+
+test("location changes and replacements surface without accepting plans or reported suggestions", t => {
+  const { load } = setup(t);
+  const { s, row } = load("moves","档案已移至五层。\nThe red folder has replaced the green one.\n" +
+    "他们建议把档案迁至一层。\n文档希望搬到云端。\nThe team said blue replaces red.\n文件改至八楼吗？");
+  assert.deepEqual(suggest(s,row).map(x=>[x.text,x.update,x.kind]), [
+    ["档案已移至五层。",true,undefined], ["The red folder has replaced the green one.",true,undefined],
+  ]);
+});

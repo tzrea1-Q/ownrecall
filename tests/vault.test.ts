@@ -530,3 +530,32 @@ test("revision suffix collisions never identify a version, including mixed encod
     assert.match(String(query.get(1, suffix, suffix)!.detail), /version_history .*resource=\? AND <expr>=\?/);
   } finally { sql.close(); }
 });
+
+test("short block reuse stays in one batch, preserves kinds and respects the plain profile", t => {
+  const { dir } = setup(t);
+  for (const profile of ["balanced","plain"] as const) {
+    const db = Vault.create(join(dir,profile),binding.vault,profile);
+    try {
+      db.register(binding);
+      const firstRow = message("shared","a");
+      firstRow.blocks.push({type:"code",text:"shared"});
+      const other = message("shared","b");
+      const original = Buffer.from(JSON.stringify("shared"));
+      db.commit(plan,batch(plan,[firstRow,other]), {generation:1,originals:new Map([[other.locator,original]])});
+      assert.equal(db.stats().chunks,profile==="plain"?4:2);
+      const reader = db.reader(binding,{originals:true});
+      assert.deepEqual(reader.read(origin(binding, firstRow))?.item,firstRow);
+      assert.deepEqual(reader.original({key:origin(binding,other),revision:other.revision}),original);
+      for (const row of [firstRow,other]) {
+        const target = {binding,key:origin(binding,row)};
+        db.forget(target,db.previewForget(target));
+      }
+      assert.equal(db.stats().chunks,0);
+      const p = nextPlan("after-forget",3);
+      const fresh = message("shared","c");
+      db.commit(p,batch(p,[fresh]),{generation:2});
+      assert.equal(db.verify(),1);
+      assert.deepEqual(db.reader(binding).read(origin(binding,fresh))?.item,fresh);
+    } finally { db.close(); }
+  }
+});

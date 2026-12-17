@@ -3,7 +3,7 @@ import {
   Binding, batchReceipt, origin, parsePlan, validateBatch, type Batch, type Item, type Plan, type Receipt,
 } from "@ownrecall/contract";
 import { Db, type Source, type Meta, sha, requireThat } from "./database.ts";
-import { itemDigest, storeParts, maxBlock } from "./blocks.ts";
+import { itemDigest, partWriter, maxBlock } from "./blocks.ts";
 
 export type Options = {
   generation: number;
@@ -159,6 +159,7 @@ function link(db: Db, meta: Meta, src: Source, entries: Entry[]) {
     const id = target?.id ?? null;
     if (row.head !== null) requireThat(row.parent === id, "changed parent");
     if (id !== null && row.head === null) db.run("UPDATE resources SET parent=? WHERE id=?", id, row.id);
+    if (parent === null || verified.has(key)) continue;
     const path = new Set<string>();
     let node: string | null = key;
     while (node !== null && edges.has(node) && !verified.has(node)) {
@@ -197,6 +198,7 @@ export function stageBatch(db: Db, inputPlan: unknown, input: unknown, options: 
     reserve(db, scan, batch, entries);
     const resources = link(db, meta, src, entries);
     const updated = new Set<string>();
+    const storeParts = partWriter(db, meta.profile);
     for (const { key, item, original } of entries) {
       const row = resources.get(key)!;
       const digest = itemDigest(item, original);
@@ -220,7 +222,7 @@ export function stageBatch(db: Db, inputPlan: unknown, input: unknown, options: 
         "INSERT INTO versions(resource,packed,header,digest,deleted,scan,start) VALUES(?,?,?,?,?,?,?)",
         row.id, /^[0-9a-f]{64}$/.test(item.revision) ? Buffer.from(item.revision, "hex") : item.revision,
         JSON.stringify(header), digest, +(item.op === "delete"), scan.id, batch.from).lastInsertRowid);
-      storeParts(db, meta.profile, id, item, original);
+      storeParts(id, item, original);
       db.run("UPDATE resources SET head=? WHERE id=?", id, row.id);
       row.head = id;
       updated.add(key);
