@@ -1,0 +1,281 @@
+{
+  "questions": 400,
+  "positives": 120,
+  "negatives": 80,
+  "detected": 116,
+  "falseSuggestions": 0,
+  "missed": [
+    [
+      "换乘",
+      "update"
+    ],
+    [
+      "书架",
+      "update"
+    ],
+    [
+      "取景",
+      "update"
+    ],
+    [
+      "route",
+      "update"
+    ]
+  ],
+  "changesByFormat": {
+    "codex": 8,
+    "claude-code": 9,
+    "chatgpt": 10,
+    "dsh": 9
+  },
+  "search": {
+    "literal": {
+      "queries": 40,
+      "updateFirst": 10,
+      "updateTop3": 30,
+      "distractorFirst": 20,
+      "references": 120
+    },
+    "personal": {
+      "queries": 40,
+      "updateFirst": 36,
+      "updateTop3": 36,
+      "distractorFirst": 0,
+      "references": 76
+    }
+  },
+  "stages": {
+    "before": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "first": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "not-yet-effective": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "not-yet-known": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "corrected": {
+      "reviewed": 40,
+      "suggested": 36
+    },
+    "conflict": {
+      "reviewed": 40,
+      "suggested": 36
+    },
+    "withdrawn-conflict": {
+      "reviewed": 40,
+      "suggested": 36
+    },
+    "expired": {
+      "reviewed": 40,
+      "suggested": 36
+    },
+    "revoked": {
+      "reviewed": 40,
+      "suggested": 36
+    },
+    "revoked-history": {
+      "reviewed": 40,
+      "suggested": 36
+    }
+  },
+  "totals": {
+    "reviewed": {
+      "correct": 400,
+      "wrongRefs": 0,
+      "staleInitial": 0,
+      "shouldAbstain": 160,
+      "failedAbstentions": 0,
+      "verifiedRefs": 280
+    },
+    "suggested": {
+      "correct": 376,
+      "wrongRefs": 24,
+      "staleInitial": 24,
+      "shouldAbstain": 160,
+      "failedAbstentions": 12,
+      "verifiedRefs": 292
+    }
+  },
+  "failures": [
+    [
+      "换乘",
+      "corrected",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "书架",
+      "corrected",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "换乘",
+      "conflict",
+      [
+        "disputed",
+        "initial"
+      ]
+    ],
+    [
+      "书架",
+      "conflict",
+      [
+        "disputed",
+        "initial"
+      ]
+    ],
+    [
+      "换乘",
+      "withdrawn-conflict",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "书架",
+      "withdrawn-conflict",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "换乘",
+      "expired",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "书架",
+      "expired",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "换乘",
+      "revoked",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "书架",
+      "revoked",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "换乘",
+      "revoked-history",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "书架",
+      "revoked-history",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "取景",
+      "corrected",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "取景",
+      "conflict",
+      [
+        "disputed",
+        "initial"
+      ]
+    ],
+    [
+      "取景",
+      "withdrawn-conflict",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "取景",
+      "expired",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "取景",
+      "revoked",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "取景",
+      "revoked-history",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "route",
+      "corrected",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "route",
+      "conflict",
+      [
+        "disputed",
+        "initial"
+      ]
+    ],
+    [
+      "route",
+      "withdrawn-conflict",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "route",
+      "expired",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "route",
+      "revoked",
+      [
+        "initial"
+      ]
+    ],
+    [
+      "route",
+      "revoked-history",
+      [
+        "initial"
+      ]
+    ]
+  ]
+}

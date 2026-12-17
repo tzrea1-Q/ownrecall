@@ -69,7 +69,7 @@ catch (error) {
     "older snapshot already superseded", "no supported records", "offline snapshot required",
     "unavailable evidence", "forgotten", "invalid file size", "plain mail only", "UTC events only",
     "unsupported calendar component", "complex event", "duplicate source identity", "changed parent",
-    "projection too large", "no explicit candidates", "duplicate appended identity", "source cycle", "wrong vault"];
+    "projection too large", "no review candidates", "duplicate appended identity", "source cycle", "wrong vault"];
   console.error(known.includes(reason) ? reason : "Cannot process request. See docs/preview.md for usage and formats.");
   process.exitCode = 1;
 }

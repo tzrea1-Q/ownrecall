@@ -138,7 +138,7 @@ test("schema 2 migration preserves history, foreign keys, uniqueness and exact p
   } finally { v.close(); }
   const sql = new DatabaseSync(path);
   try {
-    assert.equal(sql.prepare("PRAGMA user_version").get()!.user_version, 3);
+    assert.equal(sql.prepare("PRAGMA user_version").get()!.user_version, 4);
     assert.equal(sql.prepare("PRAGMA foreign_key_check").get(), undefined);
     assert.equal(sql.prepare("SELECT count(*) n FROM versions WHERE length(packed)=32").get()!.n, 3);
     assert.throws(() => sql.exec("UPDATE versions SET packed='x'"), /immutable/);
@@ -159,3 +159,44 @@ test("an invalid legacy foreign key rolls back the complete table swap", t => {
     assert.throws(() => sql.prepare("SELECT packed FROM versions"), /no such column/);
   } finally { sql.close(); }
 });
+
+for (const corrupt of [false, true]) {
+  test("v3 index upgrade with retained versions " + (corrupt ? "rolls back" : "preserves evidence"), t => {
+    const { v, root, path } = setup(t);
+    apply(v, dsh, sample("dsh"));
+    apply(v, dsh, Buffer.from(sample("dsh").toString().replace("640", "720")));
+    const src = binding("test", dsh);
+    const r = v.reader(src, { history: true });
+    const key = r.search("720")[0]!.key;
+    const expected = r.revisions(key);
+    const stamp = v.stamp();
+    v.close();
+    const sql = new DatabaseSync(path);
+    try {
+      sql.exec(`PRAGMA foreign_keys=OFF;
+        DROP INDEX version_history;
+        DROP TRIGGER distinct_revision;
+        CREATE INDEX version_history ON versions(resource);
+        CREATE TRIGGER distinct_revision BEFORE INSERT ON versions
+          WHEN EXISTS(SELECT 1 FROM versions WHERE resource=NEW.resource AND revision=NEW.revision)
+          BEGIN SELECT RAISE(ABORT,'duplicate revision'); END;
+        PRAGMA user_version=3;`);
+      if (corrupt) sql.exec("UPDATE parts SET chunk=999999");
+      assert.throws(() => Vault.readOnly(root, "test"), /maintenance/);
+      if (corrupt) {
+        assert.throws(() => Vault.open(root, "test"), /migration integrity/);
+        assert.equal(sql.prepare("PRAGMA user_version").get()!.user_version, 3);
+        const def = sql.prepare("SELECT sql FROM sqlite_schema WHERE name='version_history'").get()!;
+        assert.doesNotMatch(String(def.sql), /substr/);
+      } else {
+        const db = Vault.open(root, "test");
+        try {
+          assert.equal(db.stamp(), stamp);
+          assert.deepEqual(db.reader(src, { history: true }).revisions(key), expected);
+          assert.equal(db.verify(), 3);
+          assert.equal(sql.prepare("PRAGMA user_version").get()!.user_version, 4);
+        } finally { db.close(); }
+      }
+    } finally { sql.close(); }
+  });
+}

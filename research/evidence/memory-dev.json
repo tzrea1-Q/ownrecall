@@ -1,13 +1,14 @@
 {
   "questions": 100,
-  "suggestions": 56,
+  "suggestions": 60,
+  "untyped": 4,
   "mcp": {
     "budget": 1024,
     "verifiedRefs": 100,
     "maxUnits": 486,
     "p95Units": 477
   },
-  "digest": "afa81d818acbb9e5f23b6cc323b62203ec4b861c4c30bc071e8f7cbe1da7c79c",
+  "digest": "d56776e6434a92d3f568c890b721ce653cbc7a81458332fbd76d0ea249584fae",
   "report": [
     {
       "stage": "initial",
@@ -33,8 +34,8 @@
       "b0": 13,
       "b1": 16,
       "b2_reviewed": 20,
-      "b2_rules": 16,
-      "rules_wrong_refs": 4
+      "b2_rules": 20,
+      "rules_wrong_refs": 0
     },
     {
       "stage": "conflict",
@@ -42,8 +43,8 @@
       "b0": 13,
       "b1": 4,
       "b2_reviewed": 20,
-      "b2_rules": 16,
-      "rules_wrong_refs": 4
+      "b2_rules": 20,
+      "rules_wrong_refs": 0
     },
     {
       "stage": "revoked",
@@ -51,8 +52,8 @@
       "b0": 6,
       "b1": 3,
       "b2_reviewed": 20,
-      "b2_rules": 16,
-      "rules_wrong_refs": 4
+      "b2_rules": 20,
+      "rules_wrong_refs": 0
     }
   ]
 }

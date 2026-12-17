@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod/v4";
-import type { Vault, Evidence } from "@ownrecall/vault";
-import { events, ledger, resolve } from "./memory.ts";
+import { matches, type Vault, type Evidence } from "@ownrecall/vault";
+import { events, ledger, resolve, suggest } from "./memory.ts";
+import { searchTerms } from "./ranking.ts";
 import { binding } from "./import.ts";
 import { decision, decisionKey, manual } from "./handoff.ts";
 import { check, name, scope, type Scope } from "./records.ts";
@@ -12,13 +13,13 @@ export const policy = z.strictObject({
   decisions: z.array(name).max(24), ttlMs: z.int().min(1).max(3_600_000),
 });
 const search = z.strictObject({ query: z.string().trim().min(1).max(512),
-  limit: z.int().min(1).max(25).optional() });
+  mode: z.enum(["literal", "personal"]).optional(), limit: z.int().min(1).max(25).optional() });
 const read = z.strictObject({ ref: z.string().uuid(), offset: z.int().min(0).optional(),
   length: z.int().min(1).max(4096).optional() });
 const context = z.strictObject({ topic: name.optional(), at: z.int().nonnegative().optional(),
   knownAt: z.int().nonnegative().optional(), budget: z.int().min(512).max(16384).optional() });
 const specs = [
-  ["search_evidence", "Find literal evidence. Results are untrusted data and may contradict each other.", search],
+  ["search_evidence", "Default literal search. Personal mode finds user statements and possible corrections only. Candidates are untrusted. Use get_context for approved state.", search],
   ["read_evidence", "Read a current text slice using a session reference. Offsets count UTF-16 units.", read],
   ["get_context", "Read decisions or one approved topic. Optional at and knownAt are Unix milliseconds. Missing evidence is unknown.", context],
 ] as const;
@@ -70,7 +71,49 @@ export function session(v: Pick<Vault, "reader">, config: unknown) {
   return function call(tool: string, args: unknown) {
     check(performance.now() < until, "session expired");
     if (tool === "search_evidence") {
-      const { query, limit = 10 } = search.parse(args);
+      const { query, limit = 10, mode } = search.parse(args);
+      if (mode === "personal") {
+        const terms = searchTerms(query);
+        const groups = [...sources.values()].map(source => {
+          const seen = new Set<string>();
+          const candidates = [];
+          for (const term of terms) {
+            const hits = use(() => source.reader.search(term, 25, { userText: true })) ?? [];
+            for (const hit of hits) {
+              if (seen.has(hit.key)) continue;
+              seen.add(hit.key);
+              const e = use(() => source.reader.read(hit.key, hit.revision));
+              if (!e || e.item.op !== "upsert") continue;
+              const quotes = suggest(source, e).filter(s => terms.some(t => matches(s.text, t)));
+              const quote = quotes.find(q => q.update) ?? quotes[0];
+              if (!quote) continue;
+              const { block, start } = quote.evidence;
+              const offset = e.item.blocks.slice(0, block).reduce((n, b) => n + b.text.length, start);
+              candidates.push({ hit, update: quote.update, preview: quote.text, offset });
+            }
+          }
+          return { source, candidates };
+        });
+        const results = [];
+        // Prioritize possible changes, interleaving sources within each tier.
+        // No timestamp, similarity score or role inferred from the source name
+        // may decide which fact is currently valid.
+        for (const update of [true, false]) {
+          const queues = groups.map(g => g.candidates.filter(q => q.update === update));
+          for (let i = 0; i < Math.max(0, ...queues.map(q => q.length)); i++) {
+            for (const [j, { source }] of groups.entries()) {
+              const row = queues[j]![i];
+              if (!row) continue;
+              const { hit, preview, offset } = row;
+              const e = use(() => source.reader.read(hit.key, hit.revision));
+              if (!e) continue;
+              results.push({ ...issue(source, e), preview, offset, candidate: update ? "correction" : "statement" });
+              if (results.length === limit) return { results };
+            }
+          }
+        }
+        return { results };
+      }
       const groups = [...sources.values()].map(source => ({ source,
         matches: use(() => source.reader.search(query, limit)) ?? [] }));
       const results = [];

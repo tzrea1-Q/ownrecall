@@ -6,10 +6,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Vault } from "@ownrecall/vault";
-import { review } from "../../packages/preview/src/import.ts";
+import { binding, review } from "../../packages/preview/src/import.ts";
 import { lines } from "../../packages/preview/src/samples.ts";
 import { reviewPage } from "../../packages/preview/src/review.ts";
-import { ownerRecall, remember } from "../../packages/preview/src/memory.ts";
+import { ownerRecall, remember, suggest } from "../../packages/preview/src/memory.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "ownrecall-ui-"));
 const db = Vault.create(join(dir,"store"),"test");
@@ -18,8 +18,14 @@ try {
   const bytes = lines({ type:"user/message", seq:1, data:{source:{kind:"user"},
     content:"我偏好深色主题。\n以后改成浅色。"} });
   review(db,"test",scope,bytes,review(db,"test",scope,bytes).token);
+  const reader = db.reader(binding("test",scope));
+  const original = suggest(scope,reader.read(reader.search("主题")[0].key))[0];
+  const old = {topic:"theme",action:"assert",kind:"preference",validFrom:0,
+    until:null,evidence:original.evidence,replaces:[]};
+  const {token} = remember(db,"test","docs",old);
+  remember(db,"test","docs",old,token);
   const page = join(dir,"review.html");
-  assert.equal(reviewPage(db,"test",scope,"主题",page,true).candidates,2);
+  assert.equal(reviewPage(db,"test",scope,"主题",page).candidates,2);
   // Instrument only this temporary page. Intercept the download and check the
   // actual Blob without writing into the machine's default download directory.
   const hook = `
@@ -33,9 +39,19 @@ try {
   if (get('kind').value !== '') throw Error('implicit classification');
   get('topic').value = 'theme';
   get('at').value = '2026-01-01T00:00';
+  if (get('change').hidden) throw Error('missing correction notice');
+  get('separate').checked=true;
   get('save').click();
   if (captured) throw Error('missing type');
+  get('separate').checked=false;
   get('kind').value = 'preference';
+  get('save').click();
+  if (captured) throw Error('missing correction target');
+  get('old').value='${token}';
+  get('separate').checked=true;
+  get('save').click();
+  if (captured) throw Error('ambiguous correction');
+  get('separate').checked=false;
   get('save').click();
   get('skip').click();
   if (!get('save').disabled) throw Error('empty selection');
@@ -55,6 +71,7 @@ try {
     const payload = result.stdout.match(/<body>PASS-([^<]+)<\/body>/);
     assert(payload,"incomplete review at "+width);
     const data = JSON.parse(decodeURIComponent(payload[1]));
+    assert.deepEqual(data.replaces,[token]);
     const preview = remember(db,"test","docs",data);
     assert.equal(preview.quote,"以后改成浅色。");
     remember(db,"test","docs",data,preview.token);

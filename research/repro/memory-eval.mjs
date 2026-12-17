@@ -41,7 +41,7 @@ try {
   for (const [i, scope] of sources.entries()) {
     const mapping = {};
     for (const [n, [topic, , a,b,c]] of examples.entries()) {
-      // Every fifth update uses an indirect phrasing outside the explicit extractor.
+      // Every fifth update needs an owner to identify the type of the correction.
       const lead = i === 1 && n % 5 === 0 ? "以后改成" : prefix[n % 4];
       const text = i === 3 ? "助手建议" + topic + "暂缓。" : lead + topic + "用" + [a,b,c][i] + "。";
       mapping[id(n,i)] = { parent: null, message: {
@@ -67,6 +67,7 @@ try {
     return token;
   };
   let suggestions = 0;
+  let untyped = 0;
   for (const task of ["reviewed","rules"]) {
     for (let n = 0; n < examples.length; n++) {
       const topic = "slot-" + n;
@@ -77,8 +78,9 @@ try {
         if (task === "rules") {
           if (!suggested) continue;
           suggestions++;
+          if (!suggested.kind) untyped++;
         }
-        ids[i] = write(task,{action:"assert",topic,kind:task === "rules" ? suggested.kind : kinds[n%4],
+        ids[i] = write(task,{action:"assert",topic,kind:task === "rules" ? (suggested.kind ?? kinds[n%4]) : kinds[n%4],
           validFrom:[100,200,300][i],until:null,replaces:i===1 ? [ids[0]] : [],
           evidence:task === "rules" ? suggested.evidence : pin(scope,evidence,0,0,quote.length)},[100,250,310][i]);
       }
@@ -149,7 +151,7 @@ try {
     }
   }
   assert.equal(cases.length,100);
-  assert.equal(db.verify(),80+80+76);
+  assert.equal(db.verify(),80+80+20+suggestions);
   if (process.argv.includes("--inputs")) {
     for (const row of cases) console.log(JSON.stringify(row));
   } else if (process.argv.includes("--questions")) {
@@ -165,7 +167,7 @@ try {
         b2_reviewed:sum(x=>x.manual.ok), b2_rules:sum(x=>x.rules.ok),
         rules_wrong_refs:sum(x=>x.rules.got.some(y=>!x.gold.includes(y)))});
     }
-    console.log(JSON.stringify({questions:cases.length, suggestions,
+    console.log(JSON.stringify({questions:cases.length, suggestions, untyped,
       mcp:{budget:1024,verifiedRefs,maxUnits:Math.max(...lengths),p95Units:lengths.sort((a,b)=>a-b)[94]},
       digest:createHash("sha256")
       .update(JSON.stringify(cases.map(({sparse,...c})=>({...c, sparse:sparse.map(x=>x.id)})))).digest("hex"),report},null,2));

@@ -137,23 +137,42 @@ export function ownerRecall(v: Vault, vault: string, task: string, topic: string
     ({ ...entry, locator: evidence.item.locator })) };
 }
 
-// The manual pass exposes unclassified user sentences to the owner only.
-// No assistant, tool or imported action may approve a proposal.
+// An update may change a fact, preference, decision or experience. Keep the
+// type and target unset until the owner identifies both. These are cues only.
+function correction(text: string) {
+  return /^(?:更正|纠正|修正)(?:一下)?[：:，, ]+\S|^(?:改为|改成|改用|换成|改主意了[，,])\S/u.test(text) ||
+    /^(?:从(?:现在|今天|明天|下周)起|从今往后|以后|今后|现在)[，, ]*.{0,24}?(?:改[用为成到走吃]|换成|调到|统一用|只用|只留)\S/u.test(text) ||
+    /^不再.{1,48}[，,].{0,12}(?:换成|改成|改用)\S/u.test(text) ||
+    /^(?:correction[: ,]+|(?:from now on|going forward|I changed my mind)[, ]+|I now (?:use|prefer) |switch .{1,64} to |make .{1,64} instead\b)/i.test(text);
+}
+
+function tentative(text: string) {
+  return /[?？]|(?:是否|能不能|可不可以|也许|可能|假如|如果|的话|例如|举例|示例|翻译|吗[。！!]?\s*$)/u.test(text) ||
+    /\b(?:if|would|could|should|maybe|perhaps|example|suppose|might|unless)\b/i.test(text);
+}
+
+// Only user-authored text blocks are eligible. Manual capture may surface
+// questions or unclassified sentences but never preselects their type.
 export function suggest(s: Scope, e: Evidence, manualPass = false) {
   const suggestions = [];
   if (e.item.op !== "upsert" || e.item.role !== "user") return [];
   for (const [block, b] of e.item.blocks.entries()) {
     if (b.type !== "text") continue;
+    // Do not treat code or multi-line examples as instructions to remember.
+    const fenced = /(?:^|\n)\s*(?:```|~~~)/u.test(b.text);
     for (const match of b.text.matchAll(/[^。！？!?\n]+[。！？!?]?/gu)) {
       const text = match[0].trim();
       if (!text || text.length > 512) continue;
-      const kind = /^(我偏好|我喜欢|我不喜欢|I prefer\b)/i.test(text) ? "preference" :
+      const uncertain = fenced || tentative(text);
+      const update = !uncertain && correction(text);
+      const kind = uncertain || update ? undefined :
+        /^(我偏好|我喜欢|我不喜欢|I prefer\b)/i.test(text) ? "preference" :
         /^(我决定|我们决定|I decided\b|We decided\b)/i.test(text) ? "decision" :
         /^(经验[：:]|我的经验|Lesson learned\b)/i.test(text) ? "experience" :
         /^(事实[：:]|我住在|我使用|I live in\b|I use\b)/i.test(text) ? "fact" : undefined;
-      if (!kind && !manualPass) continue;
+      if (!kind && !update && !manualPass) continue;
       const start = match.index + match[0].indexOf(text);
-      suggestions.push({ kind, text, evidence: pin(s, e, block, start, start + text.length) });
+      suggestions.push({ kind, update, text, evidence: pin(s, e, block, start, start + text.length) });
       if (suggestions.length === 16) return suggestions;
     }
   }

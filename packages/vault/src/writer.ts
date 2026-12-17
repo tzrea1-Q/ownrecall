@@ -121,6 +121,8 @@ function reserve(db: Db, scan: Scan, batch: Batch, entries: Entry[]) {
 
 // Topologically check only new edges. Existing resources have immutable parents.
 function link(db: Db, meta: Meta, src: Source, entries: Entry[]) {
+  // Under BEGIN IMMEDIATE the suppression set cannot change during this batch.
+  const hasSuppression = db.one("SELECT 1 FROM suppressed LIMIT 1") !== undefined;
   const rows = new Map<string, Existing>();
   const edges = new Map<string, string | null>();
   const known = (key: string) => rows.get(key) ??
@@ -132,14 +134,17 @@ function link(db: Db, meta: Meta, src: Source, entries: Entry[]) {
       edges.set(key, parent);
     }
     if (rows.has(key)) continue;
-    const existing = known(key);
-    if (existing) rows.set(key, existing);
-    else {
-      const digest = Buffer.from(key, "hex");
+    const digest = Buffer.from(key, "hex");
+    if (hasSuppression) {
       requireThat(!db.one("SELECT 1 FROM suppressed WHERE mark=?", mark(meta.secret, digest)), "forgotten");
-      const id = Number(db.run("INSERT INTO resources(source,origin,stream,native) VALUES(?,?,?,?)",
-        src.id, digest, item.stream, item.nativeId).lastInsertRowid);
-      rows.set(key, { id, parent: null, head: null });
+    }
+    const result = db.run(`INSERT INTO resources(source,origin,stream,native) VALUES(?,?,?,?)
+      ON CONFLICT(origin) DO NOTHING`, src.id, digest, item.stream, item.nativeId);
+    if (result.changes) rows.set(key, { id: Number(result.lastInsertRowid), parent: null, head: null });
+    else {
+      const existing = known(key);
+      requireThat(existing, "origin collision");
+      rows.set(key, existing);
     }
   }
   const verified = new Set<string>();
@@ -196,8 +201,9 @@ export function stageBatch(db: Db, inputPlan: unknown, input: unknown, options: 
       const row = resources.get(key)!;
       const digest = itemDigest(item, original);
       if (row.head !== null) {
-        const old = db.one<{ digest: Uint8Array }>("SELECT digest FROM versions WHERE resource=? AND revision=?",
-          row.id, item.revision);
+        const old = db.one<{ digest: Uint8Array }>(`SELECT digest FROM versions
+          WHERE resource=? AND substr(revision,-4)=substr(?,-4) AND revision=?`,
+          row.id, item.revision, item.revision);
         if (old) {
           requireThat(digest.equals(old.digest), "revision collision");
           continue; // A previously observed revision cannot move the head backwards.

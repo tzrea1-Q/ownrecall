@@ -1,5 +1,5 @@
 import { DatabaseSync, type SQLInputValue, type StatementSync } from "node:sqlite";
-import { createHash, randomBytes } from "node:crypto";
+import { hash, randomBytes } from "node:crypto";
 import { closeSync, lstatSync, mkdirSync, openSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,7 +11,7 @@ export function requireThat(condition: unknown, message: string): asserts condit
   if (!condition) throw new Error(message);
 }
 export function sha(bytes: Uint8Array | string): Buffer {
-  return createHash("sha256").update(bytes).digest();
+  return hash("sha256", bytes, "buffer");
 }
 export function freshStamp() { return randomBytes(32).toString("hex"); }
 
@@ -92,6 +92,15 @@ const migrations = [
     BEGIN SELECT RAISE(ABORT,'duplicate revision'); END;
   CREATE TRIGGER stable_revision BEFORE UPDATE OF resource,packed ON versions
     BEGIN SELECT RAISE(ABORT,'immutable revision'); END;`,
+  // Use a small discriminator in the existing resource index. Always compare
+  // the full public revision, including when text and packed bytes coincide.
+  `DROP TRIGGER distinct_revision;
+  DROP INDEX version_history;
+  CREATE INDEX version_history ON versions(resource, substr(revision,-4));
+  CREATE TRIGGER distinct_revision BEFORE INSERT ON versions
+    WHEN EXISTS(SELECT 1 FROM versions WHERE resource=NEW.resource
+      AND substr(revision,-4)=substr(NEW.revision,-4) AND revision=NEW.revision)
+    BEGIN SELECT RAISE(ABORT,'duplicate revision'); END;`,
 ];
 
 export const filename = "vault.sqlite";
@@ -128,7 +137,7 @@ export class Db {
         requireThat(version === schemaVersion && this.meta().dirty === 0, "owner maintenance required");
         return;
       }
-      this.sql.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA temp_store=MEMORY");
+      this.sql.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-32768");
       if (version < schemaVersion) {
         // Replacing versions must never cascade into parts. Disable enforcement
         // only on this private connection and validate all edges before COMMIT.

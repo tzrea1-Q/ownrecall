@@ -15,13 +15,17 @@ export function keyBytes(key: string): Buffer {
 function lookUp(db: Db, id: number, key: string, revision?: string): Version | undefined {
   // A source tombstone denies access to all prior content. A current-only
   // reference becomes unreadable as soon as its revision changes.
+  if (revision === undefined) {
+    return db.one<Version>(`SELECT h.* FROM resources r JOIN versions h ON h.id=r.head
+      WHERE r.source=? AND r.origin=? AND h.resource=r.id AND h.deleted=0`, id, keyBytes(key));
+  }
   return db.one<Version>(`SELECT v.* FROM resources r JOIN versions h ON h.id=r.head
     JOIN versions v ON v.resource=r.id WHERE r.source=? AND r.origin=? AND h.deleted=0
-    AND v.deleted=0 AND ((? IS NULL AND v.id=h.id) OR v.revision=?)`,
-    id, keyBytes(key), revision ?? null, revision ?? null);
+    AND v.deleted=0 AND substr(v.revision,-4)=substr(?,-4) AND v.revision=?`,
+    id, keyBytes(key), revision, revision);
 }
 
-function search(db: Db, id: number, input: string, limit: number): Reference[] {
+function search(db: Db, id: number, input: string, limit: number, userText: boolean): Reference[] {
   requireThat(typeof input === "string" && input.length <= 512, "invalid query");
   const query = normalize(input).trim();
   requireThat(query && Number.isInteger(limit) && limit > 0 && limit <= 100, "invalid search");
@@ -30,7 +34,10 @@ function search(db: Db, id: number, input: string, limit: number): Reference[] {
   // Drive indexed queries from postings exactly once. A source-first IN subquery
   // can otherwise try each matching chunk against every version in a source.
   const projection = "SELECT p.chunk AS id,v.id AS versionId,v.revision,r.origin ";
-  const order = " AND v.deleted=0 AND p.position>=0 ORDER BY v.id DESC,p.position";
+  // Apply this before the result limit. A long assistant transcript must not
+  // evict every user message from an owner review.
+  const restrict = userText ? " AND p.kind='text' AND json_extract(v.header,'$[3]')='user'" : "";
+  const order = restrict + " AND v.deleted=0 AND p.position>=0 ORDER BY v.id DESC,p.position";
   const rows = filter ? db.stmt(projection + `FROM terms
     CROSS JOIN parts p INDEXED BY chunk_refs ON p.chunk=terms.rowid
     CROSS JOIN versions v ON v.id=p.version
@@ -102,8 +109,8 @@ export function grant(db: Db, input: Binding, options: Grant = {}) {
       requireThat(originals, "original access denied");
       return scoped(id => resolve(id, ref.key, ref.revision)?.original);
     },
-    search(query: string, limit = 20): Reference[] {
-      return scoped(id => search(db, id, query, limit));
+    search(query: string, limit = 20, options: { userText?: boolean } = {}): Reference[] {
+      return scoped(id => search(db, id, query, limit, options.userText === true));
     },
   });
 }
