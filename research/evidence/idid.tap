@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: a turn runs from one user input to the next, with the tools used and what was spent
+ok 1 - a turn runs from one user input to the next, with the tools used and what was spent
+  ---
+  duration_ms: 7.448687
+  type: 'test'
+  ...
+# Subtest: step numbers used again after going back still give every turn and call an id of its own
+ok 2 - step numbers used again after going back still give every turn and call an id of its own
+  ---
+  duration_ms: 3.518448
+  type: 'test'
+  ...
+# Subtest: a subagent is given its task without a user input; a branch starts past step 0
+ok 3 - a subagent is given its task without a user input; a branch starts past step 0
+  ---
+  duration_ms: 2.885985
+  type: 'test'
+  ...
+# Subtest: collects conversations, with subagents under the conversation that started them
+ok 4 - collects conversations, with subagents under the conversation that started them
+  ---
+  duration_ms: 30.003522
+  type: 'test'
+  ...
+# Subtest: a branch that copied the history before it does not store those turns again
+ok 5 - a branch that copied the history before it does not store those turns again
+  ---
+  duration_ms: 19.482017
+  type: 'test'
+  ...
+# Subtest: a privacy rule on a workspace applies to the conversations the index places there
+ok 6 - a privacy rule on a workspace applies to the conversations the index places there
+  ---
+  duration_ms: 12.701707
+  type: 'test'
+  ...
+# Subtest: titles and workspaces come from the app's own index, for the conversations it lists
+ok 7 - titles and workspaces come from the app's own index, for the conversations it lists
+  ---
+  duration_ms: 34.935854
+  type: 'test'
+  ...
+# Subtest: a turn runs from a typed input to the closing reply
+ok 8 - a turn runs from a typed input to the closing reply
+  ---
+  duration_ms: 4.440837
+  type: 'test'
+  ...
+# Subtest: only what the person typed starts a human turn
+ok 9 - only what the person typed starts a human turn
+  ---
+  duration_ms: 0.957171
+  type: 'test'
+  ...
+# Subtest: turn status follows how the turn ended
+ok 10 - turn status follows how the turn ended
+  ---
+  duration_ms: 0.57095
+  type: 'test'
+  ...
+# Subtest: a failed tool call keeps an excerpt, and a manual approval is recorded
+ok 11 - a failed tool call keeps an excerpt, and a manual approval is recorded
+  ---
+  duration_ms: 0.386302
+  type: 'test'
+  ...
+# Subtest: a subagent transcript is made of turns started by an agent
+ok 12 - a subagent transcript is made of turns started by an agent
+  ---
+  duration_ms: 0.492642
+  type: 'test'
+  ...
+# Subtest: session fields come from the records around the turns
+ok 13 - session fields come from the records around the turns
+  ---
+  duration_ms: 1.963337
+  type: 'test'
+  ...
+# Subtest: context the client wraps around an input is not part of the input
+ok 14 - context the client wraps around an input is not part of the input
+  ---
+  duration_ms: 0.362025
+  type: 'test'
+  ...
+# Subtest: records another session already stored only add to the history
+ok 15 - records another session already stored only add to the history
+  ---
+  duration_ms: 0.68368
+  type: 'test'
+  ...
+# Subtest: a corrupt line is reported with its line number
+ok 16 - a corrupt line is reported with its line number
+  ---
+  duration_ms: 0.722488
+  type: 'test'
+  ...
+# Subtest: a turn runs from task_started to task_complete, with what was typed, said and spent
+ok 17 - a turn runs from task_started to task_complete, with what was typed, said and spent
+  ---
+  duration_ms: 4.699166
+  type: 'test'
+  ...
+# Subtest: turns running at the same time are told apart by id; one is aborted, one fails, one is still open
+ok 18 - turns running at the same time are told apart by id; one is aborted, one fails, one is still open
+  ---
+  duration_ms: 0.834147
+  type: 'test'
+  ...
+# Subtest: a tool call is pieced together from the request, the result and what the client recorded
+ok 19 - a tool call is pieced together from the request, the result and what the client recorded
+  ---
+  duration_ms: 2.223158
+  type: 'test'
+  ...
+# Subtest: who started a turn follows the kind of thread and what triggered it
+ok 20 - who started a turn follows the kind of thread and what triggered it
+  ---
+  duration_ms: 1.164824
+  type: 'test'
+  ...
+# Subtest: records of a turn that started in the file this one continues are left with that file
+ok 21 - records of a turn that started in the file this one continues are left with that file
+  ---
+  duration_ms: 0.298399
+  type: 'test'
+  ...
+# Subtest: collects plain and compressed rollouts, then skips threads that did not change
+ok 22 - collects plain and compressed rollouts, then skips threads that did not change
+  ---
+  duration_ms: 35.971323
+  type: 'test'
+  ...
+# Subtest: a fork made by copying leaves each turn with the thread that first had it
+ok 23 - a fork made by copying leaves each turn with the thread that first had it
+  ---
+  duration_ms: 5.568466
+  type: 'test'
+  ...
+# Subtest: a thread taken back to an earlier point keeps every turn, and a fork follows the line it left from
+ok 24 - a thread taken back to an earlier point keeps every turn, and a fork follows the line it left from
+  ---
+  duration_ms: 18.625018
+  type: 'test'
+  ...
+# Subtest: names and the archived flag come from Codex's own database, fresh on every run
+ok 25 - names and the archived flag come from Codex's own database, fresh on every run
+  ---
+  duration_ms: 9.979648
+  type: 'test'
+  ...
+# Subtest: a rollout that cannot be read is reported and does not stop the others
+ok 26 - a rollout that cannot be read is reported and does not stop the others
+  ---
+  duration_ms: 5.653633
+  type: 'test'
+  ...
+# Subtest: a privacy rule on a repository keeps a thread out, or keeps only its numbers and no name
+ok 27 - a privacy rule on a repository keeps a thread out, or keeps only its numbers and no name
+  ---
+  duration_ms: 27.563752
+  type: 'test'
+  ...
+# Subtest: DSH sync parses .jsonl.zstd and .jsonl, filters noise & non-user messages, prefers provider title, and pairs tools
+ok 28 - DSH sync parses .jsonl.zstd and .jsonl, filters noise & non-user messages, prefers provider title, and pairs tools
+  ---
+  duration_ms: 21.6418
+  type: 'test'
+  ...
+# Subtest: DSH v4 sync parses session.v4.jsonl.zstd and preserves assistant/message with embedded stream text-chunks
+ok 29 - DSH v4 sync parses session.v4.jsonl.zstd and preserves assistant/message with embedded stream text-chunks
+  ---
+  duration_ms: 3.589766
+  type: 'test'
+  ...
+# Subtest: OpenCode sync parses main + subagent sessions, step-finish tokens, tool states, placeholder titles, and privacy
+ok 30 - OpenCode sync parses main + subagent sessions, step-finish tokens, tool states, placeholder titles, and privacy
+  ---
+  duration_ms: 12.77327
+  type: 'test'
+  ...
+# Subtest: Pi sync parses tree-structured JSONL with branches, compaction, session_info, model_change, toolCall/toolResult, and stopReason
+ok 31 - Pi sync parses tree-structured JSONL with branches, compaction, session_info, model_change, toolCall/toolResult, and stopReason
+  ---
+  duration_ms: 23.370273
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2128.820415

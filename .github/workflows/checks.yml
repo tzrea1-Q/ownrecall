@@ -1,0 +1,22 @@
+name: Research checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify inventory, references, local links and memory rules
+        run: python3 -m unittest discover -s tests -v
+      - name: Exercise synthetic FTS5 retrieval with and without source access
+        run: python3 research/repro/evidence_probe.py

@@ -1,0 +1,19 @@
+PASS chatgpt broken-chain completeness and stable ordering
+PASS Claude continues after an inaccessible organization
+PASS Gemini resumes large syncs in bounded chunks
+PASS gemini list uses current unfiltered payload
+PASS gemini sync count
+PASS gemini source and adapter
+PASS gemini messages
+PASS gemini reports detected sessions
+PASS gemini registers source
+PASS perplexity sync count
+PASS perplexity source and adapter
+PASS perplexity messages
+PASS perplexity reports processed sessions
+PASS perplexity registers source
+PASS m365 copilot provider list/detail shaping and incremental skip
+PASS targeted provider full resync resets only its watermark
+PASS providers sync independently in parallel
+PASS recovered after 2x 429
+PASS gives up as RateLimitedError

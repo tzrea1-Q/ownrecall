@@ -1,0 +1,19 @@
+PASS as then known Tue|calendar:v1
+PASS same event time, later knowledge Thu|calendar:v1,mail:v1
+PASS before change Tue|calendar:v1
+PASS closed-open boundary Thu|calendar:v1,mail:v1
+PASS different vault Fri|work:v1
+PASS no permission UNKNOWN
+PASS no hindsight privilege UNKNOWN
+PASS revoked supporting source, no reverting to stale answer UNKNOWN
+PASS all supporting sources visible UNKNOWN
+PASS subject plus feedback isolation Chinese|chat:v1
+PASS other subject Korean|chat:v1
+PASS expired temporary plan UNKNOWN
+PASS prior temporary plan Hangzhou|note:v1
+PASS unresolved conflict CONFLICT
+PASS unsupported fact UNKNOWN
+PASS no evidence from future UNKNOWN
+PASS never drop citation for budget BUDGET
+PASS empty query result UNKNOWN
+TOTAL 18

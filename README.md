@@ -1,0 +1,44 @@
+# OwnRecall
+
+**Local-first personal data and long-term memory for AI agents.**
+
+[中文](README.zh-CN.md) · [Roadmap](ROADMAP.md) · [Technical design (中文)](docs/design.zh-CN.md) · [Source inventory](docs/sources.csv) · [Experiments](research/README.md)
+
+What should a new assistant know when you ask it to pick up an old project? A chat suggested an 800 px thumbnail. An email approved 640 px. A commit changed the renderer. There is no deployment record.
+
+OwnRecall aims to let any authorized agent answer **“640 px was approved and implemented. Deployment is unconfirmed.”** You should be able to open the evidence, correct a mistake and decide which agent can see it.
+
+> **Project stage — design and research.** This repository contains runnable experiments and a proposed architecture. The application, importers and MCP service are planned. The 36 source groups in the inventory describe upstream formats and integration targets. No personal account is needed to run the experiments.
+
+## Try the evidence checks
+
+From the repository root, use Python 3.12 with SQLite FTS5. Both scripts use synthetic records, run offline and require only the standard library.
+
+~~~sh
+python3 research/repro/memory_contract.py
+python3 research/repro/evidence_probe.py
+~~~
+
+| Experiment | What to look for |
+| --- | --- |
+| [Memory rules](research/repro/memory_contract.py) | 18 checks. A meeting moves from Tuesday to Thursday. Ask what the calendar showed at the time, what a later correction changed and what remains visible after revocation. |
+| [Evidence retrieval](research/repro/evidence_probe.py) | 100,000 synthetic records. Count how often the first five results contain **both** approval and test evidence for the requested version. Then remove access to the test source. |
+
+The retrieval experiment supplies correct labels by construction. It measures selection under repeated distractors. Real-world extraction and answer quality remain open questions. See the [recorded run](research/evidence/probe.log) and [reproduction notes](research/README.md).
+
+## What the project will preserve
+
+- **Original evidence.** Keep the message branch, document revision, spreadsheet cell or media timestamp behind a claim.
+- **Changes over time.** Record when a fact applied and when the system learned it. Keep corrections and disagreements visible.
+- **Control over access.** Check the current grant before each read. Revoking a source must also invalidate dependent summaries and cached answers.
+- **Portability.** Preserve records and human decisions in an exportable format. Rebuild search indexes when a model or backend changes.
+
+The first planned handoff combines a conversation, an approval email, a test table and a Git commit. The [roadmap](ROADMAP.md) defines how to check it.
+
+## Contribute
+
+Start with a synthetic example that breaks a proposed rule, or describe a missing export format. **Never post a real conversation, account export or credential.** See [contribution guidelines](CONTRIBUTING.md) and the [security policy](SECURITY.md).
+
+## License and prior work
+
+[MIT](LICENSE). The source inventory draws on [hstry](https://github.com/byteowlz/hstry) and [idid](https://github.com/useidid/idid). Their [notices and reference revisions](research/README.md) accompany the research. Upstream source trees are fetched separately for optional compatibility tests.

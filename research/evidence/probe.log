@@ -1,0 +1,4 @@
+python 3.12.16 sqlite 3.55.0 segments 100000 seed 12417 k 5
+lexical complete 200 of 1000 mean_recall 0.25 complete_after_csv_denied 0 warm_p95_ms 2.558
+version complete 726 of 1000 mean_recall 0.793 complete_after_csv_denied 0 warm_p95_ms 3.513
+version+kind complete 1000 of 1000 mean_recall 1.0 complete_after_csv_denied 0 warm_p95_ms 2.819
