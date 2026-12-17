@@ -1,6 +1,6 @@
 import { Vault } from "@ownrecall/vault";
 import { binding, review } from "./import.ts";
-import { audit, report } from "./audit.ts";
+import { audit, localChecks, report } from "./audit.ts";
 import { ownerRecall, remember } from "./memory.ts";
 import { reviewPage } from "./review.ts";
 import { decide } from "./handoff.ts";
@@ -9,12 +9,17 @@ import { check, decode, formats, name, scope, snapshot } from "./records.ts";
 function run() {
   const [cmd, root, vault, ...args] = process.argv.slice(2);
   if (!cmd || cmd === "--help") return {
-    usage: ["report FORMAT RELEASE FILE", "audit FORMAT FILE", "init|stats|verify ROOT VAULT", "preview ROOT VAULT FORMAT SOURCE FILE",
+    usage: ["doctor", "report-batch FORMAT RELEASE FILE [...]", "report FORMAT RELEASE FILE", "audit FORMAT FILE", "init|stats|verify ROOT VAULT", "preview ROOT VAULT FORMAT SOURCE FILE",
       "apply ROOT VAULT FORMAT SOURCE FILE TOKEN", "refs ROOT VAULT FORMAT SOURCE QUERY",
       "review ROOT VAULT FORMAT SOURCE QUERY OUTPUT.html [--manual]", "remember ROOT VAULT TASK FILE [TOKEN]",
       "recall ROOT VAULT TASK TOPIC [VALID_MS [KNOWN_MS]]", "decision ROOT VAULT TASK FILE [TOKEN]", "revoke|enable ROOT VAULT FORMAT SOURCE"],
     formats, guide: "docs/preview.md",
   };
+  if (cmd === "doctor" || cmd === "report-batch") {
+    const result = localChecks(process.argv.slice(3),cmd === "doctor");
+    if (!result.ok) process.exitCode = 1;
+    return result;
+  }
   check(root && vault);
   if (cmd === "report") {
     check(args.length === 1 && args[0]);
@@ -65,11 +70,11 @@ try { console.log(JSON.stringify(run())); }
 catch (error) {
   // Never print a parser error, file path or raw input on the public output channel.
   const reason = error instanceof Error ? error.message : "";
-  const known = ["source denied", "stale preview", "mixed accounts", "mixed sessions", "incomplete JSONL snapshot",
+  const known = ["one file per format", "numeric release required", "unsupported report format", "source denied", "stale preview", "mixed accounts", "mixed sessions", "incomplete JSONL snapshot",
     "older snapshot already superseded", "no supported records", "offline snapshot required",
     "unavailable evidence", "forgotten", "invalid file size", "plain mail only", "UTC events only",
     "unsupported calendar component", "complex event", "duplicate source identity", "changed parent",
-    "projection too large", "no explicit candidates", "duplicate appended identity", "source cycle", "wrong vault"];
+    "projection too large", "no review candidates", "duplicate appended identity", "source cycle", "wrong vault"];
   console.error(known.includes(reason) ? reason : "Cannot process request. See docs/preview.md for usage and formats.");
   process.exitCode = 1;
 }

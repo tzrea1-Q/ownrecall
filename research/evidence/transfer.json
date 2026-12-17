@@ -1,0 +1,91 @@
+{
+  "questions": 400,
+  "positives": 120,
+  "negatives": 80,
+  "detected": 120,
+  "falseSuggestions": 0,
+  "missed": [],
+  "changesByFormat": {
+    "codex": 10,
+    "claude-code": 10,
+    "chatgpt": 10,
+    "dsh": 10
+  },
+  "search": {
+    "literal": {
+      "queries": 40,
+      "updateFirst": 10,
+      "updateTop3": 30,
+      "distractorFirst": 20,
+      "references": 120
+    },
+    "personal": {
+      "queries": 40,
+      "updateFirst": 40,
+      "updateTop3": 40,
+      "distractorFirst": 0,
+      "references": 80
+    }
+  },
+  "stages": {
+    "before": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "first": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "not-yet-effective": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "not-yet-known": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "corrected": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "conflict": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "withdrawn-conflict": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "expired": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "revoked": {
+      "reviewed": 40,
+      "suggested": 40
+    },
+    "revoked-history": {
+      "reviewed": 40,
+      "suggested": 40
+    }
+  },
+  "totals": {
+    "reviewed": {
+      "correct": 400,
+      "wrongRefs": 0,
+      "staleInitial": 0,
+      "shouldAbstain": 160,
+      "failedAbstentions": 0,
+      "verifiedRefs": 280
+    },
+    "suggested": {
+      "correct": 400,
+      "wrongRefs": 0,
+      "staleInitial": 0,
+      "shouldAbstain": 160,
+      "failedAbstentions": 0,
+      "verifiedRefs": 280
+    }
+  },
+  "failures": []
+}

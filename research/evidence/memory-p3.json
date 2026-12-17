@@ -1,0 +1,58 @@
+{
+  "questions": 100,
+  "suggestions": 56,
+  "mcp": {
+    "budget": 1024,
+    "verifiedRefs": 100,
+    "maxUnits": 486,
+    "p95Units": 477
+  },
+  "digest": "afa81d818acbb9e5f23b6cc323b62203ec4b861c4c30bc071e8f7cbe1da7c79c",
+  "report": [
+    {
+      "stage": "initial",
+      "count": 20,
+      "b0": 13,
+      "b1": 17,
+      "b2_reviewed": 20,
+      "b2_rules": 20,
+      "rules_wrong_refs": 0
+    },
+    {
+      "stage": "late",
+      "count": 20,
+      "b0": 14,
+      "b1": 17,
+      "b2_reviewed": 20,
+      "b2_rules": 20,
+      "rules_wrong_refs": 0
+    },
+    {
+      "stage": "corrected",
+      "count": 20,
+      "b0": 13,
+      "b1": 16,
+      "b2_reviewed": 20,
+      "b2_rules": 16,
+      "rules_wrong_refs": 4
+    },
+    {
+      "stage": "conflict",
+      "count": 20,
+      "b0": 13,
+      "b1": 4,
+      "b2_reviewed": 20,
+      "b2_rules": 16,
+      "rules_wrong_refs": 4
+    },
+    {
+      "stage": "revoked",
+      "count": 20,
+      "b0": 6,
+      "b1": 3,
+      "b2_reviewed": 20,
+      "b2_rules": 16,
+      "rules_wrong_refs": 4
+    }
+  ]
+}

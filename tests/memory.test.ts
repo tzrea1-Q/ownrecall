@@ -52,7 +52,8 @@ test("only explicit user statements are suggested, local review is inert and pri
     assert.deepEqual(suggest(s, r.read(r.search(word)[0]!.key)!), []);
   }
   const missing = load("indirect", "以后改成浅色。");
-  assert.deepEqual(suggest(missing.s, missing.row), []);
+  assert.equal(suggest(missing.s, missing.row)[0]?.update, true);
+  assert.equal(suggest(missing.s, missing.row)[0]?.kind, undefined);
   assert.equal(suggest(missing.s, missing.row, true)[0]?.kind, undefined);
   assert.equal(reviewPage(v, "test", missing.s, "浅色", join(dir, "manual.html"), true).candidates, 1);
   const attack = load("b", "我偏好</script><script>alert(1)</script>。");
@@ -160,4 +161,65 @@ test("changing or forgetting evidence blocks both present and retrospective read
   v.forget(target, v.previewForget(target));
   assert.equal(recall().status, "unknown");
   assert.equal(recall(101, 149).entries[0]?.id, first);
+});
+
+test("indirect changes need owner type and target, questions and examples stay manual", t => {
+  const { load, write, recall, v } = setup(t);
+  const first = write(load("a","我偏好深色。").value);
+  const { s, row, value } = load("b", "备注如下。  以后改成浅色。\n以后改成蓝色吗？\n我喜欢红色？\n如果改成绿色就好了。");
+  const candidates = suggest(s, row);
+  assert.equal(candidates.length, 1);
+  const c = candidates[0]!;
+  assert.equal(c.text,"以后改成浅色。");
+  assert.equal(c.kind,undefined);
+  assert.equal(c.update,true);
+  assert.equal(suggest(s,row,true).length,5);
+  assert.throws(() => write({ ...value, kind:c.kind, evidence:c.evidence }));
+  assert.equal(recall().entries[0]?.id, first);
+  const changed = write({ ...value, evidence:c.evidence, replaces:[first] }, 200);
+  assert.equal(recall().entries[0]?.quote, c.text);
+  write({action:"withdraw",topic,validFrom:300,replaces:[changed]},300);
+  v.setAccess(binding("test",s),false);
+  assert.equal(recall().status,"unknown");
+  const example = load("example","代码示例。\n```\n我决定改用橙色。\n```");
+  assert.deepEqual(suggest(example.s,example.row),[]);
+});
+
+test("personal search filters before limiting, rechecks grants and keeps literal mode intact", t => {
+  const { load, v } = setup(t);
+  const { s } = load("a", "我喜欢深色主题。",
+    ...Array.from({length:30}, (_,i) => ({type:"assistant/message",seq:i+2,data:{content:"我喜欢主题。"}})));
+  const b = load("b","备注如下。以后改成浅色主题。", user("以后改成灰色主题吗？",2),
+    user("我决定主题暂缓。",3,"plugin"));
+  for (const indexed of [true,false]) {
+    if (!indexed) v.reindex(false);
+    const call = session(v,config);
+    const normal = call("search_evidence",{query:"主题",limit:1});
+    assert("results" in normal && normal.results[0]?.preview.includes("我喜欢主题。"));
+    const found = call("search_evidence",{query:"THEME",mode:"personal"});
+    assert("results" in found);
+    assert.deepEqual(found.results.map(hit=>hit.preview),["以后改成浅色主题。","我喜欢深色主题。"]);
+    const best = found.results[0]!;
+    const detail = call("read_evidence",{ref:best.ref,offset:best.offset});
+    assert("text" in detail && detail.text===best.preview);
+    assert.deepEqual(call("search_evidence",{query:"备注",mode:"personal"}),{results:[]});
+    assert.deepEqual(call("search_evidence",{query:"theme2",mode:"personal"}),{results:[]});
+    assert.throws(()=>call("search_evidence",{query:"主题",mode:"admin"}));
+    v.setAccess(binding("test",b.s), false);
+    assert.throws(()=>call("read_evidence",{ref:best.ref}),/unavailable/);
+    v.setAccess(binding("test",b.s), true);
+    const stale = call("search_evidence",{query:"主题",mode:"personal"});
+    assert("results" in stale);
+    assert.deepEqual(stale.results.map(hit=>hit.source),[s.source]);
+    assert.equal("status" in call("get_context",{topic}),true);
+  }
+});
+
+test("location changes and replacements surface without accepting plans or reported suggestions", t => {
+  const { load } = setup(t);
+  const { s, row } = load("moves","档案已移至五层。\nThe red folder has replaced the green one.\n" +
+    "他们建议把档案迁至一层。\n文档希望搬到云端。\nThe team said blue replaces red.\n文件改至八楼吗？");
+  assert.deepEqual(suggest(s,row).map(x=>[x.text,x.update,x.kind]), [
+    ["档案已移至五层。",true,undefined], ["The red folder has replaced the green one.",true,undefined],
+  ]);
 });

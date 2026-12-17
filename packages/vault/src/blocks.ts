@@ -98,13 +98,25 @@ export function itemDigest(item: Item, original?: Buffer): Buffer {
   return sha(JSON.stringify([item, original ? sha(original).toString("hex") : null]));
 }
 
-export function storeParts(db: Db, profile: Profile, version: number, item: Item, original?: Buffer) {
-  const add = (position: number, kind: string, raw: Buffer) => {
-    const chunk = put(db, profile, raw, kind === "original");
-    db.run("INSERT INTO parts VALUES(?,?,?,?)", version, position, kind, chunk);
+// This map is per transaction batch, never shared across rollbacks, vaults,
+// or forget operations. Key by exact JS text, before lossless JSON encoding.
+export function partWriter(db: Db, profile: Profile) {
+  const recent = new Map<string, number>();
+  return (version: number, item: Item, original?: Buffer) => {
+    if (item.op === "upsert") item.blocks.forEach(({ type, text }, position) => {
+      const cache = profile !== "plain" && text.length <= 128;
+      let chunk = cache ? recent.get(text) : undefined;
+      if (chunk === undefined) {
+        chunk = put(db, profile, textBytes(text), false);
+        if (cache && recent.size < 1024) recent.set(text, chunk);
+      }
+      db.run("INSERT INTO parts VALUES(?,?,?,?)", version, position, type, chunk);
+    });
+    if (original) {
+      const chunk = put(db, profile, original, true);
+      db.run("INSERT INTO parts VALUES(?,?,?,?)", version, -1, "original", chunk);
+    }
   };
-  if (item.op === "upsert") item.blocks.forEach((b, i) => add(i, b.type, textBytes(b.text)));
-  if (original) add(-1, "original", original);
 }
 
 export function materialize(db: Db, v: Version): { item: Item; original?: Buffer } {

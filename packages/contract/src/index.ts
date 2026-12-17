@@ -1,11 +1,11 @@
-import { createHash } from "node:crypto";
+import { hash as digest } from "node:crypto";
 import { Batch, Plan, type Binding, type Item, type Receipt } from "./schema.ts";
 
 export * from "./schema.ts";
 
 // Input objects are reconstructed in schema order by strict parsing before hashing.
 function hash(value: unknown): string {
-  return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+  return digest("sha256", JSON.stringify(value), "hex");
 }
 
 export function origin(binding: Binding, item: Pick<Item, "stream" | "nativeId">): string {

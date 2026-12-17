@@ -1,0 +1,19 @@
+{
+  "positiveCount": 20,
+  "detected": 12,
+  "controlCount": 20,
+  "misses": [
+    "从下个月起，报销统一交给财务。",
+    "收回上次的选择，还是坐火车。",
+    "上一条里的公斤应为克。",
+    "周报以后发到群里就行。",
+    "No more afternoon meetings, please.",
+    "I take that back. Keep the old logo.",
+    "Actually, we meet at four.",
+    "Please disregard my earlier choice and use linen."
+  ],
+  "falseSuggestions": [
+    "改为大字版只是备用方案。",
+    "I prefer the word blue in this translation exercise."
+  ]
+}

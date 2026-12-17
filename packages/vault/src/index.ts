@@ -8,6 +8,7 @@ import { grant, keyBytes, type Grant } from "./reader.ts";
 import { materialize, rebuild, type Version } from "./blocks.ts";
 import { exportEvidence, seal, unseal } from "./files.ts";
 
+export { matches, normalize } from "./blocks.ts";
 export { preview } from "./writer.ts";
 export type { Options } from "./writer.ts";
 export type { Reference, Evidence, Grant } from "./reader.ts";

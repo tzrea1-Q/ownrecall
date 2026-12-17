@@ -4,11 +4,11 @@
 
 This experimental TypeScript workspace accepts validated [v1 inputs](input-v1.md). Use Node.js 24.12+ in the 24.x line with SQLite FTS5, dbstat and Zstandard. For file inputs and the separate read-only stdio host, see the [P2 preview](preview.md). Use synthetic data on a private local volume. See [security boundaries](../SECURITY.md).
 
-## Schema 3 upgrade
+## Schema 4 upgrade
 
 Stop other processes and verify a current backup, recovery key and trusted stamp before opening an older vault. Allow space for another revision table, indexes and WAL. The first owner open migrates in a transaction with foreign key checks before commit. The read-only server requires an upgraded vault. Run `verify()` after migration. Use `compact()` to reclaim free pages. Older binaries require recovery from their pre-upgrade backup, with separate reconciliation of later writes.
 
-Canonical lowercase 64-digit SHA-256 IDs take 32 bytes. Other IDs retain their original text. A virtual column preserves the public revision. An index by resource and an insertion trigger enforce distinct revisions without a second copy of the text. Long histories can cost more per write. History readers may enumerate up to 256 revisions of one live resource at a time. Oversized histories fail as a unit. [Measurements and limitations](results.zh-CN.md) include both write time and storage. The optional prefix checkpoint stores source-specific metadata including session identity, bound to the grant epoch and snapshot generation. A forget clears it.
+Canonical lowercase 64-digit SHA-256 IDs take 32 bytes. Other IDs retain their original text. A virtual column preserves the public revision. Version 4 replaces the resource index and duplicate trigger in the same transaction. The index narrows each historical lookup by resource and the last four characters of the public revision. Both reads and uniqueness checks compare the full revision. Short or colliding suffixes are valid and can cost more per write. A current read follows the head directly. The upgrade from version 3 retains the table, external IDs and owner stamp. Use a verified pre-upgrade backup to return to version 3. History readers may enumerate up to 256 revisions of one live resource at a time. Oversized histories fail as a unit. [Measurements and limitations](results.zh-CN.md) include both write time and storage. The optional prefix checkpoint stores source-specific metadata including session identity, bound to the grant epoch and snapshot generation. A forget clears it.
 
 ## Try it
 
@@ -60,6 +60,8 @@ Expect one item. A partial line leaves the checkpoint at byte 140. The approved 
 | Maintain | `verify()` checks SQLite, references, heads, checkpoints, block and revision checksums, and internal FTS integrity. Run `reindex()` if the lexical index is missing entries. `reindex(false)` drops postings while retaining a scan path. `compact()` optimizes, vacuums and checkpoints. Schedule maintenance with space for temporary copies and no competing writers. |
 
 ### Storage and search
+
+The writer can reuse up to 1,024 exact short texts (128 UTF-16 units or fewer) within one batch. This optimization excludes original bytes and the plain profile. A suppression check is skipped only if the suppression table is empty inside the same write transaction.
 
 The default `balanced` profile shares byte-identical blocks within one vault, indexes a unique text block once and selects Zstandard only for blocks of at least 128 bytes with savings above 8 bytes. Text bytes use JSON string encoding to keep whitespace, escaped controls and original Unicode intact. Original binary bytes occupy a distinct namespace. Each occurrence retains its own resource, revision, role, order and source. The revision header stores locator, time, kind and role. Stable identity and graph fields are reconstructed through references.
 

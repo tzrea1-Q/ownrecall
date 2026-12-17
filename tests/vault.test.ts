@@ -506,3 +506,56 @@ test("tombstone alone cannot create a parent and refused batches leave no rows",
   assert.throws(() => v.commit(p, batch(p, [orphan, d]), first), /missing parent/);
   assert.equal(v.stats().resources, 0);
 });
+
+test("revision suffix collisions never identify a version, including mixed encodings", t => {
+  const { v, dbPath } = setup(t);
+  v.register(binding);
+  const suffix = "abcd";
+  const ids = ["a".repeat(60)+suffix, "b".repeat(60)+suffix, "A".repeat(60)+suffix,
+    "文档-"+suffix, "🚀"+suffix, suffix, "x", "001"];
+  const items = ids.map((id, i) => message("version " + i, "same", id));
+  const key = origin(binding, items[0]!);
+  v.commit(plan, batch(plan, items), first);
+  const r = v.reader(binding, { history: true });
+  assert.deepEqual(r.revisions(key).map(x => x.item), items);
+  for (const row of items) assert.deepEqual(r.read(key, row.revision)?.item, row);
+  assert.equal(r.read(key, "c".repeat(60)+suffix), undefined);
+  const p = nextPlan("collision");
+  assert.throws(() => v.commit(p, batch(p, [message("fake", "same", ids[1])]), {generation:2}), /collision/);
+  assert.equal(v.verify(), items.length);
+  const sql = new DatabaseSync(dbPath);
+  try {
+    const query = sql.prepare(`EXPLAIN QUERY PLAN SELECT digest FROM versions
+      WHERE resource=? AND substr(revision,-4)=substr(?,-4) AND revision=?`);
+    assert.match(String(query.get(1, suffix, suffix)!.detail), /version_history .*resource=\? AND <expr>=\?/);
+  } finally { sql.close(); }
+});
+
+test("short block reuse stays in one batch, preserves kinds and respects the plain profile", t => {
+  const { dir } = setup(t);
+  for (const profile of ["balanced","plain"] as const) {
+    const db = Vault.create(join(dir,profile),binding.vault,profile);
+    try {
+      db.register(binding);
+      const firstRow = message("shared","a");
+      firstRow.blocks.push({type:"code",text:"shared"});
+      const other = message("shared","b");
+      const original = Buffer.from(JSON.stringify("shared"));
+      db.commit(plan,batch(plan,[firstRow,other]), {generation:1,originals:new Map([[other.locator,original]])});
+      assert.equal(db.stats().chunks,profile==="plain"?4:2);
+      const reader = db.reader(binding,{originals:true});
+      assert.deepEqual(reader.read(origin(binding, firstRow))?.item,firstRow);
+      assert.deepEqual(reader.original({key:origin(binding,other),revision:other.revision}),original);
+      for (const row of [firstRow,other]) {
+        const target = {binding,key:origin(binding,row)};
+        db.forget(target,db.previewForget(target));
+      }
+      assert.equal(db.stats().chunks,0);
+      const p = nextPlan("after-forget",3);
+      const fresh = message("shared","c");
+      db.commit(p,batch(p,[fresh]),{generation:2});
+      assert.equal(db.verify(),1);
+      assert.deepEqual(db.reader(binding).read(origin(binding,fresh))?.item,fresh);
+    } finally { db.close(); }
+  }
+});

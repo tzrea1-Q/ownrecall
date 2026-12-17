@@ -83,7 +83,7 @@ The server implements a focused subset of [MCP 2025-11-25](https://modelcontextp
 
 | Tool | Input | Behavior |
 | --- | --- | --- |
-| `search_evidence` | `query` and optional `limit` from 1 to 25 | Current lexical matches across allowed sources, interleaved by source, with short previews and opaque references. Previews can start at the beginning when only normalized text matches. |
+| `search_evidence` | `query`, optional `mode` and `limit` from 1 to 25 | [Personal mode](memory.md) surfaces possible changes. Default literal mode returns current lexical matches across allowed sources, interleaved by source, with short previews and opaque references. Previews can start at the beginning when only normalized text matches. |
 | `read_evidence` | `ref`, optional `offset` and `length` up to 4,096 | Revalidates the reference, current revision and permission. Returns a slice of concatenated block texts, role, time and locator. Offsets use UTF-16 units. |
 | `get_context` | Optional `budget` from 512 to 16,384 | Without a topic, returns listed decisions. See [approved topics](memory.md) for optional `topic`, `at` and `knownAt`. The budget counts UTF-16 units of the serialized result. Missing evidence or budget pressure sets `incomplete`. |
 

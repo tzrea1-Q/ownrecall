@@ -7,6 +7,13 @@ const aliases = [
   ["单位", "units"], ["日期", "date"], ["通知", "notification"],
 ];
 
+// Expand whole known terms only. Substring expansion can change an identifier.
+export function searchTerms(query: string) {
+  const key = query.normalize("NFKC").toLowerCase().trim();
+  const pair = aliases.find(names => names.includes(key));
+  return [key, ...(pair?.filter(word => word !== key) ?? [])];
+}
+
 function features(text: string) {
   const value = text.normalize("NFKC").toLowerCase();
   const keys = new Set(value.match(/[a-z0-9]+|\p{Script=Han}/gu) ?? []);
