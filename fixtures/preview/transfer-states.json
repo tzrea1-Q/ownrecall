@@ -1,0 +1,12 @@
+[
+  ["before",99,100,[]],
+  ["first",100,100,["initial"]],
+  ["not-yet-effective",199,250,["initial"]],
+  ["not-yet-known",210,249,["initial"]],
+  ["corrected",200,250,["update"]],
+  ["conflict",300,310,["update","disputed"]],
+  ["withdrawn-conflict",340,350,["update"]],
+  ["expired",400,400,[]],
+  ["revoked",350,355,[]],
+  ["revoked-history",200,250,[]]
+]
