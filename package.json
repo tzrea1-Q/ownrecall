@@ -24,6 +24,8 @@
     "bench:scale": "node research/repro/scale.mjs",
     "bench:history": "node research/repro/history.mjs",
     "bench:transfer": "node research/repro/transfer.mjs",
+    "pilot": "node packages/preview/src/pilot-cli.ts",
+    "bench:intent": "node research/repro/intent-eval.mjs",
     "bench:memory": "node research/repro/memory-eval.mjs"
   },
   "devDependencies": {

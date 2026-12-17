@@ -26,10 +26,12 @@ assert.equal(states.length,10);
 const formats = ["dsh","codex","claude-code","chatgpt"];
 const fields = ["initial","update","disputed","negative","assistant"];
 const legacy = process.argv.includes("--legacy");
+const semantic = process.argv.includes("--semantic");
+assert(!(legacy && semantic));
 const tasks = ["reviewed","suggested"];
 const summary = { questions:400, positives:120, negatives:80, detected:0, falseSuggestions:0,
   missed:[], changesByFormat:{}, search:{}, stages:{}, totals:{}, failures:[] };
-for (const mode of legacy ? ["literal"] : ["literal","personal"]) {
+for (const mode of legacy ? ["literal"] : ["literal",semantic ? "semantic" : "personal"]) {
   summary.search[mode] = {queries:0, updateFirst:0, updateTop3:0, distractorFirst:0, references:0};
 }
 for (const task of tasks) summary.totals[task] = {correct:0, wrongRefs:0, staleInitial:0, shouldAbstain:0, failedAbstentions:0, verifiedRefs:0};
@@ -71,7 +73,7 @@ function run(group) {
         const x = batch[i];
         const e = reader.read(origin(src,item));
         assert.equal(e.item.blocks[0].text,x[field]);
-        const suggestions = suggest(scope,e);
+        const suggestions = suggest(scope,e,semantic ? "semantic" : false);
         const candidate = suggestions.find(q=>q.text===x[field]);
         if (field==="negative" || field==="assistant") {
           summary.falseSuggestions += Number(suggestions.length>0);

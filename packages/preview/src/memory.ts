@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import { origin, type Plan } from "@ownrecall/contract";
 import type { Evidence, Vault } from "@ownrecall/vault";
+import { classify, excluded } from "./intent.ts";
 import { binding } from "./import.ts";
 import { citation, manual } from "./handoff.ts";
 import { check, hash, name, Records, type Scope } from "./records.ts";
@@ -13,7 +14,7 @@ const anchor = citation.extend({ block: z.int().min(0).max(63), start: z.int().m
 const base = z.strictObject({ topic: name, validFrom: instant, replaces: z.array(digest).max(256) });
 export const proposal = z.discriminatedUnion("action", [
   base.extend({ action: z.literal("assert"), kind: types, until: instant.nullable(), evidence: anchor }),
-  base.extend({ action: z.literal("withdraw"), replaces: z.array(digest).min(1).max(256) }),
+  base.extend({ action: z.literal("withdraw"), evidence: anchor.optional(), replaces: z.array(digest).min(1).max(256) }),
 ]);
 export type Proposal = z.infer<typeof proposal>;
 type Anchor = z.infer<typeof anchor>;
@@ -101,6 +102,8 @@ export function remember(v: Vault, vault: string, task: string, raw: unknown, ap
   let quote: string | undefined;
   if (value.action === "assert") {
     check(value.until === null || value.until > value.validFrom, "empty interval");
+  }
+  if (value.evidence) {
     quote = dereference(value.evidence, ownerFind(v, vault))?.quote;
     check(quote, "unavailable evidence");
   }
@@ -158,7 +161,8 @@ function tentative(text: string) {
 
 // Only user-authored text blocks are eligible. Manual capture may surface
 // questions or unclassified sentences but never preselects their type.
-export function suggest(s: Scope, e: Evidence, manualPass = false) {
+export type SuggestMode = boolean | "semantic";
+export function suggest(s: Scope, e: Evidence, mode: SuggestMode = false) {
   const suggestions = [];
   if (e.item.op !== "upsert" || e.item.role !== "user") return [];
   for (const [block, b] of e.item.blocks.entries()) {
@@ -168,6 +172,8 @@ export function suggest(s: Scope, e: Evidence, manualPass = false) {
     for (const match of b.text.matchAll(/[^。！？!?\n]+[。！？!?]?/gu)) {
       const text = match[0].trim();
       if (!text || text.length > 512) continue;
+      const semantic = mode === "semantic";
+      if (semantic && (fenced || excluded(text))) continue;
       const uncertain = fenced || tentative(text);
       const update = !uncertain && correction(text);
       const kind = uncertain || update ? undefined :
@@ -175,9 +181,17 @@ export function suggest(s: Scope, e: Evidence, manualPass = false) {
         /^(我决定|我们决定|I decided\b|We decided\b)/i.test(text) ? "decision" :
         /^(经验[：:]|我的经验|Lesson learned\b)/i.test(text) ? "experience" :
         /^(事实[：:]|我住在|我使用|I live in\b|I use\b)/i.test(text) ? "fact" : undefined;
-      if (!kind && !update && !manualPass) continue;
+      const prediction = semantic ? classify(text) : undefined;
+      // Thresholds chosen on the P3.1 diagnostic before the separate evaluation.
+      const threshold = prediction?.label === "change" ? 0.58 : 0.68;
+      const hint = prediction && prediction.score >= threshold ? prediction.label : "none";
+      const withdrawal = hint === "withdraw";
+      const change = update || withdrawal || hint === "change";
+      const selected = change ? undefined : (kind ?? (hint === "preference" ? "preference" : undefined));
+      if (!selected && !change && mode !== true) continue;
       const start = match.index + match[0].indexOf(text);
-      suggestions.push({ kind, update, text, evidence: pin(s, e, block, start, start + text.length) });
+      suggestions.push({ kind: selected, update: change, withdrawal, text,
+        inferred: semantic && (withdrawal || (change && !update) || (!kind && !!selected)), evidence: pin(s, e, block, start, start + text.length) });
       if (suggestions.length === 16) return suggestions;
     }
   }

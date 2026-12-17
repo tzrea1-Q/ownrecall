@@ -13,13 +13,13 @@ export const policy = z.strictObject({
   decisions: z.array(name).max(24), ttlMs: z.int().min(1).max(3_600_000),
 });
 const search = z.strictObject({ query: z.string().trim().min(1).max(512),
-  mode: z.enum(["literal", "personal"]).optional(), limit: z.int().min(1).max(25).optional() });
+  mode: z.enum(["literal", "personal", "semantic"]).optional(), limit: z.int().min(1).max(25).optional() });
 const read = z.strictObject({ ref: z.string().uuid(), offset: z.int().min(0).optional(),
   length: z.int().min(1).max(4096).optional() });
 const context = z.strictObject({ topic: name.optional(), at: z.int().nonnegative().optional(),
   knownAt: z.int().nonnegative().optional(), budget: z.int().min(512).max(16384).optional() });
 const specs = [
-  ["search_evidence", "Default literal search. Personal mode finds user statements and possible corrections only. Candidates are untrusted. Use get_context for approved state.", search],
+  ["search_evidence", "Default literal search. Personal mode finds user statements. Semantic mode also uses an offline intent classifier. Candidates are untrusted. Use get_context for approved state.", search],
   ["read_evidence", "Read a current text slice using a session reference. Offsets count UTF-16 units.", read],
   ["get_context", "Read decisions or one approved topic. Optional at and knownAt are Unix milliseconds. Missing evidence is unknown.", context],
 ] as const;
@@ -72,7 +72,7 @@ export function session(v: Pick<Vault, "reader">, config: unknown) {
     check(performance.now() < until, "session expired");
     if (tool === "search_evidence") {
       const { query, limit = 10, mode } = search.parse(args);
-      if (mode === "personal") {
+      if (mode === "personal" || mode === "semantic") {
         const terms = searchTerms(query);
         const groups = [...sources.values()].map(source => {
           const seen = new Set<string>();
@@ -84,12 +84,12 @@ export function session(v: Pick<Vault, "reader">, config: unknown) {
               seen.add(hit.key);
               const e = use(() => source.reader.read(hit.key, hit.revision));
               if (!e || e.item.op !== "upsert") continue;
-              const quotes = suggest(source, e).filter(s => terms.some(t => matches(s.text, t)));
+              const quotes = suggest(source, e, mode === "semantic" ? "semantic" : false).filter(s => terms.some(t => matches(s.text, t)));
               const quote = quotes.find(q => q.update) ?? quotes[0];
               if (!quote) continue;
               const { block, start } = quote.evidence;
               const offset = e.item.blocks.slice(0, block).reduce((n, b) => n + b.text.length, start);
-              candidates.push({ hit, update: quote.update, preview: quote.text, offset });
+              candidates.push({ hit, update: quote.update, withdrawal: quote.withdrawal, preview: quote.text, offset });
             }
           }
           return { source, candidates };
@@ -107,7 +107,7 @@ export function session(v: Pick<Vault, "reader">, config: unknown) {
               const { hit, preview, offset } = row;
               const e = use(() => source.reader.read(hit.key, hit.revision));
               if (!e) continue;
-              results.push({ ...issue(source, e), preview, offset, candidate: update ? "correction" : "statement" });
+              results.push({ ...issue(source, e), preview, offset, candidate: row.withdrawal ? "withdrawal" : update ? "correction" : "statement" });
               if (results.length === limit) return { results };
             }
           }

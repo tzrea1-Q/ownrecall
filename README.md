@@ -8,9 +8,11 @@ What should a new assistant know when you ask it to pick up an old project? A ch
 
 OwnRecall aims to let any authorized agent answer **“640 px was approved and implemented. Deployment is unconfirmed.”** You should be able to open the evidence, correct a mistake and decide which agent can see it.
 
-> **P3.1 reviewed memory and personal search preview.** Try [20 offline formats](fixtures/preview/channels.tsv), a SQLite evidence store and a scoped read-only MCP server. The preview covers one or more file shapes for each of the first 15 AI groups plus five personal formats. C2 uses synthetic data. No real account sync or C3 sign-off is claimed.
+> **P3.2 adds optional on-device intent classification.** Try [20 offline formats](fixtures/preview/channels.tsv), a SQLite evidence store and a scoped read-only MCP server. The preview covers one or more file shapes for each of the first 15 AI groups plus five personal formats. C2 uses synthetic data. No real account sync or C3 sign-off is claimed.
 
 [Review a quote and correct it](docs/memory.md) · [100 development questions](fixtures/preview/memory-questions.jsonl) · [Results and tradeoffs (中文)](docs/results.zh-CN.md)
+
+The [P3.2 evaluation](docs/p32.zh-CN.md) found 48/50 target intents compared with 7/50 under the default rules, with 6/40 false suggestions compared with 5/40. The mode remains opt-in. Owner review is required. Run `npm run --silent pilot -- --demo` after setup to rehearse a [private local check](docs/first-run.zh-CN.md) with synthetic data.
 
 The [P3.1 transfer suite](docs/p31.zh-CN.md) covers 40 new scenarios at ten points each. With simulated owner review, the candidate workflow passed 376/400 on its first run and 400/400 after targeted fixes. Independent blind evaluation remains open. Use `npm run --silent preview -- doctor` after installation for a five-format synthetic self-check. Back up older vaults before the [schema 4 upgrade](docs/storage.md).
 

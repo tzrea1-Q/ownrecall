@@ -113,3 +113,25 @@ Run from the project root. The transfer replay checks digests of the separate [e
 To replay the [original transfer failures](evidence/transfer-p3.json), copy the two transfer fixtures and `research/repro/transfer.mjs` to the same relative paths in a separate checkout at `d4e8a94fb115d12113e74d2995028eae7cbf1eb9` and run `node research/repro/transfer.mjs --legacy` there. This flag omits personal search, which that revision lacks. It does not select old rules in a new checkout. [First-pass evidence](evidence/transfer-first.json) corresponds to [the intermediate commit](https://github.com/tzrea1-Q/ownrecall/commit/c7f6fa5b010e5c50b5549f567f811eb89d15bfab). Preserve access to that branch commit when comparing intermediate variants.
 
 Use the same locked dependencies on both revisions. For history comparison copy only `research/repro/history.mjs` to the older checkout. It appends batches of 100 to one resource, retries the last receipt, compacts and reopens at 1,000, 2,500 and 5,000 revisions, checks current access and reads 100 exact historical versions. `--quick` uses 100 and 300 revisions. These are vault histories, distinct from the 256-event owner ledger bound. The [additional 100k runs](evidence/paired-p31.tsv) use the unmodified scale harness with `--medium` in schema order 3, 4, 4, 3.
+
+## P3.2 candidate evaluation and private pilot
+
+After installing the locked dependencies, run from the repository root with Node 24.12+ on 24.x and Python 3.12. The [report](../docs/p32.zh-CN.md) distinguishes development data, held-out diagnostic counts, simulated approval and external input. The first command reads only the training table. The independent test checks normalized overlap and the frozen fixture hash. Costs vary by machine.
+
+~~~sh
+node research/repro/fit-intent.mjs | diff -u packages/preview/src/intent-weights.ts -
+node research/repro/phrasing.mjs --semantic | diff -u research/evidence/intent-dev.json -
+node research/repro/intent-eval.mjs | diff -u research/evidence/intent-eval.json -
+node research/repro/transfer.mjs --semantic | diff -u research/evidence/intent-transfer.json -
+node research/repro/intent-cost.mjs
+node research/repro/review-smoke.mjs
+~~~
+
+For an optional noncommercial diagnostic, obtain [PrefEval](https://github.com/amazon-science/PrefEval/tree/50795054b5ff5f418d2b768a331d71e480f93331) outside the checkout at that revision, under its [CC BY-NC 4.0 license](https://github.com/amazon-science/PrefEval/blob/50795054b5ff5f418d2b768a331d71e480f93331/LICENSE). Use unmodified blob bytes with no line-ending conversion. The evaluator reads only the 20 [listed files](evidence/prefeval-files.tsv), validates blob IDs and row counts and emits aggregate counts. It does not run upstream code. No external dataset is needed for CI.
+
+~~~sh
+node research/repro/intent-eval.mjs --prefeval ../PrefEval/benchmark_dataset/explicit_preference | diff -u research/evidence/intent-prefeval.json -
+python3 research/repro/pack-pilot.py ../OwnRecall_P32_Pilot.zip
+~~~
+
+The [pilot kit](../docs/first-run.zh-CN.md) includes selected source modules, the generated weights, the Zod runtime from the lockfile and both licenses. Build into a new filename. Test with synthetic data only in CI. Keep private reports, temporary databases and all original conversations outside the repository.
