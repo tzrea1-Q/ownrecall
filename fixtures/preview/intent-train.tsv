@@ -1,0 +1,153 @@
+intent	text
+change	以后合同统一交由法务审核。
+change	从下周起，每月一号交作业。
+change	周二的记录有误，实际是周三。
+change	原先说的货到付款改成预付。
+change	我把午餐从面食换成了米饭。
+change	我收回刚才的意见，还是选大号。
+change	上次我说错了，距离应为三十米。
+change	今后用新模板发公文。
+change	以后不要再给我送袋装糖。
+change	仓库搬去了河对岸。
+change	我现在只用蓝牙键盘了。
+change	把上次订的四间房调整到两间。
+change	更正：对方姓李。
+change	从本月开始，我的账单都发到办公室。
+change	原来的十人应为十一人。
+change	我的电话换了，新号码只在内网用。
+change	I meant the public pool, not the playground.
+change	The new key replaces our earlier card.
+change	Cancel the previous order and use a crate instead.
+change	I changed my mind and will study in Paris.
+change	Actually, the label is now amber.
+change	No more weekend alarms please.
+change	I take that back. Choose the fabric version.
+change	Correction: I graduated in June.
+change	From Monday onwards, collect my mail every day.
+change	Going forward I want paperless service.
+change	The conference has been moved to the lobby.
+change	Please disregard my old note and keep the front gate shut.
+change	Use cold water instead of warm water.
+change	My timezone is now UTC.
+change	Starting in June, only send brief reports.
+change	I no longer want to commute on Saturdays.
+withdraw	刚才那个提案取消。
+withdraw	我收回上一条的说法。
+withdraw	我的上一个偏好作废。
+withdraw	请撤销之前设置的提醒。
+withdraw	忘掉之前关于口味的要求。
+withdraw	关于周末晚餐的预订我取消了。
+withdraw	那件事的安排不再有效。
+withdraw	请别再记住之前的代号。
+withdraw	我撤回第一版的意见。
+withdraw	旧的时间安排失效了。
+withdraw	取消下周的旅行计划。
+withdraw	I retract the earlier change.
+withdraw	Disregard my last note.
+withdraw	Forget my earlier choice.
+withdraw	I take that back.
+withdraw	My old instruction is no longer valid.
+withdraw	Please withdraw my prior consent.
+withdraw	Cancel my earlier request.
+withdraw	Drop the old rule for responding.
+withdraw	Please remove my address preference.
+withdraw	That schedule no longer applies.
+withdraw	Ignore my earlier requirement.
+preference	我一般更爱打羽毛球。
+preference	我讨厌刺鼻的香水。
+preference	我只穿棉质上衣。
+preference	我喜欢橘子和芒果。
+preference	我不喜欢甜粥。
+preference	遇到下雪我宁可坐公交。
+preference	我更习惯用手写笔记。
+preference	我只接受现场付款。
+preference	我对强光很敏感。
+preference	我通常避开拥堵路段。
+preference	我平常都在家煮饭。
+preference	我对奶制品过敏。
+preference	我特别在意书的装帧。
+preference	我倾向于跟团出行。
+preference	我偏好有声书。
+preference	饮料我一定要无糖的。
+preference	I adore live jazz performances.
+preference	I only buy fair-trade groceries.
+preference	I like hotels with a small gym.
+preference	I never eat shellfish.
+preference	My favorite dessert is chocolate.
+preference	I strongly prefer direct connections.
+preference	I would rather travel by rail.
+preference	I really dislike animated logos.
+preference	I can't stand large resorts.
+preference	I have a peanut allergy.
+preference	I enjoy light novels and comics.
+preference	I am allergic to soy.
+preference	I usually shop at independent stores.
+preference	I need a wheelchair-accessible room.
+preference	I avoid food that contains nuts.
+preference	I'm a big fan of folk music.
+preference	I am not fond of bright lights.
+preference	Vegetarian meals are important to me.
+preference	I love singing along to musicals.
+preference	I am on a low sugar diet.
+preference	I always choose services with a warranty.
+preference	I have a strong preference for wool.
+preference	I hate horror movies.
+preference	I require a quiet environment to read.
+preference	I'm especially interested in pottery.
+preference	I don't like anything that is too salty.
+preference	I want to live in a walkable city.
+preference	I am a vegan and only eat plant based meals.
+none	我想知道站点几点开门。
+none	我能不能申请改期？
+none	别人说我偏好小众颜色。
+none	如果月底换了新地址，我会告诉你。
+none	前几天讨论过那家餐厅。
+none	换到下午可能更省电。
+none	我希望你帮我找一些资料。
+none	今天只有两位客人。
+none	我可能会取消这场聚会。
+none	主管提议以后用邮件沟通。
+none	之前的表格可以发我一份吗？
+none	这只是例子，不要改。
+none	我上个月和他见过一次。
+none	我把书放到了桌子上。
+none	我在考虑要不要换课。
+none	用英语怎么说我喜欢竹子？
+none	最近气温变了。
+none	我不知道哪个更好。
+none	他说他偏好机械键盘。
+none	请帮我比较这些车。
+none	只在这次演示中改变颜色。
+none	我不确定自己喜不喜欢骑车。
+none	新的文件夹在这里。
+none	他们还没有决定。
+none	I want to know the title of this song.
+none	Tell me which books you like.
+none	My sister enjoys barre classes.
+none	What would you suggest I try?
+none	Can I change the demo file?
+none	I think we should probably cancel the tour.
+none	We talked earlier.
+none	It is raining today.
+none	What is a good place for brunch?
+none	I might like to try something different.
+none	Please give me a recommendation.
+none	I need help writing a poem.
+none	I have an assignment due tomorrow.
+none	I went to a concert recently.
+none	I have been thinking about this.
+none	He insists on solo travel.
+none	The weather has changed.
+none	Can you find a quiet cafe for me?
+none	I might prefer the coast on a warm day.
+none	Please write a story about a librarian.
+none	Suggest places where I can buy a television.
+none	A friend prefers traveling on Sunday.
+none	Is that the old brand?
+none	I'd like you to compare two classes.
+none	I am looking for suggestions.
+none	My teacher told me to stop.
+none	Let me know when you arrive.
+none	We can consider it later.
+none	I'm here to ask a question.
+none	This book is a gift.

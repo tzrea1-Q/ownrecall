@@ -28,7 +28,7 @@ function detects(text) {
   const bytes = lines({type:"user/message",seq:1,data:{source:{kind:"user"},content:text}});
   const item = parse("dsh",bytes).items[0];
   const evidence = {key:"a".repeat(64),revision:"b".repeat(64),item:{...item,revision:"b".repeat(64)}};
-  return suggest(scope,evidence).length>0;
+  return suggest(scope,evidence,process.argv.includes("--semantic")?"semantic":false).length>0;
 }
 const misses = positives.filter(x=>!detects(x));
 const falseSuggestions = controls.filter(detects);

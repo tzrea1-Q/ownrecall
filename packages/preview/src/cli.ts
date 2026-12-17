@@ -11,7 +11,7 @@ function run() {
   if (!cmd || cmd === "--help") return {
     usage: ["doctor", "report-batch FORMAT RELEASE FILE [...]", "report FORMAT RELEASE FILE", "audit FORMAT FILE", "init|stats|verify ROOT VAULT", "preview ROOT VAULT FORMAT SOURCE FILE",
       "apply ROOT VAULT FORMAT SOURCE FILE TOKEN", "refs ROOT VAULT FORMAT SOURCE QUERY",
-      "review ROOT VAULT FORMAT SOURCE QUERY OUTPUT.html [--manual]", "remember ROOT VAULT TASK FILE [TOKEN]",
+      "review ROOT VAULT FORMAT SOURCE QUERY OUTPUT.html [--manual|--semantic]", "remember ROOT VAULT TASK FILE [TOKEN]",
       "recall ROOT VAULT TASK TOPIC [VALID_MS [KNOWN_MS]]", "decision ROOT VAULT TASK FILE [TOKEN]", "revoke|enable ROOT VAULT FORMAT SOURCE"],
     formats, guide: "docs/preview.md",
   };
@@ -54,8 +54,8 @@ function run() {
     }
     check(input);
     if (cmd === "review") {
-      check(token && (args.length === 4 || (args.length === 5 && args[4] === "--manual")));
-      return reviewPage(v, vault, s, input, token, args[4] === "--manual");
+      check(token && (args.length === 4 || (args.length === 5 && (args[4] === "--manual" || args[4] === "--semantic"))));
+      return reviewPage(v, vault, s, input, token, args[4] === "--semantic" ? "semantic" : args[4] === "--manual");
     }
     if (cmd === "refs") {
       check(args.length === 3);
