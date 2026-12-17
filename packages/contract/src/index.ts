@@ -65,6 +65,13 @@ export function validateBatch(planInput: Plan, input: unknown): Batch {
   return batch;
 }
 
+// Both the offline harness and a durable host issue this receipt after validation.
+export function batchReceipt(plan: Plan, batch: Batch): Receipt {
+  return Object.freeze({
+    key: hash([plan, batch.from]), digest: hash(batch), next: batch.next, state: batch.state,
+  });
+}
+
 // One scan only. Incomplete scans resume under a fresh scan ID at the last verified
 // boundary. The caller must independently verify that the input prefix is unchanged.
 export class ReplaySession {
@@ -88,10 +95,10 @@ export class ReplaySession {
     const plan = this.#plan;
     ensure(currentEpoch === plan.policyEpoch, "revoked");
     const batch = validateBatch(plan, input);
-    const digest = hash(batch);
+    const receipt = batchReceipt(plan, batch);
     const old = this.#receipts.get(batch.from);
     if (old) {
-      ensure(old.digest === digest, "conflicting replay");
+      ensure(old.digest === receipt.digest, "conflicting replay");
       return old;
     }
     ensure(!this.#closed && batch.from === this.#cursor, "unexpected cursor");
@@ -130,9 +137,6 @@ export class ReplaySession {
       }
       for (const id of path) verified.add(id);
     }
-    const receipt = Object.freeze({
-      key: hash([plan, batch.from]), digest, next: batch.next, state: batch.state,
-    });
     for (const { locator } of consumed) this.#consumed.add(locator);
     for (const v of revisions) this.#revisions.add(v);
     for (const [k, v] of parents) this.#parents.set(k, v);

@@ -35,6 +35,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Typecheck, verify wire schemas and replay synthetic inputs
         run: npm run check
+      - name: Compare disk profiles and verify restoration with synthetic evidence
+        run: npm run bench:vault -- --quick
       - name: Fetch pinned hstry fixtures as data
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
