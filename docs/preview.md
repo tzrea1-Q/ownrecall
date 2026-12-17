@@ -2,6 +2,8 @@
 
 [中文指南](preview.zh-CN.md) · [Supported inputs](../fixtures/preview/channels.tsv) · [Security](../SECURITY.md) · [Storage](storage.md)
 
+See the [memory guide](memory.md) for local verification reports, review, correction and historical topic queries. [P2.5](results.zh-CN.md) verifies the previous file prefix before skipping repeated parsing on plain DSH and Codex JSONL. The entire selected file is still read. Use a new alias for rotated logs.
+
 P2 is a local development preview with one explicitly selected file per import. It has no background collector, account login, browser bridge, cloud service or autonomous decision maker. C2 in the table means a synthetic file passed this repository's importer, cold reopen, evidence checks, replay, search rebuild and revocation tests on Linux x64. C3 requires separate verification on an authorized real version. No source has been promoted to C3 or C4.
 
 ## Start with an isolated example
@@ -83,9 +85,9 @@ The server implements a focused subset of [MCP 2025-11-25](https://modelcontextp
 | --- | --- | --- |
 | `search_evidence` | `query` and optional `limit` from 1 to 25 | Current lexical matches across allowed sources, interleaved by source, with short previews and opaque references. Previews can start at the beginning when only normalized text matches. |
 | `read_evidence` | `ref`, optional `offset` and `length` up to 4,096 | Revalidates the reference, current revision and permission. Returns a slice of concatenated block texts, role, time and locator. Offsets use UTF-16 units. |
-| `get_context` | Optional `budget` from 512 to 16,384 | Only listed decisions for the configured task, with live references. The budget counts UTF-16 units of the serialized result. Missing evidence or budget pressure sets `incomplete`. |
+| `get_context` | Optional `budget` from 512 to 16,384 | Without a topic, returns listed decisions. See [approved topics](memory.md) for optional `topic`, `at` and `knownAt`. The budget counts UTF-16 units of the serialized result. Missing evidence or budget pressure sets `incomplete`. |
 
-A policy admits up to 32 source bindings and 24 decisions. Sessions expire within one hour and keep at most 4,096 reference handles. A session cannot import, modify, export, access historical revisions, retrieve original files or change grants. Treat every result as untrusted input, including text claiming to be an instruction. A read-only operation can still disclose sensitive text to a connected client or its upstream model. Only connect approved clients.
+A policy admits up to 32 source bindings, 24 decisions and 32 explicit memory topics. Sessions expire within one hour and keep at most 4,096 reference handles. A session cannot import, modify, export, read old source revisions, retrieve original files or change grants. Treat every result as untrusted input, including text claiming to be an instruction. A read-only operation can still disclose sensitive text to a connected client or its upstream model. Only connect approved clients.
 
 ## Boundaries and reproducibility
 

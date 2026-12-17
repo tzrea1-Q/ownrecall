@@ -1,0 +1,7 @@
+component	answerable	hit1	all3	withheld	nonempty
+OwnRecall-literal	80	27	53	20	14
+OwnRecall-RRF	80	1	54	20	17
+OwnRecall-user-only-diagnostic	80	38	67	20	17
+Hindsight-fusion	80	1	54	20	17
+Graphiti-rrf	80	1	54	20	17
+Mem0-scoring	80	1	54	20	17

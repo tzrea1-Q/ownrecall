@@ -75,6 +75,23 @@ export function grant(db: Db, input: Binding, options: Grant = {}) {
     return evidence;
   }
   return Object.freeze({
+    revisions(key: string): Evidence[] {
+      requireThat(history, "history access denied");
+      return scoped(id => {
+        // Only bounded owner ledgers use this API. A truncated chain could
+        // revive a superseded fact, so reject the entire read on overflow.
+        const rows = db.all<{ revision: string }>(`SELECT v.revision FROM resources r
+          JOIN versions h ON h.id=r.head JOIN versions v ON v.resource=r.id
+          WHERE r.source=? AND r.origin=? AND h.deleted=0 AND v.deleted=0 ORDER BY v.id LIMIT 257`,
+          id, keyBytes(key));
+        requireThat(rows.length <= 256, "history limit");
+        return rows.map(({ revision }) => {
+          const found = resolve(id, key, revision);
+          requireThat(found, "invalid history");
+          return { key, revision, item: found.item };
+        });
+      });
+    },
     read(key: string, revision?: string): Evidence | undefined {
       return scoped(id => {
         const found = resolve(id, key, revision);

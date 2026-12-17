@@ -45,3 +45,20 @@ export function audit(format: Format, bytes: Buffer) {
     } finally { db.close(); }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
+
+// No free-form input fields. A report is local evidence for later review,
+// never an automatic promotion from synthetic support to real-world support.
+export function report(format: Format, bytes: Buffer, release: string) {
+  check(["chatgpt", "dsh", "codex", "claude-code", "opencode"].includes(format),
+    "unsupported report format");
+  check(/^(?:unknown|[0-9]{1,4}\.[0-9]{1,3}(?:\.[0-9]{1,4})?)$/.test(release), "numeric release required");
+  const summary = audit(format, bytes);
+  const kib = (n: number) => Math.ceil(n / 1024);
+  return {
+    schema: "ownrecall.local-check/1", format, release, platform: process.platform, runtime: process.versions.node,
+    records: summary.records, verified: summary.verified, missingTimes: summary.missingTimes,
+    skipped: summary.skipped, omitted: summary.omitted, inputKiB: kib(summary.inputBytes),
+    databaseKiB: kib(summary.databaseBytes), indexKiB: kib(summary.indexBytes),
+    repeatGrowthBytes: summary.repeatGrowthBytes, requiresHumanReview: true,
+  };
+}

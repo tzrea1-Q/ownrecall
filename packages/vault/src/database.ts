@@ -67,6 +67,31 @@ const migrations = [
   `ALTER TABLE meta ADD COLUMN dirty INTEGER NOT NULL DEFAULT 1;
   CREATE VIRTUAL TABLE terms USING fts5(tokens, content='', detail=none, columnsize=0);
   INSERT INTO terms(terms,rank) VALUES('secure-delete',1);`,
+  // Preserve the public revision exactly. A hexadecimal SHA-256 occupies 32
+  // bytes once. Other strings retain their original bytes and case.
+  `CREATE TABLE IF NOT EXISTS log_tails(
+    source INTEGER PRIMARY KEY REFERENCES sources, epoch INTEGER NOT NULL,
+    generation INTEGER NOT NULL, metadata TEXT NOT NULL
+  ) STRICT;
+  CREATE TABLE packed_versions(
+    id INTEGER PRIMARY KEY, resource INTEGER NOT NULL REFERENCES resources ON DELETE CASCADE,
+    packed ANY NOT NULL CHECK(typeof(packed)='text' OR (typeof(packed)='blob' AND length(packed)=32)),
+    revision TEXT GENERATED ALWAYS AS
+      (CASE typeof(packed) WHEN 'blob' THEN lower(hex(packed)) ELSE packed END) VIRTUAL,
+    header TEXT NOT NULL, digest BLOB NOT NULL, deleted INTEGER NOT NULL,
+    scan INTEGER NOT NULL REFERENCES scans, start INTEGER NOT NULL
+  ) STRICT;
+  INSERT INTO packed_versions(id,resource,packed,header,digest,deleted,scan,start)
+    SELECT id,resource,CASE WHEN length(revision)=64 AND revision NOT GLOB '*[^0-9a-f]*'
+      THEN unhex(revision) ELSE revision END,header,digest,deleted,scan,start FROM versions;
+  DROP TABLE versions;
+  ALTER TABLE packed_versions RENAME TO versions;
+  CREATE INDEX version_history ON versions(resource);
+  CREATE TRIGGER distinct_revision BEFORE INSERT ON versions
+    WHEN EXISTS(SELECT 1 FROM versions WHERE resource=NEW.resource AND revision=NEW.revision)
+    BEGIN SELECT RAISE(ABORT,'duplicate revision'); END;
+  CREATE TRIGGER stable_revision BEFORE UPDATE OF resource,packed ON versions
+    BEGIN SELECT RAISE(ABORT,'immutable revision'); END;`,
 ];
 
 export const filename = "vault.sqlite";
@@ -82,7 +107,7 @@ export class Db {
   readonly sql: DatabaseSync;
   readonly #cache = new Map<string, StatementSync>();
 
-  constructor(root: string, create?: { vault: string; profile: Profile }, readOnly = false) {
+  constructor(root: string, create?: { vault: string; profile: Profile }, readOnly = false, expectedVault?: string) {
     const path = join(root, filename);
     const dir = lstatSync(root);
     const file = lstatSync(path);
@@ -97,22 +122,34 @@ export class Db {
       const version = this.one<{ user_version: number }>("PRAGMA user_version")!.user_version;
       requireThat(create ? app === 0 && version === 0 :
         app === application && version >= 1 && version <= schemaVersion, "unsupported vault");
+      if (expectedVault !== undefined) requireThat(this.meta()?.vault === expectedVault, "wrong vault");
       if (readOnly) {
         this.sql.exec("PRAGMA query_only=ON; PRAGMA temp_store=MEMORY");
         requireThat(version === schemaVersion && this.meta().dirty === 0, "owner maintenance required");
         return;
       }
       this.sql.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA temp_store=MEMORY");
-      if (version < schemaVersion) this.transaction(() => {
-        for (let i = version; i < migrations.length; i++) {
-          this.sql.exec(migrations[i]!);
-          if (i === 0 && create) {
-            this.run("INSERT INTO meta VALUES(1,?,?,?,?)", create.vault, create.profile, freshStamp(), randomBytes(32));
-            this.sql.exec("PRAGMA application_id=" + application);
-          }
-          this.sql.exec("PRAGMA user_version=" + (i + 1));
-        }
-      });
+      if (version < schemaVersion) {
+        // Replacing versions must never cascade into parts. Disable enforcement
+        // only on this private connection and validate all edges before COMMIT.
+        this.sql.exec("PRAGMA foreign_keys=OFF");
+        try {
+          this.transaction(() => {
+            const latest = this.one<{ user_version: number }>("PRAGMA user_version")!.user_version;
+            requireThat(latest >= version && latest <= schemaVersion, "concurrent migration");
+            for (let i = latest; i < migrations.length; i++) {
+              this.sql.exec(migrations[i]!);
+              if (i === 0 && create) {
+                this.run("INSERT INTO meta VALUES(1,?,?,?,?)", create.vault, create.profile, freshStamp(), randomBytes(32));
+                this.sql.exec("PRAGMA application_id=" + application);
+              }
+              this.sql.exec("PRAGMA user_version=" + (i + 1));
+            }
+            requireThat(!this.one("PRAGMA foreign_key_check"), "migration integrity failure");
+          });
+        } finally { this.sql.exec("PRAGMA foreign_keys=ON"); }
+        requireThat(this.one<{ foreign_keys: number }>("PRAGMA foreign_keys")?.foreign_keys, "foreign keys required");
+      }
       requireThat(this.meta()?.vault, "missing vault metadata");
     } catch (err) {
       this.sql.close();

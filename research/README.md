@@ -66,3 +66,32 @@ Run `npm run --silent bench:preview` for the [20 small and two scaled synthetic 
 To verify four raw Codex and Claude Code files from the pinned checkout, run `node research/repro/preview-raw.mjs /path/to/hstry`. CI checks Git blob IDs, counts, projection digests and a cold replay. This step reads data only.
 
 For the optional [full raw-format comparison](evidence/preview-upstream.tsv), review the pinned hstry conformance generators first. From the repository root, execute `node research/repro/preview-adapters.mjs /path/to/hstry` in a disposable offline environment with private temporary storage. The harness checks generator and data Git blob IDs, stages copies and substitutes Node SQLite for the fixture builders' Bun SQLite calls. It executes the generators and parses their raw files with OwnRecall. No hstry adapter code runs. GitHub Copilot produces two files. Excluded forms are Gemini Takeout and OpenCode legacy directory layouts. The separate DSH tests use synthetic event shapes from the pinned idid review. Never run this optional generator step with personal files, network access or credentials.
+
+## P2.5 storage and P3 memory
+
+Run the commands below from the repository root after installing the locked dependencies. Use private scratch space and synthetic inputs only. See [results, methodology and limitations](../docs/results.zh-CN.md).
+
+~~~sh
+npm run --silent bench:scale -- --quick
+node research/repro/append.mjs
+npm run --silent bench:memory
+node research/repro/memory-eval.mjs --questions
+node research/repro/review-smoke.mjs
+~~~
+
+The last command needs Chrome. CI checks the [developer report](evidence/memory-dev.json), questions and a browser-generated proposal. The digest covers question order, labels, ranked identities and returned states, excluding floating-point scores. The benchmark logs empty, evidence and reviewed compacted sizes separately on stderr. MCP lengths count serialized result strings. Full annotations simulate an owner. None of the tests score an LLM.
+
+Run `npm run --silent bench:scale` without flags for [100k and 1M](evidence/scale.tsv). Allow several minutes and ample temporary space for compaction. Pass `-- --medium` for 100k only. To compare with schema 2, prepare an isolated checkout at `4e02d3f32c19e38ce8a815ed8274f827b3864030`, install the dependencies there and copy only `research/repro/scale.mjs` and `research/repro/append.mjs` into its matching folder. Run both scripts from each root. The [paired 100k runs](evidence/scale-paired.tsv) followed schema order 3, 2, 2, 3. Scale tests the storage API with generated records. The [append experiment](evidence/append.tsv) times preview and confirmation including two full file reads after reopen and excludes subsequent verification. [Updated per-format timings](evidence/preview25.tsv) use the existing P2 benchmark, excluding file reads and preview.
+
+### Optional component comparison
+
+Prepare three local source trees named `hindsight`, `graphiti` and `mem0` under a separate directory. Use exactly the repository commits in [references.tsv](evidence/references.tsv). Never put private data or credentials there. Check the [comparison script](repro/compare-rankers.py) before running it in a disposable offline environment. It verifies four complete Git blob IDs before executing the selected pure definitions from each file. AST selection is not a sandbox. No upstream code is shipped in this repository.
+
+~~~sh
+tmp=$(mktemp -d)
+node research/repro/memory-eval.mjs --inputs > "$tmp/inputs.jsonl"
+python3 -I research/repro/compare-rankers.py /path/to/source-trees "$tmp/inputs.jsonl" > "$tmp/results.tsv"
+diff -u research/evidence/rankers.tsv "$tmp/results.tsv"
+~~~
+
+Both arms contain up to 12 authorized, time-filtered candidates. The sparse arm uses binary term frequency, inverse document frequency, cosine and a small bilingual dictionary. The literal arm preserves per-source result order. Hindsight and Graphiti use their default RRF constants. Mem0 sees the same union, zero for missing sparse scores, binary literal hits in the keyword slot, threshold zero and no entity boost. The separate user-only diagnostic excludes the assistant distractor before computing sparse features. The scripted queries and dictionary overlap. Do not infer backend, embedding, unseen-language or end-to-end quality from these numbers.

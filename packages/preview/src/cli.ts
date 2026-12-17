@@ -1,18 +1,25 @@
 import { Vault } from "@ownrecall/vault";
 import { binding, review } from "./import.ts";
-import { audit } from "./audit.ts";
+import { audit, report } from "./audit.ts";
+import { ownerRecall, remember } from "./memory.ts";
+import { reviewPage } from "./review.ts";
 import { decide } from "./handoff.ts";
 import { check, decode, formats, name, scope, snapshot } from "./records.ts";
 
 function run() {
   const [cmd, root, vault, ...args] = process.argv.slice(2);
   if (!cmd || cmd === "--help") return {
-    usage: ["audit FORMAT FILE", "init|stats|verify ROOT VAULT", "preview ROOT VAULT FORMAT SOURCE FILE",
+    usage: ["report FORMAT RELEASE FILE", "audit FORMAT FILE", "init|stats|verify ROOT VAULT", "preview ROOT VAULT FORMAT SOURCE FILE",
       "apply ROOT VAULT FORMAT SOURCE FILE TOKEN", "refs ROOT VAULT FORMAT SOURCE QUERY",
-      "decision ROOT VAULT TASK FILE [TOKEN]", "revoke|enable ROOT VAULT FORMAT SOURCE"],
+      "review ROOT VAULT FORMAT SOURCE QUERY OUTPUT.html [--manual]", "remember ROOT VAULT TASK FILE [TOKEN]",
+      "recall ROOT VAULT TASK TOPIC [VALID_MS [KNOWN_MS]]", "decision ROOT VAULT TASK FILE [TOKEN]", "revoke|enable ROOT VAULT FORMAT SOURCE"],
     formats, guide: "docs/preview.md",
   };
   check(root && vault);
+  if (cmd === "report") {
+    check(args.length === 1 && args[0]);
+    return report(scope.parse({ format: root, source: "trial" }).format, snapshot(args[0]), vault);
+  }
   if (cmd === "audit") {
     check(!args.length);
     const { format } = scope.parse({ format: root, source: "trial" });
@@ -25,9 +32,14 @@ function run() {
     if (cmd === "init" || cmd === "stats") return v.stats();
     if (cmd === "verify") return { revisions: v.verify() };
     const [format, source, input, token] = args;
-    if (cmd === "decision") {
+    if (cmd === "recall") {
+      check(format && source && args.length <= 4);
+      return ownerRecall(v, vault, format, source, input === undefined ? undefined : Number(input),
+        token === undefined ? undefined : Number(token));
+    }
+    if (cmd === "decision" || cmd === "remember") {
       check(format && source && (args.length === 2 || args.length === 3));
-      return decide(v, vault, format, JSON.parse(decode(snapshot(source, 64 * 1024))), input);
+      return (cmd === "remember" ? remember : decide)(v, vault, format, JSON.parse(decode(snapshot(source, 64 * 1024))), input);
     }
     const s = scope.parse({ format, source });
     const src = binding(vault, s);
@@ -36,6 +48,10 @@ function run() {
       return { epoch: v.setAccess(src, cmd === "enable") };
     }
     check(input);
+    if (cmd === "review") {
+      check(token && (args.length === 4 || (args.length === 5 && args[4] === "--manual")));
+      return reviewPage(v, vault, s, input, token, args[4] === "--manual");
+    }
     if (cmd === "refs") {
       check(args.length === 3);
       return v.reader(src).search(input).map(ref => ({ ...s, ...ref }));
@@ -53,7 +69,7 @@ catch (error) {
     "older snapshot already superseded", "no supported records", "offline snapshot required",
     "unavailable evidence", "forgotten", "invalid file size", "plain mail only", "UTC events only",
     "unsupported calendar component", "complex event", "duplicate source identity", "changed parent",
-    "projection too large", "source cycle", "wrong vault"];
+    "projection too large", "no explicit candidates", "duplicate appended identity", "source cycle", "wrong vault"];
   console.error(known.includes(reason) ? reason : "Cannot process request. See docs/preview.md for usage and formats.");
   process.exitCode = 1;
 }

@@ -4,6 +4,12 @@
 
 This experimental TypeScript workspace accepts validated [v1 inputs](input-v1.md). Use Node.js 24.12+ in the 24.x line with SQLite FTS5, dbstat and Zstandard. For file inputs and the separate read-only stdio host, see the [P2 preview](preview.md). Use synthetic data on a private local volume. See [security boundaries](../SECURITY.md).
 
+## Schema 3 upgrade
+
+Stop other processes and verify a current backup, recovery key and trusted stamp before opening an older vault. Allow space for another revision table, indexes and WAL. The first owner open migrates in a transaction with foreign key checks before commit. The read-only server requires an upgraded vault. Run `verify()` after migration. Use `compact()` to reclaim free pages. Older binaries require recovery from their pre-upgrade backup, with separate reconciliation of later writes.
+
+Canonical lowercase 64-digit SHA-256 IDs take 32 bytes. Other IDs retain their original text. A virtual column preserves the public revision. An index by resource and an insertion trigger enforce distinct revisions without a second copy of the text. Long histories can cost more per write. History readers may enumerate up to 256 revisions of one live resource at a time. Oversized histories fail as a unit. [Measurements and limitations](results.zh-CN.md) include both write time and storage. The optional prefix checkpoint stores source-specific metadata including session identity, bound to the grant epoch and snapshot generation. A forget clears it.
+
 ## Try it
 
 From a checkout with `npm ci --ignore-scripts` completed, run this ES module from the repository root with `node --input-type=module` on stdin. All files created by this example are temporary.

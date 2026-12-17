@@ -30,3 +30,5 @@ git diff --check
 ## Protect contributors and users
 
 Keep raw data, exports, credentials, private repository names, screenshots and production logs out of issues, tests and commits. Inspect the staged diff before pushing. Treat imported content as untrusted data. See [SECURITY.md](SECURITY.md) for sensitive findings.
+
+For storage and memory changes run `npm run bench:scale -- --quick` and `npm run bench:memory`. Check the [fixed questions](fixtures/preview/memory-questions.jsonl) and document any changed failure counts. Use `node research/repro/review-smoke.mjs` on a Chrome host. The browser test accepts a trusted `CHROME_BIN` executable and uses synthetic local data only. See [reproduction instructions](research/README.md).

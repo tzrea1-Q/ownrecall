@@ -8,7 +8,11 @@ What should a new assistant know when you ask it to pick up an old project? A ch
 
 OwnRecall aims to let any authorized agent answer **“640 px was approved and implemented. Deployment is unconfirmed.”** You should be able to open the evidence, correct a mistake and decide which agent can see it.
 
-> **P2 offline preview.** Try [20 offline formats](fixtures/preview/channels.tsv), a SQLite evidence store and a scoped read-only MCP server. The preview covers one or more file shapes for each of the first 15 AI groups plus five personal formats. C2 uses synthetic data. No real account sync or C3 sign-off is claimed.
+> **P2.5 storage and P3 memory preview.** Try [20 offline formats](fixtures/preview/channels.tsv), a SQLite evidence store and a scoped read-only MCP server. The preview covers one or more file shapes for each of the first 15 AI groups plus five personal formats. C2 uses synthetic data. No real account sync or C3 sign-off is claimed.
+
+[Review a quote and correct it](docs/memory.md) · [100 development questions](fixtures/preview/memory-questions.jsonl) · [Results and tradeoffs (中文)](docs/results.zh-CN.md)
+
+On one million synthetic short records the compacted database shrank from 502.60 to 401.51 MB. Initial ingestion took 119.17 and 159.34 seconds respectively. Verified DSH and Codex log prefixes now skip repeated parsing. The memory prototype needs owner approval. The rule-only candidate path missed four indirect corrections and failed 12 of 100 synthetic checks. Try `npm run bench:memory` to replay the cases. Back up older vaults before the [schema upgrade](docs/storage.md).
 
 ## Try the handoff
 
