@@ -12,9 +12,12 @@ These checks ran without an assistant client or model. We wrote the example repl
 
 ## How wide should the next batch of thumbnails be?
 
-You pick 800 px for your store’s thumbnails, then switch to 640 px to speed up loading. The design comes up for review, so you disable the conversation that contains the new instruction in OwnRecall.
+In the [online example](https://tzrea1-q.github.io/ownrecall/#changes) you’re redesigning your store and haven’t picked a new image width. Before the redesign you shared two records. Then you disabled the conversation containing the size requirement and kept sharing the developer’s note.
 
-A separate development note says the code uses 640 px. That tells the assistant what someone built. Before creating new thumbnails, it should ask which size you want now. You already replaced the 800 px instruction and it can no longer read the new one, so `width` returns `unknown`.
+- **Size requirement** (`width`) answers “How wide should this batch be?” After you stop sharing the requirement, the tool returns `unknown`. The assistant should ask you first.
+- **Developer’s note** (`build`) answers “What width did the code use last time?” It still confirms that the code used 640 px. Deployment remains unknown.
+
+The self-check also tests an earlier decision. You first requested 800 px, then changed it to 640 px. Stopping access to the 640 px requirement leaves the earlier 800 px rule retired.
 
 ![Self-check. You change the width from 800 to 640 px, then stop sharing the new instruction. The assistant should ask before making more thumbnails.](assets/handoff.svg)
 
@@ -30,7 +33,7 @@ The [example records](../app/preview/alpha-demo.ts) are invented. The self-check
 
 ## Which test should I run?
 
-- The [online walkthrough](https://tzrea1-q.github.io/ownrecall/#changes) opens with the source disabled. Switch steps to compare the next batch’s requirements with the last implementation. Each has its own source. The page reads no local files.
+- The [online walkthrough](https://tzrea1-q.github.io/ownrecall/#changes) opens with the source disabled. Switch between the old and new layouts to compare replies. Expand the history for all three steps in the self-check. The page reads no local files.
 - [Check the pinned release](start.md#check) to exercise a real local program, its temporary library and its read-only tools with two client configurations. No assistant, model or personal data participates.
 - [Rebuild and verify](build.md) to test this checkout against the reviewed program inventory. The verifier starts fresh processes, checks citations and tests the behavior after revocation. `sample` starts after correction. Use `self-check` to exercise the earlier transition too.
 - [Check your client](clients.md#verify) separately. Test a new read and the refusal of an outdated reference with invented text. A local self-check cannot prove how an assistant will use evidence.

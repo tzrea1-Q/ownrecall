@@ -29,7 +29,7 @@
 node scripts/try-alpha.mjs --download
 ~~~
 
-看到 `PASS` 和 `width   800 → 640 → unknown` 就表示自查成功。停用新要求的来源后，旧要求也没有恢复。[查看商品图演示](https://tzrea1-q.github.io/ownrecall/#zh-changes) · [已有 ZIP 时离线自查](docs/start.zh-CN.md#check) · [排查问题](docs/troubleshooting.zh-CN.md)
+看到 `PASS` 和 `width   800 → 640 → unknown` 就表示自查成功。最后的 `unknown` 表示你已停止分享尺寸要求，助手应该先问你。[查看商品图演示](https://tzrea1-q.github.io/ownrecall/#zh-changes) · [已有 ZIP 时离线自查](docs/start.zh-CN.md#check) · [排查问题](docs/troubleshooting.zh-CN.md)
 
 想保留程序，请[校验并安装成品](docs/start.zh-CN.md#install)。可以[创建内置样例库](docs/start.zh-CN.md#sample)，也可以另建练习库，[亲自确认引文](docs/clients.zh-CN.md#menu)并[接入客户端](docs/clients.zh-CN.md#configure)。绿色 Code 按钮下载的是[需构建的源码](docs/build.zh-CN.md)。
 
@@ -62,16 +62,18 @@ Claude Code 可以通过 OwnRecall 核对这句话在原对话中的位置，其
 
 车次由你提供，OwnRecall 提供偏好，助手给出建议。[用这两行笔记核对分享范围](docs/clients.zh-CN.md#personal)
 
-## 改过的要求，会自动改回去吗？
+## 网店改版了，商品图还用 640 像素吗？
 
-网店商品图原定宽 800 像素，后来改成 640 像素。你在 OwnRecall 更正要求，换用新配置分享。现在设计方案要重审，你停用了记录新要求的那段对话。
+新模板的图片宽度还没定。你在 OwnRecall 里停止分享旧版的尺寸要求，继续分享开发笔记。
 
-| 这时再问 | 仍然可以核对的内容 |
+| 助手能查到什么？ | 助手的示例回答 |
 | --- | --- |
-| 上次代码用了多宽？ | **640 像素。** 一份单独分享的开发笔记记录了实现情况，是否上线仍未知。 |
-| 下一批图该做多宽？ | **需要你确认。** 800 已作废，640 的要求也无法再引用。工具返回 `unknown`，助手应先问你。 |
+| 改版前，助手能查到尺寸要求 | “按你定的要求，商品图应该做成 **640 像素宽**。” |
+| 改版后，助手只能查到开发笔记 | “上次用的是 640 像素。**这批图要做多宽？**” |
 
-[逐步核对自查结果](docs/validation.zh-CN.md) · [下载离线图解](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html)
+开发笔记记录了上次的做法。OwnRecall 不会自动把它当成你这次的要求。
+
+[切换改版前后](https://tzrea1-q.github.io/ownrecall/#zh-changes) · [查看完整的尺寸变更记录](docs/validation.zh-CN.md) · [下载离线自查图解](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html)
 
 ## 试用范围与隐私
 
