@@ -55,6 +55,31 @@ BASE="$HOME/.ownrecall-alpha" &&
 
 更新 Markdown 时，沿用原代号导入修订版，用 `3` 逐项复核受影响的主题。会话内容有变化时，请用新来源代号，并判断是否需要停用原来源。只修改磁盘文件不会更新库。
 
+<a name="personal"></a>
+## 个人助手练习 · 分享一条出行偏好
+
+[安装成品](start.zh-CN.md#install)后，可以单独试试首页的选车例子。用下方两行文字新建一份 UTF-8 文件 `travel.md`，保存在助手不能直接读取的本机目录。第二行用来检查助手能读到哪些内容。请勿使用自己的行程。
+
+~~~text
+坐火车时，我宁愿晚到半小时，也不想换乘。
+我喜欢靠窗的座位。
+~~~
+
+在安装时用的终端里，新建一个独立的练习库。沿用安装步骤中的 `BASE`。
+
+~~~sh
+test -n "$BASE" && cd "$BASE/OwnRecall_Local_Alpha" &&
+  test ! -e "$BASE/train-practice" &&
+  node ownrecall.mjs work "$BASE/train-practice" --new
+~~~
+
+1. 选 `1`，输入 `markdown/travel`，再输入 `travel.md` 的完整路径。核对后输入 `yes`。这一步会把两行都导入本机库。
+2. 选 `2`，依次输入 `train`、`markdown/travel`、`preference` 和 `换乘`。找到第一行，核对原句后输入它的编号，再输入 `yes`。
+3. 选 `6`，输入 `train`，核对原话和出处。只想在本机练习的话，按 `q` 就可以退出。
+4. 要接入 Codex，选 `7`，依次输入 `codex` 和 `train`。用菜单打印的单主题配置[接入客户端](#configure)，再[核对工具返回值](#verify)。检查返回的引文是否只有第一行，不含座位偏好。
+
+你可以再问“换乘一次，10:00 到。坐直达车，10:20 到。你建议选哪趟？请引用我之前的偏好。”两趟车的信息由你提供。OwnRecall 提供你确认的偏好，具体建议由助手给出。
+
 <a name="configure"></a>
 ## 配置客户端
 

@@ -2,21 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-CSGPCd/yT5cMSDjj6sIXYRkamAJuwOcAdi5iW1bkFdY='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-OW9LVMrswHnfADwT2OBxgCu8ujg35Kjrmr2cgCLuYGc='; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Share a project decision from Codex with Claude Code. Follow a guest checkout example and try OwnRecall locally.">
+  <meta name="description" content="Give your assistant a project rule from a conversation or a personal preference from your notes. See how OwnRecall shares the words you choose and their source.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tzrea1-q.github.io/ownrecall/">
-  <meta property="og:title" content="OwnRecall · Take a decision from Codex to Claude Code">
-  <meta property="og:description" content="See how Claude Code can look up one rule from Codex without reading the whole conversation.">
+  <meta property="og:title" content="OwnRecall · Choose what your assistant remembers">
+  <meta property="og:description" content="How should guest checkout work? Which train would you take? See how an assistant can use a rule or preference you shared.">
   <meta property="og:image" content="https://tzrea1-q.github.io/ownrecall/share.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="A guest checkout rule shared from Codex helps Claude Code answer a question about the cart.">
+  <meta property="og:image:alt" content="Two examples of what you can share with an assistant. A guest checkout rule and a preference for direct trains.">
   <meta name="twitter:card" content="summary_large_image">
-  <title>OwnRecall · Hand off decisions with exact quotes</title>
+  <title>OwnRecall · Choose what your assistant remembers</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23045143' rx='10'/%3E%3Cpath fill='%23FFFBEF' d='M8 11h10v11l-7 7H8l4-8H8z'/%3E%3Cpath fill='%23FAC074' d='M22 11h10v11l-7 7h-3l4-8h-4z'/%3E%3C/svg%3E">
   <script>
     function setLanguage() {
@@ -26,7 +26,7 @@
       for (const link of document.querySelectorAll('.locale')) {
         link.setAttribute('aria-current', link.lang === document.documentElement.lang ? 'page' : 'false');
       }
-      document.title = chinese ? 'OwnRecall · 把决定和原话一起交给新助手' : 'OwnRecall · Hand off decisions with exact quotes';
+      document.title = chinese ? 'OwnRecall · 让助手记住什么，由你决定' : 'OwnRecall · Choose what your assistant remembers';
     }
     setLanguage();
     document.addEventListener('DOMContentLoaded', setLanguage);
@@ -85,14 +85,14 @@
     .locale::before { content: ""; position: absolute; inset: 0.3rem 0; z-index: -1; border-radius: 0.4rem }
     html[lang="en"] #zh:not(:target) [href="#en"]::before,
     :is(html[lang="zh-CN"], #zh:target) [href="#zh"]::before { background: #dae9dc; border: 1px solid #bfd5c6 }
-    .hero {
+    .hero { padding: clamp(2rem, 3.4vw, 3rem) 0 }
+    .intro {
       display: grid;
-      grid-template-columns: 1fr 1.03fr;
-      align-items: center;
-      gap: clamp(2rem, 4.75vw, 4.75rem);
-      padding: clamp(3.25rem, 6vw, 6rem) 0;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2rem;
+      align-items: end;
+      margin-bottom: clamp(2rem, 3.4vw, 3rem);
     }
-    .intro { min-width: 0 }
     .release, .example, .source, .topic {
       display: flex;
       align-items: center;
@@ -105,19 +105,19 @@
     .release strong { display: flex; align-items: center; gap: 0.55rem }
     .release strong::before { content: ""; width: 1.35rem; height: 0.14rem; background: currentColor }
     h1 {
-      margin: 1.35rem 0;
-      font: 400 clamp(3.2rem, 5.15vw, 4.35rem)/1.06 var(--serif);
+      margin: 0.9rem 0 0.7rem;
+      font: 400 clamp(2.5rem, 3.75vw, 3.1rem)/1.06 var(--serif);
       letter-spacing: -0.048em;
       text-wrap: balance;
     }
     h1 em { color: var(--accent) }
     h1 [lang="zh-CN"] {
-      font: 650 clamp(2.8rem, 4.1vw, 3.55rem)/1.27 "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      font: 650 clamp(2.4rem, 3.6vw, 3.1rem)/1.27 "Songti SC", "STSong", "Noto Serif CJK SC", serif;
       letter-spacing: 0;
     }
     h1 [lang="zh-CN"] em { font-style: normal }
-    .lede { text-wrap: pretty; max-width: 30rem; color: #37554c; font-size: clamp(1.07rem, 1.38vw, 1.18rem); line-height: 1.64 }
-    .actions { margin: 2rem 0 1.1rem; gap: 0.5rem 1.4rem; flex-wrap: wrap }
+    .lede { text-wrap: pretty; max-width: 43rem; color: #37554c; font-size: clamp(1.07rem, 1.38vw, 1.18rem); line-height: 1.64 }
+    .actions { margin-bottom: 0.9rem; gap: 0.5rem 1.4rem; flex-wrap: wrap }
     .download {
       gap: 0.64rem;
       padding: 0.95rem 1.35rem;
@@ -131,7 +131,8 @@
     .download:hover { background: #076957 }
     .actions .external { text-decoration: underline }
     .requirements { color: var(--muted); font-size: 0.87rem; line-height: 1.7 }
-    /* The two conversations are examples, not a connected client. */
+    /* Two examples of sharing a single quote. */
+    .stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.75rem }
     .story, fieldset {
       --inset: clamp(1.3rem, 2.25vw, 2rem);
       min-width: 0;
@@ -141,20 +142,30 @@
       box-shadow: 0 1.1rem 2.2rem -1rem #17392620, 0 0.28rem 0.4rem -0.2rem #17392608;
     }
     .story { overflow: hidden; line-height: 1.55 }
-    .yesterday, .today { padding: 1.45rem var(--inset) }
-    .yesterday { background: #0b3933; color: #fffdf6 }
-    .yesterday h2, .today h2 { font: 600 0.86rem/1.45 var(--mono); color: var(--accent) }
-    .yesterday h2 { color: #bde8d6 }
-    .yesterday blockquote { margin: 0.75rem 0 0; font-size: clamp(1.15rem, 1.65vw, 1.45rem); line-height: 1.4 }
-    .transfer { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem var(--inset); font-size: 0.94rem; color: #1d5548; background: #e1f1e7 }
+    @supports (grid-template-rows: subgrid) {
+      .story { display: grid; grid-row: span 4; grid-template-rows: subgrid }
+    }
+    .origin, .today { padding: 1.35rem var(--inset) }
+    .origin { background: #0b3933; color: #fffdf6 }
+    .origin h2 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.04rem; color: #bde8d6 }
+    .origin blockquote { margin: 0.75rem 0 0; font-size: clamp(1.15rem, 1.55vw, 1.36rem); line-height: 1.45; text-wrap: pretty }
+    .transfer { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem var(--inset); font-size: 0.94rem; color: #1d5548; background: #e1f1e7 }
+    .personal .origin { background: #203751 }
+    .personal h2 { color: #ffda98 }
+    .personal .transfer { background: #fbedd3; color: #694621 }
+    .today .speaker { font-weight: 600; font-size: 0.91rem; color: var(--accent) }
+    .personal .speaker, .personal summary { color: #244766 }
     .today blockquote { margin: 0.6rem 0 1rem; text-wrap: balance }
+    h1 [lang="zh-CN"], .story blockquote [lang="zh-CN"] { word-break: keep-all }
     .reply { border-left: 3px solid #d68937; padding-left: 0.9rem }
+    .developer .reply { border-color: #31987f }
     .reply small { display: block; margin-bottom: 0.25rem; color: var(--muted) }
     .reply p { font-size: 1.04rem; line-height: 1.5 }
     summary { cursor: pointer; color: var(--pine); font-weight: 600; padding-block: 0.8rem }
+    summary:focus-visible { outline-offset: -3px }
     summary:hover { text-decoration: underline; text-underline-offset: 0.2em }
     .trace { font-size: 0.94rem; margin: 0 var(--inset); border-top: 1px solid var(--line) }
-    .trace p { color: var(--muted); margin-bottom: 1.2rem }
+    .trace p { color: var(--muted); margin-bottom: 1.2rem; line-height: 1.65 }
     .walkthrough { border-top: 1px solid var(--line); padding: 0.45rem 0 }
     .walkthrough > summary { font-size: 1.09rem }
     .walkthrough fieldset { max-width: 38rem; margin: 0.6rem auto 1.8rem }
@@ -241,10 +252,10 @@
     .links { flex-wrap: wrap; gap: 0 1.6rem; font-size: 0.9rem }
     @media (max-width: 62rem) {
       #zh { max-width: 38rem }
-      .hero { grid-template-columns: 1fr; gap: 2.5rem }
-      .lede { max-width: 32rem }
-      h1 { font-size: clamp(2.5rem, 9.8vw, 4.3rem) }
-      h1 [lang="zh-CN"] { font-size: clamp(2rem, 7.5vw, 3.3rem) }
+      .intro, .stories { grid-template-columns: 1fr; row-gap: 1.5rem }
+      .story { display: block; grid-row: auto }
+      h1 { font-size: clamp(2.2rem, 8vw, 3.25rem) }
+      h1 [lang="zh-CN"] { font-size: clamp(2rem, 6vw, 2.6rem) }
       .trial { grid-template-columns: 1fr }
       .diagram { padding: 1.55rem var(--inset) }
       .result { font-size: clamp(2.5rem, 10.2vw, 4.25rem) }
@@ -255,14 +266,16 @@
       .identity { font-size: 1.23rem; gap: 0.4rem }
       .identity svg { width: 1.85rem; height: 1.85rem }
       nav { gap: 0.55rem; font-size: 0.87rem }
-      .hero { gap: 1.8rem; padding: 2rem 0 }
+      .intro { row-gap: 1.25rem }
       h1 { margin: 1.1rem 0 0.9rem; font-size: 10.15vw }
       h1 [lang="zh-CN"] { font-size: 8.15vw }
       .lede { font-size: 1rem; line-height: 1.55 }
-      .actions { gap: 0.4rem 1rem; margin: 1.35rem 0 0.75rem; font-size: 0.9rem }
+      .actions { gap: 0.4rem 1rem; margin: 0 0 0.75rem; font-size: 0.9rem }
       .download { padding: 0.85rem 0.95rem; gap: 0.48rem; font-size: 0.94rem }
       .requirements { font-size: 0.8rem }
       .story, fieldset { --inset: 1.05rem }
+      .origin, .today { padding-block: 1.1rem }
+      .origin h2 { font-size: 0.97rem }
       .question { font-size: 1.09rem }
       label { font-size: 0.88rem; gap: 0.32rem }
       .number { font-size: 0.72rem }
@@ -297,6 +310,9 @@
     <symbol id="arrow" viewBox="0 0 16 16">
       <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="down" viewBox="0 0 20 20">
+      <path d="M10 2v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
   </svg>
   <div id="zh">
     <header>
@@ -320,64 +336,113 @@
     <main>
       <section class="hero" aria-labelledby="headline">
         <div class="intro">
-          <div class="release"><strong>Local Alpha</strong> v0.1.0-alpha.1</div>
-          <h1 id="headline">
-            <span lang="en">Switch assistants.<br><em>Keep the context.</em></span>
-            <span lang="zh-CN">换个编程助手，<br><em>不用从头讲起。</em></span>
-          </h1>
-          <p class="lede">
-            <span lang="en">Yesterday you settled a checkout rule in Codex. Today you’re building the cart in Claude Code. With OwnRecall, you can share the exact sentence you picked and keep the rest of the conversation on your machine.</span>
-            <span lang="zh-CN">昨天你在 Codex 里定好了网店的结账规则，今天换 Claude Code 写购物车。用 OwnRecall 把那条规则分享给它，整段对话留在本机。</span>
-          </p>
-          <div class="actions">
-            <a class="download" title="OwnRecall_Local_Alpha.zip" href="https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip">
-              <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10 2v10m-4-4 4 4 4-4M2.5 13v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3"/>
-              </svg>
-              <span lang="en">Download ZIP</span><span lang="zh-CN">下载成品 ZIP</span>
-            </a>
-            <a class="external" lang="en" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/start.md">Verify &amp; install <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-            <a class="external" lang="zh-CN" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/start.zh-CN.md">校验与安装 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <div>
+            <div class="release"><strong>Local Alpha</strong> v0.1.0-alpha.1</div>
+            <h1 id="headline">
+              <span lang="en">Choose what your assistant <em>remembers.</em></span>
+              <span lang="zh-CN">让助手记住什么，<em>由你决定。</em></span>
+            </h1>
+            <p class="lede">
+              <span lang="en">Pick a project rule from a conversation or a personal preference from your notes. OwnRecall lets your assistant check the exact words and their source without sending the whole file.</span>
+              <span lang="zh-CN">从对话里选一条项目要求，或从笔记里挑一项个人偏好。你通过 OwnRecall 分享后，助手就能查到原话和出处。整份资料留在本机。</span>
+            </p>
           </div>
-          <p class="requirements">
-            <span lang="en">macOS or Linux · Node.js 24.12–24.x<br>Chinese prompts · Use invented data only</span>
-            <span lang="zh-CN">macOS 或 Linux · Node.js 24.12 至 24.x<br>中文终端提示 · 试用时只用虚构资料</span>
-          </p>
+          <div>
+            <div class="actions">
+              <a class="download" title="OwnRecall_Local_Alpha.zip" href="https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip">
+                <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 2v10m-4-4 4 4 4-4M2.5 13v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3"/>
+                </svg>
+                <span lang="en">Download ZIP</span><span lang="zh-CN">下载成品 ZIP</span>
+              </a>
+              <a class="external" lang="en" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/start.md">Verify &amp; install <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a class="external" lang="zh-CN" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/start.zh-CN.md">校验与安装 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
+            <p class="requirements">
+              <span lang="en">macOS or Linux · Node.js 24.12–24.x<br>Chinese prompts · Use sample data only</span>
+              <span lang="zh-CN">macOS 或 Linux · Node.js 24.12 至 24.x<br>中文终端提示 · 仅用示例资料试用</span>
+            </p>
+          </div>
         </div>
 
-        <article class="story" aria-label="Codex → Claude Code">
-          <div class="yesterday">
-            <h2><span lang="en">Yesterday · You in Codex</span><span lang="zh-CN">昨天 · 你在 Codex 里说</span></h2>
-            <blockquote>
-              <span lang="en">“Guests can check out without signing in.”</span>
-              <span lang="zh-CN">“游客可以直接下单，不用先登录。”</span>
-            </blockquote>
-          </div>
-          <p class="transfer">
-            <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 2v15m-6-6 6 6 6-6"/>
-            </svg>
-            <span lang="en">In OwnRecall, you confirm this quote and share only the checkout rule.</span>
-            <span lang="zh-CN">你在 OwnRecall 里只分享这条结账规则。</span>
-          </p>
-          <div class="today">
-            <h2><span lang="en">Today · You ask Claude Code</span><span lang="zh-CN">今天 · 你问 Claude Code</span></h2>
-            <blockquote>
-              <span lang="en">“Should the Checkout button send guests to the sign-in page?”</span>
-              <span lang="zh-CN">“没登录的顾客点‘去结账’，要跳到登录页吗？”</span>
-            </blockquote>
-            <div class="reply">
-              <small><span lang="en">Example reply</span><span lang="zh-CN">示例回答</span></small>
-              <p lang="en">“No. You told Codex that guests can check out without signing in. I’ll take them straight to checkout.”</p>
-              <p lang="zh-CN">“不用。你在 Codex 里说过，游客可以直接下单。我会让按钮打开结账页。”</p>
+        <div class="stories">
+          <article class="story developer" aria-labelledby="developer">
+            <div class="origin">
+              <h2 id="developer">
+                <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span lang="en">Developer · A rule you gave Codex</span>
+                <span lang="zh-CN">开发者 · 昨天你在 Codex 里说</span>
+              </h2>
+              <blockquote>
+                <span lang="en">“Guests can check out without signing in.”</span>
+                <span lang="zh-CN">“游客可以直接下单，不用先登录。”</span>
+              </blockquote>
             </div>
-          </div>
-          <details class="trace">
-            <summary><span lang="en">How can Claude Code check that?</span><span lang="zh-CN">Claude Code 怎么知道的？</span></summary>
-            <p lang="en">You import a finished Codex session on your machine and share the checkout rule with Claude Code. Its read-only tools can look up that sentence and its location in the session. This page uses an invented conversation.</p>
-            <p lang="zh-CN">你把昨天的 Codex 对话导入本机的 OwnRecall，确认这句话，只授权 Claude Code 查阅结账规则。它可以用只读工具核对原句和出处。这里的对话是虚构的。</p>
-          </details>
-        </article>
+            <p class="transfer">
+              <svg width="19" height="19" aria-hidden="true"><use href="#down"/></svg>
+              <span lang="en">You share the checkout rule with Claude Code through OwnRecall.</span>
+              <span lang="zh-CN">你通过 OwnRecall 把结账规则分享给 Claude Code。</span>
+            </p>
+            <div class="today">
+              <p class="speaker"><span lang="en">Today you ask Claude Code</span><span lang="zh-CN">今天，你换用 Claude Code 写购物车</span></p>
+              <blockquote>
+                <span lang="en">“Should the Checkout button send guests to the sign-in page?”</span>
+                <span lang="zh-CN">“没登录的顾客点‘去结账’，要跳到登录页吗？”</span>
+              </blockquote>
+              <div class="reply">
+                <small><span lang="en">Example reply</span><span lang="zh-CN">示例回答</span></small>
+                <p lang="en">“No. The rule you gave Codex lets guests go straight to checkout.”</p>
+                <p lang="zh-CN">“不用。按你在 Codex 里定的规则，游客可以直接进结账页。”</p>
+              </div>
+            </div>
+            <details class="trace">
+              <summary><span lang="en">How does Claude Code know?</span><span lang="zh-CN">Claude Code 怎么知道的？</span></summary>
+              <p lang="en">You imported yesterday’s Codex conversation into OwnRecall and confirmed the checkout rule. When Claude Code asks for that rule, OwnRecall returns your sentence and its location in the chat. The other messages stay out of the response.</p>
+              <p lang="zh-CN">你导入昨天的 Codex 对话后，选中并确认了这句话。Claude Code 查询结账规则时，OwnRecall 会返回你的原话和它在对话里的位置。其他消息不会一起发过去。</p>
+            </details>
+          </article>
+
+          <article class="story personal" aria-labelledby="personal">
+            <div class="origin">
+              <h2 id="personal">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                  <rect x="4" y="2" width="16" height="16" rx="4"/>
+                  <path d="M4 11h16M12 2v9M7 18l-3 4m13-4 3 4M6 21h12M8 14.5h.5m7 0h.5"/>
+                </svg>
+                <span lang="en">Personal agent · Your travel notes</span>
+                <span lang="zh-CN">个人助手 · 你在出行笔记里写过</span>
+              </h2>
+              <blockquote>
+                <span lang="en">“I’d rather arrive up to 30 minutes later than change trains.”</span>
+                <span lang="zh-CN">“坐火车时，我宁愿晚到半小时，也不想换乘。”</span>
+              </blockquote>
+            </div>
+            <p class="transfer">
+              <svg width="19" height="19" aria-hidden="true"><use href="#down"/></svg>
+              <span lang="en">You share just this preference with Codex through OwnRecall.</span>
+              <span lang="zh-CN">你在 OwnRecall 里只选了这一行，分享给 Codex。</span>
+            </p>
+            <div class="today">
+              <p class="speaker"><span lang="en">You ask Codex to help pick a train</span><span lang="zh-CN">出发前，你请 Codex 帮忙选车次</span></p>
+              <blockquote>
+                <span lang="en">“I can arrive at 10:00 with one change or at 10:20 on a direct train. Which would you pick?”</span>
+                <span lang="zh-CN">“换乘一次，10:00&nbsp;到。坐直达车，10:20&nbsp;到。你建议选哪趟？”</span>
+              </blockquote>
+              <div class="reply">
+                <small><span lang="en">Example reply</span><span lang="zh-CN">示例回答</span></small>
+                <p lang="en">“Take the direct train arriving at 10:20. You avoid a transfer and arrive just 20 minutes later, within your 30-minute limit.”</p>
+                <p lang="zh-CN">“我建议坐 10:20&nbsp;到的直达车。晚到 20&nbsp;分钟，还在你能接受的半小时内，也省了一次换乘。”</p>
+              </div>
+            </div>
+            <details class="trace">
+              <summary><span lang="en">How does Codex know you prefer a direct train?</span><span lang="zh-CN">Codex 怎么知道你不想换乘？</span></summary>
+              <p lang="en">You gave Codex the two arrival times. It got your preference from the one line you chose when you imported your travel notes into OwnRecall. <a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/clients.md#personal">Try a sample note</a>.</p>
+              <p lang="zh-CN">两个到达时间来自你刚才的问题。Codex 通过 OwnRecall 查到你从出行笔记里选出的那句话，才知道你愿意为了直达晚到半小时。<a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/clients.zh-CN.md#personal">用示例笔记试一次</a>。</p>
+            </details>
+          </article>
+        </div>
       </section>
 
       <details class="walkthrough">
@@ -389,7 +454,7 @@
           <legend class="sr-only"><span lang="en">Choose a step</span><span lang="zh-CN">选择交接步骤</span></legend>
           <div class="example">
             <span lang="en">Store thumbnails · Example</span>
-            <span lang="zh-CN">网店商品图 · 虚构示例</span>
+            <span lang="zh-CN">网店商品图 · 自查示例</span>
           </div>
           <div class="question" id="question">
             <span lang="en">How wide should the next thumbnails be?</span>
@@ -498,7 +563,7 @@
           <p lang="zh-CN">只导入获准使用的离线副本。支持 UTF-8 Markdown 或 Codex、Claude Code 已结束的单会话 JSONL，每份最多 32 MiB。请先核对说话人和完整原句，再<a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/clients.zh-CN.md">通过只读 MCP 分享选定的主题</a>。</p>
         </section>
         <section>
-          <h2><span lang="en">Use invented data</span><span lang="zh-CN">只用虚构资料试用</span></h2>
+          <h2><span lang="en">Keep personal records out of the trial</span><span lang="zh-CN">试用时别导入私人记录</span></h2>
           <p lang="en">The library may store unapproved passages in plaintext. <a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/privacy.md">Keep it out of the assistant’s reach</a>. Revocation limits future reads through OwnRecall. Clients can keep or forward earlier copies.</p>
           <p lang="zh-CN">资料库可能以明文保存未经确认的段落。请<a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/privacy.zh-CN.md">把库放在助手读不到的位置</a>。撤权只限制今后通过 OwnRecall 的读取，客户端仍可能保留或转发已有副本。</p>
         </section>

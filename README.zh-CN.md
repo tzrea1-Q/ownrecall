@@ -1,14 +1,14 @@
 # OwnRecall
 
-**换个编程助手，不用从头讲起。** OwnRecall 把记录保存在本机。你选出要分享的那句话，新助手就能核对原话和出处。
+**让助手记住什么，由你决定。** OwnRecall 把对话和笔记保存在本机。你选出要分享的项目要求或个人偏好，助手就能查到原话和出处。
 
 [English](README.md) · [Local Alpha v0.1.0-alpha.1](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1) · [MIT 许可](LICENSE) · [构建检查](https://github.com/tzrea1-Q/ownrecall/actions/workflows/checks.yml)
 
-**[下载本机试用版](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip)** · [校验与安装](docs/start.zh-CN.md#install) · [看交接示例](https://tzrea1-q.github.io/ownrecall/#zh)
+**[下载本机试用版](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip)** · [校验与安装](docs/start.zh-CN.md#install) · [看两种用法](https://tzrea1-q.github.io/ownrecall/#zh)
 
-## “去结账”按钮该跳到哪儿？
+## 开发者 · 换个助手，接着写购物车
 
-假设你在开发一家网店。昨天，你在 Codex 里定下了一条规则。
+昨天，你在 Codex 里定下了一条结账规则。
 
 > 游客可以直接下单，不用先登录。
 
@@ -16,16 +16,30 @@
 
 > **你**　没登录的顾客点“去结账”，要跳到登录页吗？
 >
-> **Claude Code（示例回答）**　不用。你在 Codex 里说过，游客可以直接下单。我会让按钮打开结账页。
+> **Claude Code（示例回答）**　不用。按你在 Codex 里定的规则，游客可以直接进结账页。
 
-你可以让 Claude Code 找出这句话在原对话里的位置，核对它有没有理解错。你不用把整段聊天再发一遍。
+**Claude Code 怎么知道的？** 它向 OwnRecall 查询结账规则，拿到你选的那句话和它在原对话里的位置。你不用把整段聊天发过去。
+
+## 个人助手 · 帮我选一趟火车
+
+你曾在出行笔记里写过一句话。
+
+> 坐火车时，我宁愿晚到半小时，也不想换乘。
+
+你把这份 Markdown 笔记导入 OwnRecall，只分享这一行。下次出门前，你查好两趟车，让 Codex 当你的个人助手。
+
+> **你**　换乘一次，10:00 到。坐直达车，10:20 到。你建议选哪趟？
+>
+> **Codex（示例回答）**　我建议坐 10:20 到的直达车。晚到 20 分钟，还在你能接受的半小时内，也省了一次换乘。
+
+**Codex 怎么知道你不想换乘？** 两个到达时间来自你刚才的问题。Codex 通过 OwnRecall 查到你分享的那行笔记，才知道你愿意为了直达晚到半小时。[用示例笔记试一次](docs/clients.zh-CN.md#personal)。
 
 ## 开始使用
 
 在 macOS 或 Linux 上准备 **Node.js 24.12 至 24.x**，启用内置 TypeScript 和 SQLite，并安装 POSIX shell 和 `unzip`。成品已含运行依赖。终端提示和样例原句使用中文。自查无需账号、模型、密钥或个人文件。
 
 - **保留程序。** [校验并解压成品 ZIP](docs/start.zh-CN.md#install)，再[创建和重开样例项目](docs/start.zh-CN.md#sample)。绿色 Code 按钮下载的是源码，使用前需[构建](docs/build.zh-CN.md)。
-- **先看效果。** [在线查看交接示例](https://tzrea1-q.github.io/ownrecall/#zh)，也可以下载 [try.html](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html) 离线查看下方的缩略图自查示例。
+- **先看效果。** [在线查看开发者和个人助手示例](https://tzrea1-q.github.io/ownrecall/#zh)，也可以下载 [try.html](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html) 离线查看下方的缩略图自查示例。
 
 ## 从 main 运行一次性自查
 
@@ -35,7 +49,7 @@
 node scripts/try-alpha.mjs --download
 ~~~
 
-看到 `PASS` 就表示自查成功。程序用另一个虚构场景测试需求变更，结果是 `width   800 → 640 → unknown`。
+看到 `PASS` 就表示自查成功。自查用安装包里的商品图示例来测试需求变更，结果是 `width   800 → 640 → unknown`。
 
 <details>
 <summary>为什么最后会显示 unknown？</summary>
@@ -60,7 +74,7 @@ node scripts/try-alpha.mjs --download
 
 每文件上限 32 MiB。程序不会监控目录或同步账号。请亲自核对说话人和完整引文，再通过每份配置分享 1 至 16 个主题。
 
-**本次试用请用虚构资料。** 本机资料库可能明文保存未经确认的段落。客户端可能转发结果。撤权可限制后续经 OwnRecall 的读取，无法收回已交付的副本。接入客户端前请阅读[隐私说明](docs/privacy.zh-CN.md)。
+**试用时请用示例资料，别导入私人记录。** 本机资料库可能明文保存未经确认的段落。客户端可能转发结果。撤权可限制后续经 OwnRecall 的读取，无法收回已交付的副本。接入客户端前请阅读[隐私说明](docs/privacy.zh-CN.md)。
 
 ## 自己试一次跨助手交接
 
