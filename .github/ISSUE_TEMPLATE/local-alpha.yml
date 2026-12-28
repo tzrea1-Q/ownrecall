@@ -1,0 +1,91 @@
+name: Local Alpha trial · 试用问题
+description: Report a routine problem with invented data only · 仅用虚构资料反馈普通试用问题
+title: "[Local Alpha] v0.1.0-alpha.1"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public issue. Keep the preset title and select only the choices below.**
+        Never include logs, screenshots, paths, credentials, configurations or personal files.
+        For access, disclosure or data loss, stop here and [report privately](https://github.com/tzrea1-Q/ownrecall/security/advisories/new).
+
+        **内容公开。请保留预设标题，只提交下列选项。**
+        不要附日志、截图、路径、凭据、配置或私人文件。越权、泄露或资料损失请改用[私密报告](https://github.com/tzrea1-Q/ownrecall/security/advisories/new)。
+  - type: dropdown
+    id: route
+    attributes:
+      label: Route · 试用方式
+      options:
+        - "download · main with --download"
+        - "offline · main with a local ZIP / 本地成品"
+        - "package · extracted program / 解压运行"
+        - "source · built from source / 自行构建"
+        - "demo · try.html"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform · 系统
+      options:
+        - macOS
+        - Linux
+        - Windows
+        - "Other or unsure · 其他或不确定"
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Node.js
+      options:
+        - "24.12–24.x"
+        - "Other version · 其他版本"
+        - "Unavailable or unsure · 未安装或不确定"
+        - "Not needed · 无需 Node"
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: First problem · 首个问题
+      description: Choose the printed step or the first action that failed. 选择提示中的步骤或最先遇阻的操作。
+      options:
+        - "usage · command arguments / 命令参数"
+        - "runtime · system or Node / 系统或 Node"
+        - "download · get the ZIP / 下载"
+        - "archive · select the ZIP / 选择文件"
+        - "digest · verify the ZIP / 摘要校验"
+        - "temporary · create temporary files / 临时目录"
+        - "unpack · extract files / 解压"
+        - "install · check installation / 安装检查"
+        - "handoff · synthetic self-check / 合成交接自查"
+        - "cleanup · remove temporary files / 清理"
+        - "demo · interactive guide / 交互演示"
+        - "project · create or reopen / 新建或重开"
+        - "quote · import or confirm / 导入或确认"
+        - "client · connect or check a quote / 连接或核对"
+        - "correction · update a decision / 更正决定"
+        - "instructions · unclear next step / 不清楚下一步"
+    validations:
+      required: true
+  - type: dropdown
+    id: repeat
+    attributes:
+      label: Fresh directory · 新目录复试
+      options:
+        - "Same problem · 同一问题"
+        - "Different outcome · 结果不同"
+        - "Not repeated · 未复试"
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: Execution · 执行方式
+      options:
+        - "Manual · 手动"
+        - "Assisted · 有人或助手引导"
+        - "Automated · 自动执行"
+    validations:
+      required: true

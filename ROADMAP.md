@@ -1,5 +1,11 @@
 # OwnRecall roadmap
 
+## Current release
+
+[Local Alpha v0.1.0-alpha.1](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1) covers authorized offline Codex and Claude Code sessions plus Markdown. [Try the released program](README.md#run-a-one-time-check-from-main) and [report a reproducible problem](CONTRIBUTING.md#local-alpha). The next product questions are where a first handoff fails and whether the next assistant rechecks a quote after a correction or revocation. Count independent trials separately from automated checks. Research coverage below does not imply Alpha support.
+
+## Research baseline on main
+
 The [P0 protocol](docs/input-v1.md) and [P1 local evidence prototype](docs/storage.md) are available for synthetic testing. [P2 offline preview](docs/preview.md) adds explicit file imports, owner decisions and read-only MCP. The [P3 baseline](docs/results.zh-CN.md) and [P3.1 regression results](docs/p31.zh-CN.md) are available. [P3.2](docs/p32.zh-CN.md) adds an optional offline classifier, a separate bilingual test, an external preference diagnostic and a [first-run kit](docs/first-run.zh-CN.md). Real-version verification and independent human evaluation remain open. Milestones below describe acceptance criteria. The [design review](docs/design.zh-CN.md) records the rationale and alternatives.
 
 ## First handoff
