@@ -16,6 +16,8 @@ RELEASE = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
 TAG = RELEASE["version"]
 DOWNLOAD = f"{REPO}/releases/download/{TAG}/"
 SITE = ROOT / "site/index.html"
+ARCHIVE = "research-p3.2"
+BASELINE = "567e28907ede9c5e9988bd0ddd107883ef09c1b4"
 
 
 def text(path):
@@ -37,11 +39,7 @@ def public_paths():
         metadata, name = entry.split("\t", 1)
         if metadata.split()[0] != "100644":
             raise ValueError(f"Unexpected file mode for {name}")
-        if not name.startswith("research/p32/"):
-            files.add(name)
-    snapshot = git("write-tree", "--prefix=research/p32/").strip()
-    if snapshot != "a2b08a0055444eb79baa34693a551b4460359df8":
-        raise ValueError("The public research snapshot must match commit 567e289")
+        files.add(name)
     return files
 
 
@@ -51,14 +49,30 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(sorted(set(listed)), listed)
         standalone = set(sources(ROOT))
         self.assertFalse(set(listed) & standalone)
-        for path in listed:
+        expected = set(listed) | standalone
+        for path in expected:
+            self.assertFalse(path.startswith("research/") or path == "docs/sources.csv", path)
             file = ROOT / path
             self.assertTrue(file.is_file() and file.resolve() == file and file.is_relative_to(ROOT), path)
         tracked = public_paths()
         if tracked is not None:
-            self.assertEqual(tracked, set(listed) | standalone)
-        self.assertEqual((ROOT / "docs/sources.csv").read_bytes(),
-                         (ROOT / "research/p32/docs/sources.csv").read_bytes())
+            self.assertEqual(tracked, expected)
+
+    def test_research_archive(self):
+        workflow = text(".github/workflows/research-archive.yml")
+        self.assertIn(f"refs/tags/{ARCHIVE}", workflow)
+        self.assertIn(BASELINE, workflow)
+        self.assertIn("a2b08a0055444eb79baa34693a551b4460359df8", workflow)
+        self.assertNotIn("research/p32", text(".github/workflows/checks.yml"))
+        for lang in ("", ".zh-CN"):
+            index = f"research{lang}.md"
+            self.assertIn(f"]({index})", text(f"docs/README{lang}.md"))
+            guide = text("docs/" + index)
+            self.assertIn(f"{REPO}/tree/{ARCHIVE}", guide)
+            self.assertIn(f"{REPO}/blob/{BASELINE}/research/README.md", guide)
+            self.assertIn(f"{REPO}/tree/{BASELINE}/docs", guide)
+            self.assertIn(f"--branch {ARCHIVE}", guide)
+            self.assertIn(f'test "$(git rev-parse HEAD)" = {BASELINE}', guide)
 
     def assert_anchor(self, target, fragment):
         if fragment:
@@ -71,6 +85,7 @@ class RepositoryTests(unittest.TestCase):
         for path in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]:
             for link in re.findall(r"\]\(([^)\s]+)\)", text(path)):
                 url = urlsplit(link)
+                self.assertNotIn("research/p32", unquote(url.path), link)
                 if url.scheme:
                     self.assertEqual(url.scheme, "https", link)
                     if url.netloc == "tzrea1-q.github.io":
@@ -83,14 +98,12 @@ class RepositoryTests(unittest.TestCase):
                 target = (path.parent / unquote(url.path)).resolve() if url.path else path
                 self.assertTrue(target.is_relative_to(ROOT) and target.exists(), (path.name, link))
                 self.assert_anchor(target, url.fragment)
-        for filename in (ROOT / "research/p32/docs").glob("*.md"):
-            self.assertIn("../research/p32/docs/" + filename.name, text("docs/" + filename.name))
 
     def test_bilingual_commands(self):
         def blocks(page):
             return re.findall(r"^(`{3}|~{3})sh\n(.*?)^\1$", text(page), re.M | re.S)
 
-        for name in ("README", "docs/build", "docs/start", "docs/clients", "docs/privacy"):
+        for name in ("README", "docs/build", "docs/start", "docs/clients", "docs/privacy", "docs/research"):
             with self.subTest(page=name):
                 examples = blocks(name + ".md")
                 self.assertTrue(examples)

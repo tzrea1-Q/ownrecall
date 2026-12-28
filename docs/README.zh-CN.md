@@ -13,6 +13,6 @@
 | 继续使用 | [重新打开](start.zh-CN.md#reopen) · [清理](start.zh-CN.md#cleanup) |
 | 解决问题 | [故障排查](troubleshooting.zh-CN.md) · [获取帮助](../SUPPORT.md#中文) · [私密报告](../SECURITY.md#中文) |
 | 开发和贡献 | [从源码构建](build.zh-CN.md) · [贡献指南](../CONTRIBUTING.md#中文) · [版本变更](../CHANGELOG.md#中文) |
-| 复查证据 | [验证范围](validation.zh-CN.md) · [历史研究](../research/p32/README.zh-CN.md) |
+| 复查证据 | [验证范围](validation.zh-CN.md) · [P3.2 研究归档](research.zh-CN.md) |
 
 复现特定旧版时，请使用该版附带的指南。[路线图](../ROADMAP.md#中文)单独说明未来工作。

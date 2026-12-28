@@ -85,4 +85,4 @@ Use authorized offline UTF-8 copies up to 32 MiB per file. JSONL imports cover o
 
 `main` contains the [application](app/preview/alpha.ts), [builder](build.py) and [verifier](verify.py). [Build from source](docs/build.md) without downloading a release, or [make your first contribution](CONTRIBUTING.md).
 
-[Get help](SUPPORT.md) · [Report privately](SECURITY.md) · [Changes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Historical research](research/p32/README.md)
+[Get help](SUPPORT.md) · [Report privately](SECURITY.md) · [Changes](CHANGELOG.md) · [Roadmap](ROADMAP.md)

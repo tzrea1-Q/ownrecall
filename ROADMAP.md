@@ -2,7 +2,7 @@
 
 [简体中文](#中文)
 
-[Local Alpha v0.1.0-alpha.1](./CHANGELOG.md) focuses on handing a reviewed quote to the next coding assistant. Try it with invented Markdown or a finished, single-session Codex or Claude Code export. The [research baseline](./research/p32/README.md) explores additional formats outside the Alpha.
+[Local Alpha v0.1.0-alpha.1](./CHANGELOG.md) focuses on handing a reviewed quote to the next coding assistant. Try it with invented Markdown or a finished, single-session Codex or Claude Code export. See [supported inputs and clients](docs/clients.md#inputs).
 
 ## What we want to learn next
 
@@ -16,7 +16,7 @@ These are open questions with no release dates. Automated checks exercise the to
 
 ## 中文
 
-[Local Alpha v0.1.0-alpha.1](./CHANGELOG.md#中文)帮助你把亲自核对过的引文交给下一位编程助手。请用虚构资料试用。可以写一份 Markdown，或从 Codex、Claude Code 导出一次已结束的会话。其他格式仍属于[研究基线](./research/p32/README.md)的探索范围。
+[Local Alpha v0.1.0-alpha.1](./CHANGELOG.md#中文)帮助你把亲自核对过的引文交给下一位编程助手。请用虚构资料试用。可以写一份 Markdown，或从 Codex、Claude Code 导出一次已结束的会话。详见[支持的输入和客户端](docs/clients.zh-CN.md#inputs)。
 
 ### 接下来想弄清的问题
 

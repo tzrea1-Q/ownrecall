@@ -85,4 +85,4 @@ Claude Code 可以通过 OwnRecall 核对这句话在原对话中的位置，其
 
 `main` 包含[产品源码](app/preview/alpha.ts)、[构建器](build.py)和[验证程序](verify.py)。可以[从源码独立构建](docs/build.zh-CN.md)，无需下载成品。欢迎[第一次贡献](CONTRIBUTING.md#中文)。
 
-[获取帮助](SUPPORT.md#中文) · [私密报告](SECURITY.md#中文) · [版本变更](CHANGELOG.md#中文) · [路线图](ROADMAP.md#中文) · [历史研究](research/p32/README.zh-CN.md)
+[获取帮助](SUPPORT.md#中文) · [私密报告](SECURITY.md#中文) · [版本变更](CHANGELOG.md#中文) · [路线图](ROADMAP.md#中文)

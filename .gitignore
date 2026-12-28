@@ -16,11 +16,9 @@
 /exports/
 /data/
 /results/
-/research/results/
+/research/
 /hstry/
 /idid/
-/research/hstry/
-/research/idid/
 
 # Development tools
 __pycache__/
@@ -37,6 +35,9 @@ dist/
 .vault/
 
 # Private offline review output
+/*_Agent_Kit/
+*.log
+*.tap
 review.html
 proposal.json
 

@@ -14,7 +14,7 @@ Try the sample in the [English](./docs/start.md) and [Chinese](./docs/start.zh-C
 
 ## Prepare a pull request
 
-1. Keep the change focused. Update both language versions when guidance changes. Put current instructions in `docs/`. Leave published archives and the historical [research baseline](./research/p32/README.md) intact.
+1. Keep the change focused. Update both language versions when guidance changes. Put current instructions in `docs/`. Keep published releases and the [research archive](docs/research.md) intact.
 2. For a behavior change, add a small regression test with data invented from scratch. Include a case where a quote should be unavailable. If you reuse code, identify its source, revision and license.
 3. Follow the [build guide](./docs/build.md). From the root of a trusted checkout, run the checks below. They build and run the local package and check the documentation.
 
@@ -23,6 +23,8 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run check
 git diff --check
 ```
+
+Keep the product, public guides, tests and release tools on `main`. Share reproducible research through the archive index after reviewing its sources and licenses. Keep internal plans, raw experiment output and held-out questions private.
 
 The checkout check reads staged paths. For a new document, add its path to `PUBLIC_FILES` in sorted order and stage both files. The build inputs are listed separately in `SOURCE.sha256`. GitHub's automatic source archives include the entire tagged tree. Review every added file, including history and notices, even if the program won't ship it.
 
@@ -44,7 +46,7 @@ Review the staged diff before committing. Describe the change, checks run, outco
 
 ### 准备拉取请求
 
-1. 一次聚焦一个改动。使用说明有变化时，同步更新中英文版本。现行指南放在 `docs/`，保留已发布的附件和[历史研究基线](./research/p32/README.md)。
+1. 一次聚焦一个改动。使用说明有变化时，同步更新中英文版本。现行指南放在 `docs/`，保留已发布的附件和[研究归档](docs/research.zh-CN.md)。
 2. 修改行为时，用完全虚构的资料补充最小回归测试，覆盖引文应该不可读的情况。复用代码时请注明来源、版本及许可证。
 3. 按[构建指南](./docs/build.zh-CN.md)准备环境，在可信源码的根目录运行以下命令。检查会在本机构建并运行成品，也会检查文档。
 
@@ -53,6 +55,8 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run check
 git diff --check
 ```
+
+`main` 维护当前产品、公开指南、测试和发行工具。公开可复现的研究前，先核对来源和许可，再从归档索引提供入口。内部规划、实验原始输出和未公开的评测保留题应留在私有环境。
 
 仓库检查核对暂存区的路径。新增文档时，按排序把路径加入 `PUBLIC_FILES`，将两份文件一起暂存。构建输入另列在 `SOURCE.sha256`。GitHub 自动生成的源码归档包含整个标签文件树。即使成品无需某份文件，也要检查新增文件、提交历史和许可声明。
 

@@ -40,6 +40,4 @@ The [example records](../app/preview/alpha-demo.ts) are invented. The self-check
 
 The published trial has been exercised on macOS arm64 and a Debian arm64 container on the same host. CI runs its own Linux checks. These are engineering tests. They do not measure adoption, model quality or performance relative to other memory systems.
 
-## Historical research
-
-The [frozen research checkout](../research/p32/README.md) is a separate work area. Run its commands from `research/p32/`. Its parser inventory, pilot instructions and measurements apply to that snapshot. For today's supported inputs, see [client compatibility](clients.md#inputs).
+For earlier parser experiments, see the [P3.2 research archive](research.md).

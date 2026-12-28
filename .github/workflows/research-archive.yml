@@ -1,21 +1,35 @@
-name: Research checks
+name: OwnRecall research archive
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
   pull_request:
+    branches: [main]
+    paths: ['.github/workflows/research-archive.yml']
 
 permissions:
   contents: read
+
+env:
+  ARCHIVE_COMMIT: 567e28907ede9c5e9988bd0ddd107883ef09c1b4
+  ARCHIVE_TREE: a2b08a0055444eb79baa34693a551b4460359df8
 
 jobs:
   snapshot:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - &checkout-archive
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ env.ARCHIVE_COMMIT }}
           persist-credentials: false
+      - &verify-archive
+        name: Verify the research-p3.2 tag, commit and tree before running archive code
+        run: |
+          git fetch --no-tags --depth=1 origin refs/tags/research-p3.2:refs/tags/research-p3.2
+          test "$(git rev-parse --verify 'refs/tags/research-p3.2^{commit}')" = "$ARCHIVE_COMMIT"
+          test "$(git rev-parse --verify HEAD)" = "$ARCHIVE_COMMIT"
+          test "$(git rev-parse --verify 'HEAD^{tree}')" = "$ARCHIVE_TREE"
       - name: Verify inventory, references, local links and memory rules
         run: python3 -m unittest discover -s tests -v
       - name: Exercise synthetic FTS5 retrieval with and without source access
@@ -25,9 +39,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
+      - *checkout-archive
+      - *verify-archive
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24.x'

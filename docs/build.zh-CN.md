@@ -40,7 +40,7 @@ LAB=$(mktemp -d) && printf '%s\n' "$LAB" &&
 
 ## 各项检查的范围
 
-- [app/](../app/) 包含 TypeScript 命令行程序、本机资料库与接口契约。[support/](../support/) 提供打包指南和模块转发文件。启动器加载 [Alpha 入口](../app/preview/alpha.ts)。共享模块中的其他解析器和服务器不在本版支持范围。固定的意图系数来自 152 个合成样例。
+- [app/](../app/) 包含 TypeScript 命令行程序、本机资料库与接口契约。[support/](../support/) 提供打包指南和模块转发文件。启动器加载 [Alpha 入口](../app/preview/alpha.ts)。共享模块中的其他解析器和服务器不在本版支持范围。[P3.2 归档](research.zh-CN.md)保留了拟合意图系数的脚本和 152 个合成样例。
 - `SOURCE.sha256` 列出经审查的构建输入。在根目录运行 `python3 -I -B scripts/source.py NEW.zip` 可单独导出这些文件与清单，再到空目录复建。GitHub 自动生成的源码归档仍包含整个标签对应的文件树。
 - `PRODUCT.sha256` 核对成品全部文件，包括 Zod 的 MIT 许可证。验证程序核对清单后会运行程序，只能使用可信源码。压缩方式可能影响 ZIP 摘要。`release.json` 单独固定[一次性自查](start.zh-CN.md#check)使用的已发布附件。
 - 修改经审查的文件应触发相应检查。请在 PR 中说明预期变化，保留原版下载。参阅[贡献指南](../CONTRIBUTING.md#中文)和[验证范围](validation.zh-CN.md)。
