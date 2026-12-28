@@ -1,12 +1,14 @@
 # Security and privacy
 
-OwnRecall is in the research phase. The experiments use synthetic data. No production service or supported release exists yet.
+The [Local Alpha](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1) is a prerelease for local trials with invented data. See the [product precautions](https://github.com/tzrea1-Q/ownrecall/blob/v0.1.0-alpha.1/SECURITY.md). The research prototypes on `main` have separate limits below.
 
 ## Reporting
 
-Keep private information out of public issues, discussions and pull requests. If GitHub offers **Report a vulnerability** in the Security tab, use that private channel. Otherwise, open a minimal request for a private contact method without describing the vulnerability or sharing evidence publicly.
+Keep private information out of public issues, discussions and pull requests. Use [GitHub private reporting](https://github.com/tzrea1-Q/ownrecall/security/advisories/new). If unavailable, ask for a private contact method without describing the problem publicly.
 
-A private report should include the affected commit, environment, impact and a minimal synthetic reproduction. Never include credentials or real personal records.
+A private report should include the affected tag or commit, environment, impact and a minimal synthetic reproduction. Never include credentials, logs, paths, screenshots, client settings or real personal records. If a revoked approval returns, disconnect clients and preserve the current library privately.
+
+Local Alpha 仅供使用虚构资料在本机试用。若已撤销的批准重新出现，请断开客户端，私下保留最新原库。通过 [GitHub 私密报告](https://github.com/tzrea1-Q/ownrecall/security/advisories/new)说明版本、环境、影响及合成复现步骤。请勿附凭据、日志、路径、截图、客户端配置或私人记录。若入口不可用，只公开询问私下联系方式。
 
 ## Running experiments
 

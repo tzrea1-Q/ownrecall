@@ -1,81 +1,73 @@
 # OwnRecall
 
-**Local-first personal data and long-term memory for AI agents.**
+[简体中文](README.zh-CN.md) · [Local Alpha v0.1.0-alpha.1](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1)
 
-[中文](README.zh-CN.md) · [Roadmap](ROADMAP.md) · [Technical design (中文)](docs/design.zh-CN.md) · [Source inventory](docs/sources.csv) · [Experiments](research/README.md)
+**Hand a project decision to your next coding assistant with the exact quote you approved.** OwnRecall keeps the records on your machine. You choose which topics to share, and the assistant can check the source and location of each quote.
 
-What should a new assistant know when you ask it to pick up an old project? A chat suggested an 800 px thumbnail. An email approved 640 px. A commit changed the renderer. There is no deployment record.
-
-OwnRecall aims to let any authorized agent answer **“640 px was approved and implemented. Deployment is unconfirmed.”** You should be able to open the evidence, correct a mistake and decide which agent can see it.
-
-> **P3.2 adds optional on-device intent classification.** Try [20 offline formats](fixtures/preview/channels.tsv), a SQLite evidence store and a scoped read-only MCP server. The preview covers one or more file shapes for each of the first 15 AI groups plus five personal formats. C2 uses synthetic data. No real account sync or C3 sign-off is claimed.
-
-[Review a quote and correct it](docs/memory.md) · [100 development questions](fixtures/preview/memory-questions.jsonl) · [Results and tradeoffs (中文)](docs/results.zh-CN.md)
-
-The [P3.2 evaluation](docs/p32.zh-CN.md) found 48/50 target intents compared with 7/50 under the default rules, with 6/40 false suggestions compared with 5/40. The mode remains opt-in. Owner review is required. Run `npm run --silent pilot -- --demo` after setup to rehearse a [private local check](docs/first-run.zh-CN.md) with synthetic data.
-
-The [P3.1 transfer suite](docs/p31.zh-CN.md) covers 40 new scenarios at ten points each. With simulated owner review, the candidate workflow passed 376/400 on its first run and 400/400 after targeted fixes. Independent blind evaluation remains open. Use `npm run --silent preview -- doctor` after installation for a five-format synthetic self-check. Back up older vaults before the [schema 4 upgrade](docs/storage.md).
-
-## Try the handoff
-
-Use Node.js 24.12+ in the 24.x line. This example uses temporary synthetic data and no model or network service.
-
-~~~sh
-npm ci --ignore-scripts
-npm run demo:handoff
-~~~
-
-[Import a file, record a decision and connect a client](docs/preview.md) · [Storage and precision results in Chinese](docs/preview.zh-CN.md) · [Per-format measurements](research/evidence/preview.tsv)
-
-The handoff keeps implementation evidence when approval email access is withdrawn. The calendar case withholds an outdated plan after access to a rescheduling message changes. Decisions come from the owner. Live data, temporary files and exports can contain plaintext.
-
-## Replay a source without sharing any data
-
-The [P0 input contract](docs/input-v1.md) is ready to test. Use Node.js 24.12 or later in the 24.x line and npm from the repository root.
-
-~~~sh
-npm ci --ignore-scripts
-npm run check
-npm run bench:vault -- --quick
-~~~
-
-This checks the types, JSON Schemas and replay rules, then processes nine synthetic cases across six input formats. A truncated log should stop at the last complete record. A denied page should stay unread. Look for three intentionally incomplete cases and six complete ones.
-
-The [P1 store](docs/storage.md) persists evidence and precise source references in SQLite. It includes revision checks, scoped readers, revocation, forgetting, rebuildable search and encrypted snapshots. Live data and exports are plaintext. Review the [security boundaries](SECURITY.md) before running experiments.
-
-For a full comparison, run `npm run bench:vault`. With the same indexing policy, exact deduplication and adaptive lossless compression reduced the compacted database by 81.3% on mixed synthetic conversations and 89.4% on highly repetitive logs. Unique short messages and pseudorandom attachments saved nothing. See the [measurements](research/evidence/storage.tsv) and [methodology in Chinese](docs/storage.zh-CN.md).
-
-[Channel registry](fixtures/v1/channels.tsv) · [Fixture inputs](packages/replay/src/fixtures.ts) · [24 cross-source questions](fixtures/v1/questions.jsonl) · [P0 report (中文)](docs/p0.zh-CN.md)
-
-## Try the evidence checks
-
-From the repository root, use Python 3.12 with SQLite FTS5. Both scripts use synthetic records, run offline and require only the standard library.
-
-~~~sh
-python3 research/repro/memory_contract.py
-python3 research/repro/evidence_probe.py
-~~~
-
-| Experiment | What to look for |
+| Try the Local Alpha | What to do |
 | --- | --- |
-| [Memory rules](research/repro/memory_contract.py) | 18 checks. A meeting moves from Tuesday to Thursday. Ask what the calendar showed at the time, what a later correction changed and what remains visible after revocation. |
-| [Evidence retrieval](research/repro/evidence_probe.py) | 100,000 synthetic records. Count how often the first five results contain **both** approval and test evidence for the requested version. Then remove access to the test source. |
+| **[Download OwnRecall_Local_Alpha.zip](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip)** | The program includes its dependency and both guides. Follow the [English guide](https://github.com/tzrea1-Q/ownrecall/blob/v0.1.0-alpha.1/README.md) or [中文指南](https://github.com/tzrea1-Q/ownrecall/blob/v0.1.0-alpha.1/README.zh-CN.md) to verify and run it with Node.js. |
+| [Download the interactive demo](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html) | Open `try.html` offline in a browser. Click through three illustrated steps. No installation needed. |
+| [Run a one-time check from main](#run-a-one-time-check-from-main) | Test the released program with synthetic data. The script cleans up afterward. |
 
-The retrieval experiment supplies correct labels by construction. It measures selection under repeated distractors. Real-world extraction and answer quality remain open questions. See the [recorded run](research/evidence/probe.log) and [reproduction notes](research/README.md).
+**Which thumbnail width is approved now?** In the demo, you approve 800 px from a Codex conversation, correct it to 640 px using Claude Code, then disable access to the correction.
 
-## What the project will preserve
+After reindexing and restarting, `width` returns **`unknown`**. The old 800 px decision stays retired. A separate Markdown note (`build`) still confirms that the code implements 640 px. Deployment remains unverified.
 
-- **Original evidence.** Keep the message branch, document revision, spreadsheet cell or media timestamp behind a claim.
-- **Changes over time.** Record when a fact applied and when the system learned it. Keep corrections and disagreements visible.
-- **Control over access.** Check the current grant before each read. Revoking a source must also invalidate dependent summaries and cached answers.
-- **Portability.** Preserve records and human decisions in an exportable format. Rebuild search indexes when a model or backend changes.
+## Run a one-time check from main
 
-The [handoff demo](packages/preview/src/demo.ts) combines a conversation, an approval email, a test table and a Git commit. The [roadmap](ROADMAP.md) defines how to check it.
+On macOS or Linux, open a POSIX shell at the root of a `main` checkout. You need **Node.js 24.12–24.x** with built-in TypeScript and SQLite, plus `unzip`. No `npm ci`, account, assistant, model, API key or personal files are needed.
 
-## Contribute
+Download the program ZIP from GitHub and run the check in one command.
 
-Start with a synthetic example that breaks a proposed rule, or describe a missing export format. **Never post a real conversation, account export or credential.** See [contribution guidelines](CONTRIBUTING.md) and the [security policy](SECURITY.md).
+```sh
+node scripts/try-alpha.mjs --download
+```
 
-## License and prior work
+If you already have the program ZIP, substitute its path to run entirely offline.
 
-[MIT](LICENSE). The source inventory draws on [hstry](https://github.com/byteowlz/hstry) and [idid](https://github.com/useidid/idid). Their [notices and reference revisions](research/README.md) accompany the research. Upstream source trees are fetched separately for optional compatibility tests.
+```sh
+node scripts/try-alpha.mjs /path/to/OwnRecall_Local_Alpha.zip
+```
+
+Both commands verify the ZIP against a pinned SHA-256 digest, unpack it in a temporary directory, run `--check-install` and `self-check`, then remove the temporary files. The check simulates your approvals and uses local read-only tools. It leaves client settings untouched.
+
+Look for **`PASS`** and `800 → 640 → unknown` on the `width` line. The check also verifies that the old reference expires and that withdrawing approval of the Markdown note makes `build` unknown too.
+
+## What you can share
+
+The Alpha accepts three kinds of authorized offline copies, up to 32 MiB each. Use UTF-8 Markdown or a single finished Codex or Claude Code session in JSONL. There is no account sync. Review the speaker and full quote before sharing selected topics through read-only MCP.
+
+**Use invented data for this trial.** The library may store unapproved passages in plaintext. Keep the library outside directories the assistant can read. Clients can copy or forward results. Revocation limits future reads through OwnRecall and cannot recover earlier copies.
+
+## Try a handoff of your own
+
+In an interactive terminal in the unpacked, verified program folder, create a disposable project for invented records. `--new` needs a path that does not exist yet. Use the same terminal to reopen the project with `node ownrecall.mjs work "$DB"`.
+
+~~~sh
+LAB=$(mktemp -d) && DB="$LAB/project" && node ownrecall.mjs work "$DB" --new
+~~~
+
+Prepare three invented Markdown files, one line each. The menu prompts are in Chinese. See `START_HERE.md` in the ZIP for client setup. Load each new read-only configuration and restart the intended client before checking it.
+
+1. Import “We approved 800 px.” under `markdown/brief` with menu `1`. Use `2` to confirm the line as a `decision` for `width`. Import “The code implements 640 px. Deployment is unknown.” separately under `markdown/build`. Confirm it as a `fact` for `build`. Use `7` to share `width build` with Codex. Check both topics.
+2. Import “We changed the approval to 640 px.” under `markdown/revision`. Use `3` to correct `width`, then `7` to share `width build` with Claude Code. Check that the new configuration gives 640 px and the old one returns `unknown` for `width`.
+3. Disable `markdown/revision` using `5`. Check both configurations again. Now `width` is `unknown` on both and `build` still has evidence. **Disabling a source affects every topic relying on it**, even quotes on different lines of the same file.
+
+Before acting, ask each assistant to call `get_context` separately for each `topic`, then `read_evidence` on each fresh reference. If a topic returns `unknown`, stop work on it and ask the owner. Do not reuse a previous answer.
+
+[Report a trial problem](CONTRIBUTING.md#local-alpha) · [Report sensitive issues privately](SECURITY.md)
+
+## Research baseline on main
+
+For the released program's source, use [OwnRecall_Alpha_Source.zip](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Alpha_Source.zip) and the [build instructions](https://github.com/tzrea1-Q/ownrecall/blob/v0.1.0-alpha.1/README.md#build-from-source). The prototype on `main` explores [20 offline formats](fixtures/preview/channels.tsv) using synthetic fixtures. The Alpha supports only the three inputs above.
+
+- **Handoff and review** · [Run the prototype](docs/preview.md) · [中文上手](docs/preview.zh-CN.md) · [Handoff demo](packages/preview/src/demo.ts) · [Review quotes](docs/memory.md) · [First local check](docs/first-run.zh-CN.md) · [Per-format results](research/evidence/preview.tsv)
+- **Memory** · [P3.2](docs/p32.zh-CN.md) detected 48/50 target intents with six false suggestions in 40 distractors. [P3.1](docs/p31.zh-CN.md) passed 376/400 checks with simulated review and 400/400 after targeted fixes on those cases. [100 development questions](fixtures/preview/memory-questions.jsonl) · [Results](docs/results.zh-CN.md) · [Design review](docs/memory-review.zh-CN.md)
+- **Replay** · [Input contract](docs/input-v1.md) · [Channels](fixtures/v1/channels.tsv) · [Fixtures](packages/replay/src/fixtures.ts) · [24 questions](fixtures/v1/questions.jsonl) · [P0 report](docs/p0.zh-CN.md)
+- **Storage** · With the same indexes, deduplication and compression reduced the database by 81.3% for mixed synthetic conversations and 89.4% for repetitive logs. Unique short messages saved nothing. [SQLite storage and upgrade](docs/storage.md) · [Measurements](research/evidence/storage.tsv) · [Methodology](docs/storage.zh-CN.md)
+- **Reproduction** · [18 memory checks](research/repro/memory_contract.py) · [100,000-record retrieval probe](research/repro/evidence_probe.py) · [Recorded run](research/evidence/probe.log) · [Reproduction notes](research/README.md) · [Contributor checks](CONTRIBUTING.md)
+
+[Roadmap](ROADMAP.md) · [Technical design (中文)](docs/design.zh-CN.md) · [Source inventory](docs/sources.csv)
+
+[MIT](LICENSE). The inventory draws on [hstry](https://github.com/byteowlz/hstry) and [idid](https://github.com/useidid/idid). See the [notices and reference revisions](research/README.md).
