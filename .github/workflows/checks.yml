@@ -62,71 +62,9 @@ jobs:
           node --test tests/quickstart.test.ts
           node scripts/try-alpha.mjs --download
 
-  snapshot:
-    defaults:
-      run:
-        working-directory: research/p32
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Verify inventory, references, local links and memory rules
-        run: python3 -m unittest discover -s tests -v
-      - name: Exercise synthetic FTS5 retrieval with and without source access
-        run: python3 research/repro/evidence_probe.py
-
-  contract:
-    defaults:
-      run:
-        working-directory: research/p32
-    runs-on: ubuntu-24.04
-    timeout-minutes: 6
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24.x'
-          package-manager-cache: false
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Typecheck, verify wire schemas and replay synthetic inputs
-        run: npm run check
-      - name: Compare disk profiles and verify restoration with synthetic evidence
-        run: npm run bench:vault -- --quick
-      - name: Verify scoped handoffs, revocation and offline replay costs
-        run: |
-          npm run demo:handoff
-          npm run bench:preview -- --quick
-      - name: Exercise compact storage, memory decisions and the offline review page
-        run: |
-          npm run bench:scale -- --quick
-          node research/repro/memory-eval.mjs > "$RUNNER_TEMP/memory.json"
-          diff -u research/evidence/memory-dev.json "$RUNNER_TEMP/memory.json"
-          node research/repro/memory-eval.mjs --questions > "$RUNNER_TEMP/questions.jsonl"
-          diff -u fixtures/preview/memory-questions.jsonl "$RUNNER_TEMP/questions.jsonl"
-          node research/repro/review-smoke.mjs
-      - name: Fetch pinned hstry fixtures as data
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          repository: byteowlz/hstry
-          ref: 0a780c01ee8b93741ee220a65a5c15c7ebd12da0
-          path: research/p32/hstry
-          sparse-checkout: |
-            adapters
-            testdata/claude-code
-            testdata/codex
-          persist-credentials: false
-      - name: Verify expected output blobs and compare projections
-        run: |
-          npm run compare:upstream -- ./hstry
-          node research/repro/preview-raw.mjs ./hstry
-
   site:
     name: Stage the public example
-    needs: [product, alpha, snapshot, contract]
+    needs: [product, alpha]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 4

@@ -18,7 +18,7 @@ If the form is unavailable, ask a maintainer only for a private contact method. 
 - Give assistants only a read-only configuration for the topics you choose. Keep owner commands and direct file access out of their reach. A client name cannot authenticate a process. Treat imported text as untrusted.
 - Clients may retain or forward results. Revocation restricts future reads through OwnRecall and cannot retrieve past copies. See the [privacy guide](./docs/privacy.md).
 
-The same private reporting route covers development code and [archived research](./research/p32/README.md). Follow the [research precautions](./research/p32/SECURITY.md) for isolated experiments with synthetic fixtures.
+The same private reporting route covers development code and [archived research](docs/research.md). Run historical experiments in isolation with synthetic fixtures.
 
 ## 中文
 
@@ -38,4 +38,4 @@ The same private reporting route covers development code and [archived research]
 - 只向助手提供所选主题的只读配置。不要授予库主权限或让助手直接读盘。客户端名称无法验证进程身份。请将导入的文字视为不可信内容。
 - 客户端可能保留或转发结果。撤权只限制此后经 OwnRecall 的读取，已交付的副本无法收回。详见[隐私指南](./docs/privacy.zh-CN.md)。
 
-开发中的代码和[归档研究](./research/p32/README.md)也使用上述私密报告入口。请按[研究安全说明](./research/p32/SECURITY.md)在隔离环境中用合成样例实验。
+开发中的代码和[归档研究](docs/research.zh-CN.md)也使用上述私密报告入口。复现实验时，请在隔离环境中使用合成样例。

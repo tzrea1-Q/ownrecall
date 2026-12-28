@@ -13,6 +13,6 @@
 | Come back later | [Reopen the project](start.md#reopen) · [Clean up](start.md#cleanup) |
 | Fix a problem | [Troubleshooting](troubleshooting.md) · [Get help](../SUPPORT.md) · [Report privately](../SECURITY.md) |
 | Build or contribute | [Build from source](build.md) · [Contributing](../CONTRIBUTING.md) · [Changes](../CHANGELOG.md) |
-| Understand the evidence | [What the tests cover](validation.md) · [Archived research](../research/p32/README.md) |
+| Understand the evidence | [What the tests cover](validation.md) · [P3.2 research archive](research.md) |
 
 Use the guide bundled in a release to reproduce that version. The current [roadmap](../ROADMAP.md) covers future work.

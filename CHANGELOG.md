@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- `main` now contains the Local Alpha source and build tools at the repository root. The [research baseline](./research/p32/README.md) lives under `research/p32/`.
+- `main` now contains the Local Alpha source and build tools at the repository root. The original research tree and its checks are available separately through the [P3.2 archive](docs/research.md).
 - Added bilingual [guides](./docs/start.md), [support](./SUPPORT.md) and a [single contribution process](./CONTRIBUTING.md) for code and documentation.
 - The published tag, downloads and bundled guides remain unchanged.
 
@@ -17,7 +17,7 @@
 
 ### 尚未发布
 
-- `main` 根目录现已包含 Local Alpha 源码和构建工具。[研究基线](./research/p32/README.md)移至 `research/p32/`。
+- `main` 根目录现已包含 Local Alpha 源码和构建工具。如需原始研究代码和独立验证流程，请查阅 [P3.2 归档](docs/research.zh-CN.md)。
 - 新增双语[指南](./docs/start.zh-CN.md)和[帮助入口](./SUPPORT.md#中文)。代码和文档采用同一套[贡献流程](./CONTRIBUTING.md#中文)。
 - 已发布的标签、下载附件和随包指南保持不变。
 

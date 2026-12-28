@@ -40,7 +40,7 @@ After installing the locked dependency, run `npm run check:changes` on trusted l
 
 ## What the checks protect
 
-- [app/](../app/) contains the TypeScript CLI, local vault and contracts. [support/](../support/) provides the packaged guides and forwarding modules. The launcher loads [the Alpha entry](../app/preview/alpha.ts). Other parsers and servers in shared modules are outside this release. The fixed intent coefficients came from 152 synthetic examples.
+- [app/](../app/) contains the TypeScript CLI, local vault and contracts. [support/](../support/) provides the packaged guides and forwarding modules. The launcher loads [the Alpha entry](../app/preview/alpha.ts). Other parsers and servers in shared modules are outside this release. The [P3.2 archive](research.md) contains the script and 152 synthetic examples used to fit the intent coefficients.
 - `SOURCE.sha256` lists reviewed build inputs. Run `python3 -I -B scripts/source.py NEW.zip` at the root to export only those inputs plus the manifest. Rebuild from that copy in an empty directory. Do not use this archive to infer what GitHub includes in a whole-tree source download.
 - `PRODUCT.sha256` covers every program file, including the Zod MIT license. The verifier runs code after comparing the complete file set. Use trusted sources only. Compression may change a ZIP digest even with identical contents. `release.json` pins the separately published download for the [one-time check](start.md#check).
 - Changes to reviewed inputs should trip the matching checks. Describe the expected differences in a PR. Keep old downloads unchanged. See [contributing](../CONTRIBUTING.md) and [validation](validation.md).
