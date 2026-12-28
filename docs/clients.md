@@ -55,6 +55,31 @@ The prompts are in Chinese. Each confirmation saves one step. To reopen, run `no
 
 For updated Markdown, import the revised file under the same ID and review each affected topic with `3`. For changed conversations, use a new source ID and consider disabling the previous one. Edits on disk alone leave the library unchanged.
 
+<a name="personal"></a>
+## Personal agent exercise · Share one travel preference
+
+After [installing the ZIP](start.md#install), try the train example on its own. Save these two lines in a new UTF-8 file called `travel.md` outside the assistant’s reach. The second line helps you check what gets shared. Leave your own travel details out.
+
+~~~text
+I’d rather arrive up to 30 minutes later than change trains.
+I like a window seat.
+~~~
+
+In the same terminal, create a separate practice library using the `BASE` from the installation steps.
+
+~~~sh
+test -n "$BASE" && cd "$BASE/OwnRecall_Local_Alpha" &&
+  test ! -e "$BASE/train-practice" &&
+  node ownrecall.mjs work "$BASE/train-practice" --new
+~~~
+
+1. Choose `1`, enter `markdown/travel`, then give the full path to `travel.md`. Review and type `yes`. This imports both lines into the local library.
+2. Choose `2` and enter `train`, `markdown/travel`, `preference` and `change trains`. Review the first line, enter its candidate number and type `yes`.
+3. Choose `6` and enter `train` to check the quote and source. For a local exercise, press `q` to exit here.
+4. To use Codex, choose `7` and enter `codex` and `train`. Use the single-topic configuration printed by the menu to [connect the client](#configure) and [verify the tool responses](#verify). Check that the quote contains just the first line and leaves out the seat preference.
+
+Try asking “I can arrive at 10:00 with one change or at 10:20 on a direct train. Which would you pick? Quote my preference.” You supply the two options. OwnRecall supplies the preference you confirmed. The assistant makes the recommendation.
+
 <a name="configure"></a>
 ## Configure a client
 

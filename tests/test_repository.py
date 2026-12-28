@@ -60,6 +60,13 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual((ROOT / "docs/sources.csv").read_bytes(),
                          (ROOT / "research/p32/docs/sources.csv").read_bytes())
 
+    def assert_anchor(self, target, fragment):
+        if fragment:
+            page = text(target)
+            anchors = re.findall(r'<a (?:name|id)="([^"]+)">', page)
+            anchors += [h.lower().replace(" ", "-") for h in re.findall(r"^#+ (.+)$", page, re.M)]
+            self.assertIn(unquote(fragment), anchors, target.name)
+
     def test_links_and_destinations(self):
         for path in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]:
             for link in re.findall(r"\]\(([^)\s]+)\)", text(path)):
@@ -69,10 +76,7 @@ class RepositoryTests(unittest.TestCase):
                     continue
                 target = (path.parent / unquote(url.path)).resolve() if url.path else path
                 self.assertTrue(target.is_relative_to(ROOT) and target.exists(), (path.name, link))
-                if url.fragment:
-                    anchors = re.findall(r'<a (?:name|id)="([^"]+)">', text(target))
-                    anchors += [h.lower().replace(" ", "-") for h in re.findall(r"^#+ (.+)$", text(target), re.M)]
-                    self.assertIn(unquote(url.fragment), anchors, (path.name, link))
+                self.assert_anchor(target, url.fragment)
         for filename in (ROOT / "research/p32/docs").glob("*.md"):
             self.assertIn("../research/p32/docs/" + filename.name, text("docs/" + filename.name))
 
@@ -109,16 +113,25 @@ class RepositoryTests(unittest.TestCase):
             self.assertIn("800 → 640 → unknown", home)
             ElementTree.parse(ROOT / f"docs/assets/handoff{lang}.svg")
 
-    def test_handoff_example_precedes_the_separate_self_check(self):
+    def test_both_examples_match_the_guides_and_precede_the_self_check(self):
         hero, _, walkthrough = text(SITE).partition('<details class="walkthrough">')
         self.assertNotIn("800 像素", hero)
         self.assertIn("800 像素", walkthrough)
-        for name in ("README.md", "README.zh-CN.md"):
-            with self.subTest(page=name):
-                intro = text(name).split("node scripts/try-alpha.mjs", 1)[0]
-                quote = next(line[2:] for line in intro.splitlines() if line.startswith("> "))
-                self.assertIn(quote, hero)
+        examples = re.findall(r"<article\b[^>]*>(.*?)</article>", hero, re.S)
+        self.assertEqual(len(examples), 2)
+        for lang in ("", ".zh-CN"):
+            with self.subTest(lang=lang):
+                intro = text(f"README{lang}.md").split("node scripts/try-alpha.mjs", 1)[0]
+                quotes = re.findall(r"^> ([^*\n].*)$", intro, re.M)
+                self.assertEqual(len(quotes), 2)
+                for quote, example in zip(quotes, examples):
+                    self.assertIn(quote, example)
                 self.assertNotIn("unknown", intro)
+                guide = f"docs/clients{lang}.md"
+                self.assertIn(guide + "#personal", examples[1])
+                self.assertIn(guide + "#personal", intro)
+                exercise = text(guide).partition('<a name="personal"></a>')[2].split('<a name=', 1)[0]
+                self.assertIn(quotes[1], exercise)
 
     def test_demo_is_a_self_contained_illustration(self):
         self.assertEqual({item.name for item in SITE.parent.iterdir()}, {"index.html", "share.png"})
@@ -137,8 +150,11 @@ class RepositoryTests(unittest.TestCase):
             self.assertIn(quote, page)
         for link in re.findall(r'href="(https://[^"]+)"', page):
             self.assertTrue(link.startswith(REPO + "/") or link == REPO, link)
-            if "/blob/main/" in link:
-                self.assertTrue((ROOT / link.split("/blob/main/")[1]).is_file(), link)
+            url = urlsplit(link)
+            if "/blob/main/" in url.path:
+                target = (ROOT / unquote(url.path.split("/blob/main/", 1)[1])).resolve()
+                self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), link)
+                self.assert_anchor(target, url.fragment)
 
     def test_feedback_is_choice_only(self):
         folder = ROOT / ".github/ISSUE_TEMPLATE"

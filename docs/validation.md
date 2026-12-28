@@ -2,6 +2,12 @@
 
 [简体中文](validation.zh-CN.md) · [Guides](README.md) · [Source](../verify.py)
 
+## What did we check in the two homepage examples?
+
+We ran the packaged read-only tools locally with English and Chinese sample data. With the Claude Code configuration, the checkout query returned the chosen Codex sentence and its source. With the Codex configuration, the [travel query](clients.md#personal) returned the transfer preference and left out the seat preference on the next line. Disabling each source made its old reference unusable.
+
+These checks ran without an assistant client or model. We wrote the example replies to illustrate how an assistant might use the quoted words.
+
 ## How wide should the next batch of thumbnails be?
 
 You pick 800 px for your store’s thumbnails, then switch to 640 px to speed up loading. Later, you decide to keep the conversation about the new size private and disable it in OwnRecall.
@@ -22,7 +28,7 @@ The [example records](../app/preview/alpha-demo.ts) are invented. The self-check
 
 ## Which test should I run?
 
-- The [online example](https://tzrea1-q.github.io/ownrecall/) shows an invented checkout conversation. Expand the thumbnail example below it to follow the self-check. The page runs no assistant and reads no local files.
+- Expand the [online examples](https://tzrea1-q.github.io/ownrecall/) to see where the answers come from or follow the separate thumbnail self-check. The page reads no local files.
 - [Check the pinned release](start.md#check) to exercise a real local program, its temporary library and its read-only tools with two client configurations. No assistant, model or personal data participates.
 - [Rebuild and verify](build.md) to test this checkout against the reviewed program inventory. The verifier starts fresh processes, checks citations and tests the behavior after revocation. `sample` starts after correction. Use `self-check` to exercise the earlier transition too.
 - [Check your client](clients.md#verify) separately. Test a new read and the refusal of an outdated reference with invented text. A local self-check cannot prove how an assistant will use evidence.
