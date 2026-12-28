@@ -174,7 +174,7 @@
     }
     .feature { border-top: 1px solid var(--line); padding-top: 1.38rem }
     .feature svg { margin-bottom: 0.9rem; color: var(--accent); width: 1.85rem; height: 1.85rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round }
-    .feature p, .flow p, .intro, .trace, .evidence p, .independent p { color: var(--muted); margin-top: 0.55rem; line-height: 1.65 }
+    .feature p, .flow p, .intro, .trace { color: var(--muted); margin-top: 0.55rem; line-height: 1.65 }
     .flow-wrap { background: #e2eee4 }
     .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem }
     .flow li { position: relative }
@@ -183,7 +183,7 @@
     .flow h3 { font-size: 1.12rem }
     /* The reader can see what came from the library and what the assistant inferred. */
     .stories { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.65rem }
-    .story, fieldset {
+    .story, .panels {
       --inset: clamp(1.2rem, 2.3vw, 2rem);
       min-width: 0;
       border-radius: 1rem;
@@ -210,42 +210,77 @@
     .developer .reply { border-color: #31987f }
     .reply small { display: block; color: var(--muted); margin-bottom: 0.23rem }
     .trace { margin: 0 var(--inset); padding-block: 1.16rem; border-top: 1px solid var(--line); font-size: 0.94rem }
-    /* The two questions stay visible at every step. */
+    /* Change the requirement while keeping the implementation note available. */
     .walkthrough { border-top: 1px solid var(--line) }
     .intro { text-wrap: pretty; max-width: 49rem; font-size: 1.07rem; margin-top: 1.05rem }
-    fieldset { margin-top: 1.8rem; overflow: hidden; position: relative }
-    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+    fieldset { margin-top: 1.4rem; min-width: 0 }
+    .steps { position: relative }
     .steps label {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.6rem;
-      min-height: 3.65rem;
-      color: var(--muted);
+      background: #fffffc;
+      vertical-align: middle;
+      padding: 0.5rem 1.5rem;
+      min-height: 2.75rem;
       font-weight: 600;
-      padding: 0.5rem;
-      border-bottom: 3px solid transparent;
-      text-align: center;
+      border-radius: 2rem;
+      border: 1px solid #a4bbb0;
     }
-    label + input + label { border-left: 1px solid var(--line) }
-    .steps label:hover { background: #f0f5ee }
-    .steps input:checked + label { background: #e1f1e7; color: var(--pine); border-bottom-color: var(--accent) }
-    .steps input:focus-visible + label { outline-offset: -4px }
-    .number { font: 600 0.85rem/1 var(--mono) }
-    .panels { grid-column: 1 / -1; margin: 0; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--line) }
-    .panels [data-step] { display: none }
-    #approve:checked ~ .panels [data-step="1"],
-    #correct:checked ~ .panels [data-step="2"],
-    #revoke:checked ~ .panels [data-step="3"] { display: block }
-    .decision, .independent { padding: var(--inset) }
+    .steps label:hover { background: #e1f1e7 }
+    .steps input:checked + label {
+      background: var(--pine);
+      color: var(--paper);
+      border-color: var(--pine);
+      text-decoration: underline 2px var(--gold);
+      text-underline-offset: 0.28rem;
+    }
+    .panels { margin-top: 1rem; grid-template-columns: 1fr 1.18fr; gap: 0; overflow: hidden }
+    .panels :is(.before, .after) { display: none }
+    #before:checked ~ .panels .before,
+    #after:checked ~ .panels .after { display: block }
+    .records, .decision { padding: var(--inset); display: grid; align-content: center }
+    .record { padding-left: 2.1rem }
+    .record h3 { position: relative }
+    .record h3, .decision h3 { font-size: 1rem }
+    .record h3::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -2.1rem;
+      background: var(--accent);
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 50%;
+    }
+    .record h3::after {
+      content: "";
+      position: absolute;
+      left: -1.76rem;
+      top: 0.34rem;
+      width: 0.54rem;
+      height: 0.3rem;
+      border: solid white;
+      border-width: 0 0 2px 2px;
+      transform: rotate(-45deg);
+    }
+    #after:checked ~ .panels .record:not(.independent) h3::before { background: #985112 }
+    #after:checked ~ .panels .record:not(.independent) h3::after { transform: none; height: 0.23rem; border-left: 0 }
+    .record p { margin-top: 0.28rem; color: var(--muted) }
+    .independent { border-top: 1px solid var(--line); margin-top: 1.1rem; padding-top: 1.1rem }
     .decision { background: var(--pine); color: var(--paper) }
-    .result { margin: 1.1rem 0; line-height: 1.16; font: 500 clamp(2rem, 3.35vw, 2.85rem)/1.16 var(--serif); letter-spacing: -0.035em }
-    .result small { font-size: 0.68em }
-    .decision .result { color: var(--gold) }
-    .result [lang="zh-CN"] { font-size: 0.9em; font-weight: 600; letter-spacing: 0 }
-    .evidence p { color: #d6e9df }
-    .source { display: block; font: 0.84rem/1.6 var(--mono); margin-bottom: 0.35rem; color: var(--accent) }
-    .decision .source { color: var(--mint) }
+    .decision h3 { color: var(--mint) }
+    .decision blockquote { margin: 0.85rem 0; font-size: clamp(1.2rem, 1.75vw, 1.6rem); line-height: 1.52; text-wrap: pretty }
+    .decision strong { color: var(--gold) }
+    .before blockquote strong { white-space: nowrap }
+    .after blockquote strong { display: block }
+    .decision p { color: #d6e9df; font-size: 0.95rem }
+    .history { border-bottom: 1px solid var(--line); color: var(--muted) }
+    .history summary { cursor: pointer; padding-block: 1.1rem; color: var(--accent); font-weight: 600 }
+    .history summary:hover { text-decoration: underline; text-underline-offset: 0.22rem }
+    .history li { margin-bottom: 0.85rem; max-width: 50rem }
+    .history strong { color: var(--ink); display: block }
+    .history p { margin-bottom: 1.2rem }
     .verify { margin-top: 1.1rem; font-weight: 550 }
     .guides { margin-top: 2rem; gap: 2rem }
     .guides h3 { margin-bottom: 0.65rem; color: var(--gold); font-size: 1.08rem }
@@ -266,7 +301,6 @@
       .guides { grid-template-columns: 1fr; gap: 1.6rem }
       .stories { gap: 1rem }
       .steps label { font-size: 0.94rem }
-      .number { display: none }
     }
     @media (max-width: 49rem) {
       .wrap { width: min(100% - 2.5rem, 34rem) }
@@ -298,13 +332,14 @@
       .feature p, .flow p { margin-top: 0 }
       .flow li:not(:last-child)::after { display: block; top: 2.55rem; bottom: -1.5rem; left: 1.04rem; right: auto; border-left: 1px dashed #799b88; border-top: none }
       .story { display: block; grid-row: auto }
-      .story, fieldset { --inset: 1.18rem }
-      .steps label { font-size: 0.9rem; line-height: 1.35 }
+      .story, .panels { --inset: 1.18rem }
+      .steps label { font-size: 0.9rem; line-height: 1.35; padding-inline: 1rem }
       .intro { font-size: 1rem }
       footer { flex-direction: column-reverse; align-items: start }
       .links { gap: 0 1rem }
     }
     @media (max-width: 24rem) {
+      .steps label { padding-inline: 0.62rem }
       nav .external svg, .button svg { display: none }
       .button { padding-inline: 0.72rem }
       .identity { font-size: 1.1rem }
@@ -604,59 +639,77 @@
 
       <section class="section wrap walkthrough" id="changes" aria-labelledby="revision">
         <span class="anchor" id="zh-changes"></span>
-        <div class="tag"><span lang="en">Interactive example · Store thumbnails</span><span lang="zh-CN">交互演示 · 商品图尺寸</span></div>
-        <h2 id="revision"><span lang="en">Can an old decision come back?</span><span lang="zh-CN">更正过的要求，会自动改回去吗？</span></h2>
-        <p class="intro" lang="en">You change the width of your store’s thumbnails from 800 to 640 px. The design is up for review, so you disable the conversation with the new instruction. Compare the two answers at each step.</p>
-        <p class="intro" lang="zh-CN">你把网店商品图的宽度从 800 像素改为 640 像素。后来设计方案要重审，你在 OwnRecall 里停用了记录新要求的那段对话。切换下面的步骤，看看哪条答案会变。</p>
+        <div class="tag"><span lang="en">Interactive example · Stop sharing</span><span lang="zh-CN">交互演示 · 停止分享</span></div>
+        <h2 id="revision"><span lang="en">Should the new layout still use 640 px images?</span><span lang="zh-CN">网店改版了，商品图还用 640 像素吗？</span></h2>
+        <p class="intro" lang="en">You haven’t picked an image width for the new layout yet. In OwnRecall, you stop sharing the old size requirement but keep sharing the developer’s note.</p>
+        <p class="intro" lang="zh-CN">新模板的图片宽度还没定。你在 OwnRecall 里停止分享旧版的尺寸要求，继续分享开发笔记。</p>
         <fieldset>
-          <legend class="sr-only"><span lang="en">Choose a step in the thumbnail example</span><span lang="zh-CN">选择商品图示例的步骤</span></legend>
+          <legend class="sr-only"><span lang="en">Compare what the assistant can read before and after the redesign</span><span lang="zh-CN">对比改版前后助手能读到的内容</span></legend>
           <div class="steps">
-            <input type="radio" id="approve" name="step" aria-controls="handoff">
-            <label for="approve"><span class="number">01</span><span lang="en">Set 800 px</span><span lang="zh-CN">定为 800</span></label>
-            <input type="radio" id="correct" name="step" aria-controls="handoff">
-            <label for="correct"><span class="number">02</span><span lang="en">Change to 640 px</span><span lang="zh-CN">改成 640</span></label>
-            <input type="radio" id="revoke" name="step" aria-controls="handoff" checked>
-            <label for="revoke"><span class="number">03</span><span lang="en">Disable source</span><span lang="zh-CN">停用新来源</span></label>
+            <input type="radio" id="before" name="step" aria-controls="handoff">
+            <label for="before"><span lang="en">Old layout</span><span lang="zh-CN">改版前</span></label>
+            <input type="radio" id="after" name="step" aria-controls="handoff" checked>
+            <label for="after"><span lang="en">New layout</span><span lang="zh-CN">改版后</span></label>
             <div class="panels" id="handoff" aria-live="polite" aria-atomic="true">
-              <div class="decision">
-                <h3><span lang="en">How wide should the next batch be?</span><span lang="zh-CN">下一批图该做多宽？</span></h3>
-                <div class="evidence" data-step="1">
-                  <div class="result">800 <small>px</small></div>
-                  <span class="source"><span lang="en">Codex · line 2</span><span lang="zh-CN">Codex 对话 · 第 2 行</span></span>
-                  <blockquote lang="en">“We decided on 800 px.”</blockquote>
-                  <blockquote lang="zh-CN">“我们决定使用 800 像素。”</blockquote>
-                  <p lang="en">You confirm the original instruction. It sets the size for the next batch, even if the last batch used a different size.</p>
-                  <p lang="zh-CN">你确认了最初的要求。即使上次代码用的尺寸不同，这一批也有明确的依据。</p>
+              <div class="records">
+                <div class="record">
+                  <h3><span lang="en">Image size requirement</span><span lang="zh-CN">商品图尺寸要求</span></h3>
+                  <div class="before">
+                    <p lang="en">Make every image 640 px wide.</p>
+                    <p lang="zh-CN">商品图统一做成 640 像素宽。</p>
+                  </div>
+                  <div class="after">
+                    <p lang="en">You stopped sharing the old requirement.</p>
+                    <p lang="zh-CN">已停止分享。</p>
+                  </div>
                 </div>
-                <div class="evidence" data-step="2">
-                  <div class="result">640 <small>px</small></div>
-                  <span class="source"><span lang="en">Claude Code · line 1</span><span lang="zh-CN">Claude Code 对话 · 第 1 行</span></span>
-                  <blockquote lang="en">“We decided to switch to 640 px.”</blockquote>
-                  <blockquote lang="zh-CN">“我们决定改用 640 像素。”</blockquote>
-                  <p lang="en">You confirm the correction and share the new quote with a fresh configuration. The old reference no longer works.</p>
-                  <p lang="zh-CN">你确认更正，换用新配置分享新要求。原来指向 800 像素的引用已失效。</p>
-                </div>
-                <div class="evidence" data-step="3">
-                  <div class="result"><span lang="en">Ask first</span><span lang="zh-CN">需要你确认</span></div>
-                  <span class="source">width → unknown</span>
-                  <p lang="en">The 800 px rule stays retired. The assistant can no longer check the 640 px instruction here. It should ask you for the new size before making more thumbnails.</p>
-                  <p lang="zh-CN">800 像素的要求已经作废。助手也无法再通过 OwnRecall 查到 640 像素的新要求。做下一批图前，它应该先问你。</p>
+                <div class="record independent">
+                  <h3><span lang="en">Developer’s note</span><span lang="zh-CN">开发笔记</span></h3>
+                  <p lang="en">The previous version used 640 px.</p>
+                  <p lang="zh-CN">旧版代码里，图宽为 640 像素。</p>
                 </div>
               </div>
-              <div class="independent">
-                <h3><span lang="en">What did the code use last time?</span><span lang="zh-CN">上次代码用了多宽？</span></h3>
-                <div class="result">640 <small>px</small></div>
-                <span class="source"><span lang="en">Development note · line 2</span><span lang="zh-CN">开发笔记 · 第 2 行</span></span>
-                <blockquote lang="en">“The code implements 640 px. Deployment is unknown.”</blockquote>
-                <blockquote lang="zh-CN">“代码已实现 640 像素，部署未知。”</blockquote>
-                <p lang="en">You shared this note separately. It records what was built. It says nothing about the next batch.</p>
-                <p lang="zh-CN">你单独分享的开发笔记仍然可查。它记录的是上次做了什么，没说下一批应该用多宽。</p>
+              <div class="decision">
+                <h3><span lang="en">Example assistant reply</span><span lang="zh-CN">助手的示例回答</span></h3>
+                <div class="before">
+                  <blockquote lang="en">“You specified <strong>640 px wide</strong> for product images.”</blockquote>
+                  <blockquote lang="zh-CN">“按你定的要求，商品图应该做成 <strong>640 像素宽</strong>。”</blockquote>
+                  <p lang="en">OwnRecall can still supply your instruction for this layout.</p>
+                  <p lang="zh-CN">助手能通过 OwnRecall 查到你定下的尺寸要求。</p>
+                </div>
+                <div class="after">
+                  <blockquote lang="en">“Last time you used 640 px. <strong>How wide should this batch be?”</strong></blockquote>
+                  <blockquote lang="zh-CN">“上次用的是 640 像素。<strong>这批图要做多宽？”</strong></blockquote>
+                  <p lang="en">OwnRecall still returns the developer’s note. The previous width doesn’t automatically become a new instruction.</p>
+                  <p lang="zh-CN">助手只能查到开发笔记。上次用过的尺寸不会自动成为这次的要求。</p>
+                </div>
               </div>
             </div>
           </div>
         </fieldset>
-        <p class="verify" lang="en"><a href="#start">Verify this example locally</a> · The <a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/validation.md">sample</a> on this page reads no local files.</p>
-        <p class="verify" lang="zh-CN"><a href="#zh-start">在本机复现这组结果</a> · 网页使用<a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/validation.zh-CN.md">内置示例</a>，不会读取你的文件。</p>
+        <details class="history">
+          <summary><span lang="en">See the original messages and self-check results</span><span lang="zh-CN">查看尺寸变更记录和自查结果</span></summary>
+          <ol>
+            <li>
+              <strong><span lang="en">Original request · Codex</span><span lang="zh-CN">最初要求 · Codex</span></strong>
+              <span lang="en">“We decided on 800 px.”</span><span lang="zh-CN">“我们决定使用 800 像素。”</span>
+            </li>
+            <li>
+              <strong><span lang="en">Correction · Claude Code</span><span lang="zh-CN">更正要求 · Claude Code</span></strong>
+              <span lang="en">“We decided to switch to 640 px.” You confirm the correction in OwnRecall and share it with a new configuration. The 800 px rule no longer applies.</span>
+              <span lang="zh-CN">“我们决定改用 640 像素。”你在 OwnRecall 确认更正，换用新配置分享。原来的 800 像素作废。</span>
+            </li>
+            <li>
+              <strong><span lang="en">Redesign · Stop sharing</span><span lang="zh-CN">网店改版 · 停止分享</span></strong>
+              <span lang="en">You disable the Claude Code conversation. OwnRecall returns <code>unknown</code> for the required width. It won’t bring back the old 800 px rule.</span>
+              <span lang="zh-CN">你停用了记录 640 像素要求的那段对话。查询当前要求时，OwnRecall 返回 <code>unknown</code>（尚未确认），不会恢复已作废的 800 像素。</span>
+            </li>
+          </ol>
+          <p lang="en">The developer’s note stays available throughout. It reads “The code implements 640 px. Deployment is unknown.”</p>
+          <p lang="zh-CN">开发笔记单独分享，始终可查。原文是“代码已实现 640 像素，部署未知。”</p>
+        </details>
+        <p class="verify" lang="en"><a href="#start">Try it locally</a> · <a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/validation.md">What the self-check tests</a></p>
+        <p class="verify" lang="zh-CN"><a href="#zh-start">在本机试一次</a> · <a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/validation.zh-CN.md">自查验证了什么</a></p>
       </section>
 
       <section class="section trial" id="start" aria-labelledby="try">

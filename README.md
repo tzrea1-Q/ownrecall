@@ -29,7 +29,7 @@ From the root of a trusted checkout of `main`, run the following command. It dow
 node scripts/try-alpha.mjs --download
 ~~~
 
-Look for `PASS` and `width   800 → 640 → unknown`. Disabling the new instruction’s source makes the requested width unavailable. The old instruction stays retired. [Explore the thumbnail demo](https://tzrea1-q.github.io/ownrecall/#changes) · [Check a local ZIP offline](docs/start.md#check) · [Troubleshoot](docs/troubleshooting.md)
+Look for `PASS` and `width   800 → 640 → unknown`. The final `unknown` means you stopped sharing the size requirement. The assistant should ask you before choosing a width. [Explore the thumbnail demo](https://tzrea1-q.github.io/ownrecall/#changes) · [Check a local ZIP offline](docs/start.md#check) · [Troubleshoot](docs/troubleshooting.md)
 
 To keep the program, [verify and install the ZIP](docs/start.md#install). Try the [built-in sample](docs/start.md#sample) or [approve a quote](docs/clients.md#menu) in a separate practice library and [connect a client](docs/clients.md#configure). The green Code button downloads [source that needs a build](docs/build.md).
 
@@ -62,16 +62,18 @@ Import both lines into your local library. Confirm and share only the first.
 
 You supply the train times, OwnRecall supplies your preference and the assistant makes the recommendation. [Test both lines with a sample note](docs/clients.md#personal)
 
-## Can an old decision come back?
+## Should the new layout still use 640 px images?
 
-You first ask for 800 px thumbnails for your store. You correct the width to 640 px in OwnRecall and share it with a fresh configuration. Now the design is under review, so you disable the conversation that contains the new instruction.
+You haven’t picked an image width for the new layout yet. In OwnRecall, you stop sharing the old size requirement but keep sharing the developer’s note.
 
-| Ask again | What the evidence supports |
+| What can the assistant check? | Example assistant reply |
 | --- | --- |
-| What did the code use last time? | **640 px.** A separately shared development note records the implementation. Deployment is still unknown. |
-| How wide should the next batch be? | **Ask first.** The correction retired the 800 px rule and the 640 px instruction is unavailable. The tool returns `unknown`. |
+| Before the redesign, the size requirement is available | “You specified **640 px wide** for product images.” |
+| After the redesign, only the developer’s note is available | “Last time you used 640 px. **How wide should this batch be?**” |
 
-[Follow the self-check step by step](docs/validation.md) · [Download the offline illustration](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html)
+The note records what was built. OwnRecall won’t automatically turn that history into a new instruction.
+
+[Compare the two replies](https://tzrea1-q.github.io/ownrecall/#changes) · [Trace the original decisions](docs/validation.md) · [Download the offline self-check illustration](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html)
 
 ## Trial limits and privacy
 

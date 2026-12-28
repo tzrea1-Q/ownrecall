@@ -127,9 +127,12 @@ class RepositoryTests(unittest.TestCase):
         intro, stories, changes = page[:steps[3]], page[steps[3]:steps[4]], page[steps[4]:steps[5]]
         self.assertEqual(intro.count('<li class="feature">'), 6)
         self.assertNotIn("800 像素", page[:steps[4]])
-        self.assertIn("800 像素", changes)
-        self.assertNotIn("<details", changes)
-        self.assertIn("unknown", changes)
+        # Both answers must be available without opening the engineering notes.
+        example, _, history = changes.partition("<details")
+        self.assertNotIn("800", example)
+        self.assertNotIn("unknown", example)
+        self.assertIn("800 像素", history)
+        self.assertIn("unknown", history)
         self.assertIn('id="share-line"', intro)
         self.assertIn('for="share-line"', intro)
         examples = re.findall(r"<article\b[^>]*>(.*?)</article>", stories, re.S)
@@ -141,6 +144,11 @@ class RepositoryTests(unittest.TestCase):
         ):
             with self.subTest(lang=lang):
                 home = text(f"README{lang}.md")
+                title = "网店改版了，商品图还用 640 像素吗？" if lang else "Should the new layout still use 640 px images?"
+                question = "这批图要做多宽？" if lang else "How wide should this batch be?"
+                for phrase in (title, question):
+                    self.assertIn(phrase, example)
+                    self.assertIn(phrase, home)
                 image = f"docs/assets/memory{lang}.svg"
                 ElementTree.parse(ROOT / image)
                 self.assertIn(image, home)
@@ -167,13 +175,13 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         for target in re.findall(r'(?:href="#|aria-controls="|aria-labelledby="|for=")([^"]+)"', page):
             self.assertIn(target, ids)
-        for index, step in enumerate(("approve", "correct", "revoke"), start=1):
+        for step in ("before", "after"):
             self.assertIn(f'<label for="{step}">', page)
-            self.assertIn(f'#{step}:checked ~ .panels [data-step="{index}"]', page)
-            self.assertIn(f'class="evidence" data-step="{index}"', page)
-        self.assertIn('class="independent"', page)
+            self.assertIn(f'#{step}:checked ~ .panels .{step}', page)
+            self.assertEqual(page.count(f'<div class="{step}">'), 2)
+        self.assertIn('class="record independent"', page)
         self.assertEqual(re.findall(r'<input [^>]*?id="([^"]+)"[^>]*? checked>', page),
-                         ["share-line", "revoke"])
+                         ["share-line", "after"])
 
     def test_demo_is_a_self_contained_illustration(self):
         self.assertEqual({item.name for item in SITE.parent.iterdir()}, {"index.html", "share.png"})
@@ -191,7 +199,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn(f"script-src 'sha256-{digest}'", page)
         self.assertNotRegex(page, r"<(?:form|iframe|object)\b|\bsrc=|type=.file")
         self.assertEqual(re.findall(r'<input type="radio" id="(.*?)"', page),
-                         ["approve", "correct", "revoke"])
+                         ["before", "after"])
         for quote in ("我们决定使用 800 像素。", "我们决定改用 640 像素。", "代码已实现 640 像素，部署未知。"):
             self.assertIn(quote, text("app/preview/alpha-demo.ts"))
             self.assertIn(quote, page)
