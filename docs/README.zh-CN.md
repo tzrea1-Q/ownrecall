@@ -4,7 +4,7 @@
 
 | 我想做什么 | 从哪里开始 |
 | --- | --- |
-| 了解更正如何生效 | [交互图解](https://tzrea1-q.github.io/ownrecall/#zh) 或[实际运行一次程序](start.zh-CN.md#check) |
+| 看一次跨助手交接 | [网店结账示例](https://tzrea1-q.github.io/ownrecall/#zh) · [运行商品图尺寸自查](start.zh-CN.md#check) |
 | 保留一份程序 | [校验、安装和创建样例项目](start.zh-CN.md#install) |
 | 了解哪些资料会离开本机 | [隐私和撤权](privacy.zh-CN.md) |
 | 接入 Codex 或 Claude Code | [支持范围](clients.zh-CN.md#inputs) · [库主菜单](clients.zh-CN.md#menu) · [配置](clients.zh-CN.md#configure) · [验收](clients.zh-CN.md#verify) |

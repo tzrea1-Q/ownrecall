@@ -2,7 +2,7 @@
 
 [English](start.md) · [首页](../README.zh-CN.md) · [发行版 v0.1.0-alpha.1](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1)
 
-先把一项决定从 **800 像素**更正为 **640 像素**，再停用提供更正的来源，看看接手的助手还能引用什么。
+先用安装包里的虚构对话试一试。网店改过一次商品图尺寸，下一批图该做多宽？整个练习无需连接编程助手。
 
 | 想做什么 | 从哪里开始 |
 | --- | --- |
@@ -32,7 +32,9 @@ node scripts/try-alpha.mjs --download
 node scripts/try-alpha.mjs "$HOME/Downloads/OwnRecall_Local_Alpha.zip"
 ```
 
-两种方式都会核对 ZIP 的大小和 SHA-256，在临时目录中检查安装、演练合成交接，随后清理。已有 ZIP 和客户端设置保持不变。看到 **`PASS`** 且 `width` 一行显示 `800 → 640 → unknown`，自查就完成了。
+两种方式都会核对 ZIP 的大小和 SHA-256，在临时目录中检查安装并用虚构对话演练交接，随后清理。已有 ZIP 和客户端设置保持不变。看到 **`PASS`** 且 `width` 一行显示 `800 → 640 → unknown`，自查就完成了。
+
+最后的 `unknown` 符合预期。原来的 800 像素已经作废，写着新尺寸的对话也不再分享。要给下一批商品做图，助手应该先问你。[查看具体过程](validation.zh-CN.md)
 
 <a name="install"></a>
 ## 在本机安装并保留程序

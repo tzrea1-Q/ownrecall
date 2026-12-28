@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Hand a project decision to your next coding assistant with the quote you approved. Explore a three-step example and download the OwnRecall Local Alpha.">
+  <meta name="description" content="Share a project decision from Codex with Claude Code. Follow a guest checkout example and try OwnRecall locally.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tzrea1-q.github.io/ownrecall/">
-  <meta property="og:title" content="OwnRecall · What can the next assistant still cite?">
-  <meta property="og:description" content="Keep project decisions on your machine. Share the exact quote, correct it and see when a client should stop.">
+  <meta property="og:title" content="OwnRecall · Take a decision from Codex to Claude Code">
+  <meta property="og:description" content="See how Claude Code can look up one rule from Codex without reading the whole conversation.">
   <meta property="og:image" content="https://tzrea1-q.github.io/ownrecall/share.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="Approved at 800 px, corrected to 640 px, unknown after the source is disabled.">
+  <meta property="og:image:alt" content="A guest checkout rule shared from Codex helps Claude Code answer a question about the cart.">
   <meta name="twitter:card" content="summary_large_image">
   <title>OwnRecall · Hand off decisions with exact quotes</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23045143' rx='10'/%3E%3Cpath fill='%23FFFBEF' d='M8 11h10v11l-7 7H8l4-8H8z'/%3E%3Cpath fill='%23FAC074' d='M22 11h10v11l-7 7h-3l4-8h-4z'/%3E%3C/svg%3E">
@@ -51,7 +51,7 @@
     body, h1, h2, p, blockquote, fieldset, legend { margin: 0; padding: 0; border: 0 }
     a { color: var(--pine); text-underline-offset: 0.22em; text-decoration-thickness: 1px }
     a:hover { text-decoration-thickness: 2px }
-    a:focus-visible, input:focus-visible + label { outline: 3px solid #ad4b03; outline-offset: 0.22rem }
+    a:focus-visible, summary:focus-visible, input:focus-visible + label { outline: 3px solid #ad4b03; outline-offset: 0.22rem }
     svg { display: block; flex: none }
     code { font: 0.93em var(--mono) }
     .sr-only, input[type="radio"] {
@@ -92,7 +92,7 @@
       gap: clamp(2rem, 4.75vw, 4.75rem);
       padding: clamp(3.25rem, 6vw, 6rem) 0;
     }
-    .intro, fieldset { min-width: 0 }
+    .intro { min-width: 0 }
     .release, .example, .source, .topic {
       display: flex;
       align-items: center;
@@ -131,15 +131,35 @@
     .download:hover { background: #076957 }
     .actions .external { text-decoration: underline }
     .requirements { color: var(--muted); font-size: 0.87rem; line-height: 1.7 }
-    /* Handoff illustration */
-    fieldset {
-      position: relative;
+    /* The two conversations are examples, not a connected client. */
+    .story, fieldset {
+      --inset: clamp(1.3rem, 2.25vw, 2rem);
+      min-width: 0;
       border-radius: 1.13rem;
       border: 1px solid #c4d1c5;
       background: #fffffc;
       box-shadow: 0 1.1rem 2.2rem -1rem #17392620, 0 0.28rem 0.4rem -0.2rem #17392608;
-      --inset: clamp(1.3rem, 2.25vw, 2rem);
     }
+    .story { overflow: hidden; line-height: 1.55 }
+    .yesterday, .today { padding: 1.45rem var(--inset) }
+    .yesterday { background: #0b3933; color: #fffdf6 }
+    .yesterday h2, .today h2 { font: 600 0.86rem/1.45 var(--mono); color: var(--accent) }
+    .yesterday h2 { color: #bde8d6 }
+    .yesterday blockquote { margin: 0.75rem 0 0; font-size: clamp(1.15rem, 1.65vw, 1.45rem); line-height: 1.4 }
+    .transfer { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem var(--inset); font-size: 0.94rem; color: #1d5548; background: #e1f1e7 }
+    .today blockquote { margin: 0.6rem 0 1rem; text-wrap: balance }
+    .reply { border-left: 3px solid #d68937; padding-left: 0.9rem }
+    .reply small { display: block; margin-bottom: 0.25rem; color: var(--muted) }
+    .reply p { font-size: 1.04rem; line-height: 1.5 }
+    summary { cursor: pointer; color: var(--pine); font-weight: 600; padding-block: 0.8rem }
+    summary:hover { text-decoration: underline; text-underline-offset: 0.2em }
+    .trace { font-size: 0.94rem; margin: 0 var(--inset); border-top: 1px solid var(--line) }
+    .trace p { color: var(--muted); margin-bottom: 1.2rem }
+    .walkthrough { border-top: 1px solid var(--line); padding: 0.45rem 0 }
+    .walkthrough > summary { font-size: 1.09rem }
+    .walkthrough fieldset { max-width: 38rem; margin: 0.6rem auto 1.8rem }
+    /* Optional walkthrough of the bundled self-check */
+    fieldset { position: relative }
     .example { padding: 1.45rem var(--inset) 0; color: var(--accent) }
     .question { display: block; padding: 0.45rem var(--inset) 1.05rem; font-size: clamp(1.13rem, 1.58vw, 1.36rem); font-weight: 620; line-height: 1.3; letter-spacing: -0.025em }
     .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
@@ -191,21 +211,21 @@
     .measure::after { content: ""; display: block; margin-top: 3px; border-top: 1px solid }
     .landscape { aspect-ratio: 2 / 1; display: grid; align-items: center; margin-bottom: 0.55rem }
     #correct:checked ~ .panels :is(.frame, .measure) { width: 80% }
-    #revoke:checked ~ .panels .frame { border: 1px dashed #ffcc94 }
+    #revoke:checked ~ .panels .frame { width: 80%; border: 1px dashed #ffcc94 }
     #revoke:checked ~ .panels .frame svg { opacity: 0.17; filter: grayscale(1) }
     #revoke:checked ~ .panels .measure { display: none }
     .topic { color: #c1dfd4; font-size: 0.94rem }
     .result { font-weight: 520; font-size: clamp(3.6rem, 5.55vw, 4.8rem); letter-spacing: -0.055em; line-height: 1.1; font-variant-numeric: tabular-nums }
     .result small { font-size: 0.4em; letter-spacing: -0.035em; font-weight: 400 }
-    .result code { font-size: 0.55em; color: #ffcc94; letter-spacing: -0.06em }
+    .result .ask { font-size: 0.48em; color: #ffcc94; letter-spacing: -0.06em }
     .evidence { margin: 0 var(--inset); padding: 1.35rem 0; min-height: 9rem }
     .source { text-wrap: balance; color: var(--accent); font-size: 0.8rem }
     blockquote, .stop { font-weight: 600; font-size: 1.1rem; margin: 0.33rem 0 0.42rem; letter-spacing: -0.015em }
     .stop { color: #8c410c }
     .note, .independent { font-size: 0.93rem; color: #435f56; line-height: 1.5 }
-    .independent { margin: 0 var(--inset); padding: 1.05rem 0 1.35rem; border-top: 1px solid var(--line) }
-    .independent .source { margin-bottom: 0.25rem }
-    .independent code { color: var(--ink); font-size: 1em; font-weight: 650 }
+    .independent { margin: 0 var(--inset); padding: 0 0 0.55rem; border-top: 1px solid var(--line) }
+    .independent .quote { margin: 0.5rem 0 }
+    .independent .source { margin-bottom: 0.55rem }
     /* Local trial and documentation */
     .trial {
       padding: 2.15rem 0 2.45rem;
@@ -242,13 +262,13 @@
       .actions { gap: 0.4rem 1rem; margin: 1.35rem 0 0.75rem; font-size: 0.9rem }
       .download { padding: 0.85rem 0.95rem; gap: 0.48rem; font-size: 0.94rem }
       .requirements { font-size: 0.8rem }
-      fieldset { --inset: 1.05rem }
+      .story, fieldset { --inset: 1.05rem }
       .question { font-size: 1.09rem }
       label { font-size: 0.88rem; gap: 0.32rem }
       .number { font-size: 0.72rem }
       .diagram { grid-template-columns: 50% 1fr; gap: 6%; padding: 1.34rem var(--inset) }
       .topic { font-size: 0.85rem }
-      .result code { font-size: 0.53em }
+      .result .ask { font-size: 0.46em }
       .trial { padding-bottom: 2.1rem }
       footer { flex-direction: column-reverse; align-items: start; gap: 0.8rem }
       .links { gap: 0 1rem }
@@ -302,12 +322,12 @@
         <div class="intro">
           <div class="release"><strong>Local Alpha</strong> v0.1.0-alpha.1</div>
           <h1 id="headline">
-            <span lang="en">Hand off decisions<br><em>with exact quotes.</em></span>
-            <span lang="zh-CN">把决定和原话<br><em>一起交给新助手。</em></span>
+            <span lang="en">Switch assistants.<br><em>Keep the context.</em></span>
+            <span lang="zh-CN">换个编程助手，<br><em>不用从头讲起。</em></span>
           </h1>
           <p class="lede">
-            <span lang="en">OwnRecall keeps project records on your machine. You choose which topics to share. Your next coding assistant can check each approved quote at its source.</span>
-            <span lang="zh-CN">项目记录留在本机。你选择分享哪些主题，接手的编程助手就能核对你确认过的原话、出处和位置。</span>
+            <span lang="en">Yesterday you settled a checkout rule in Codex. Today you’re building the cart in Claude Code. With OwnRecall, you can share the exact sentence you picked and keep the rest of the conversation on your machine.</span>
+            <span lang="zh-CN">昨天你在 Codex 里定好了网店的结账规则，今天换 Claude Code 写购物车。用 OwnRecall 把那条规则分享给它，整段对话留在本机。</span>
           </p>
           <div class="actions">
             <a class="download" title="OwnRecall_Local_Alpha.zip" href="https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip">
@@ -325,23 +345,63 @@
           </p>
         </div>
 
+        <article class="story" aria-label="Codex → Claude Code">
+          <div class="yesterday">
+            <h2><span lang="en">Yesterday · You in Codex</span><span lang="zh-CN">昨天 · 你在 Codex 里说</span></h2>
+            <blockquote>
+              <span lang="en">“Guests can check out without signing in.”</span>
+              <span lang="zh-CN">“游客可以直接下单，不用先登录。”</span>
+            </blockquote>
+          </div>
+          <p class="transfer">
+            <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 2v15m-6-6 6 6 6-6"/>
+            </svg>
+            <span lang="en">In OwnRecall, you confirm this quote and share only the checkout rule.</span>
+            <span lang="zh-CN">你在 OwnRecall 里只分享这条结账规则。</span>
+          </p>
+          <div class="today">
+            <h2><span lang="en">Today · You ask Claude Code</span><span lang="zh-CN">今天 · 你问 Claude Code</span></h2>
+            <blockquote>
+              <span lang="en">“Should the Checkout button send guests to the sign-in page?”</span>
+              <span lang="zh-CN">“没登录的顾客点‘去结账’，要跳到登录页吗？”</span>
+            </blockquote>
+            <div class="reply">
+              <small><span lang="en">Example reply</span><span lang="zh-CN">示例回答</span></small>
+              <p lang="en">“No. You told Codex that guests can check out without signing in. I’ll take them straight to checkout.”</p>
+              <p lang="zh-CN">“不用。你在 Codex 里说过，游客可以直接下单。我会让按钮打开结账页。”</p>
+            </div>
+          </div>
+          <details class="trace">
+            <summary><span lang="en">How can Claude Code check that?</span><span lang="zh-CN">Claude Code 怎么知道的？</span></summary>
+            <p lang="en">You import a finished Codex session on your machine and share the checkout rule with Claude Code. Its read-only tools can look up that sentence and its location in the session. This page uses an invented conversation.</p>
+            <p lang="zh-CN">你把昨天的 Codex 对话导入本机的 OwnRecall，确认这句话，只授权 Claude Code 查阅结账规则。它可以用只读工具核对原句和出处。这里的对话是虚构的。</p>
+          </details>
+        </article>
+      </section>
+
+      <details class="walkthrough">
+        <summary>
+          <span lang="en">What if the requirement changes? Try the thumbnail example from the self-check.</span>
+          <span lang="zh-CN">需求改了怎么办？看商品图尺寸的例子</span>
+        </summary>
         <fieldset aria-labelledby="question">
           <legend class="sr-only"><span lang="en">Choose a step</span><span lang="zh-CN">选择交接步骤</span></legend>
           <div class="example">
-            <span lang="en">Illustration · Synthetic data</span>
-            <span lang="zh-CN">三步图解 · 合成资料</span>
+            <span lang="en">Store thumbnails · Example</span>
+            <span lang="zh-CN">网店商品图 · 虚构示例</span>
           </div>
           <div class="question" id="question">
-            <span lang="en">Which thumbnail width is approved?</span>
-            <span lang="zh-CN">现在批准的缩略图宽度是多少？</span>
+            <span lang="en">How wide should the next thumbnails be?</span>
+            <span lang="zh-CN">下一批商品的缩略图该做多宽？</span>
           </div>
           <div class="steps">
             <input type="radio" id="approve" name="step" aria-controls="handoff" checked>
-            <label for="approve"><span class="number">01</span><span lang="en">Approve</span><span lang="zh-CN">确认</span></label>
+            <label for="approve"><span class="number">01</span><span lang="en">First plan</span><span lang="zh-CN">最初要求</span></label>
             <input type="radio" id="correct" name="step" aria-controls="handoff">
-            <label for="correct"><span class="number">02</span><span lang="en">Correct</span><span lang="zh-CN">更正</span></label>
+            <label for="correct"><span class="number">02</span><span lang="en">New size</span><span lang="zh-CN">改尺寸</span></label>
             <input type="radio" id="revoke" name="step" aria-controls="handoff">
-            <label for="revoke"><span class="number">03</span><span lang="en">Revoke</span><span lang="zh-CN">撤权</span></label>
+            <label for="revoke"><span class="number">03</span><span lang="en">Unshare</span><span lang="zh-CN">停止分享</span></label>
 
             <div class="panels" id="handoff" aria-live="polite" aria-atomic="true">
               <div class="diagram">
@@ -380,10 +440,10 @@
                   <div class="measure"></div>
                 </div>
                 <div>
-                  <div class="topic">width</div>
+                  <div class="topic"><span lang="en">Requested width</span><span lang="zh-CN">你要的宽度</span></div>
                   <div class="result" data-step="1">800 <small>px</small></div>
                   <div class="result" data-step="2">640 <small>px</small></div>
-                  <div class="result" data-step="3"><code>unknown</code></div>
+                  <div class="result" data-step="3"><span class="ask"><span lang="en">Ask first</span><span lang="zh-CN">先问你</span></span></div>
                 </div>
               </div>
 
@@ -393,8 +453,8 @@
                   <span lang="zh-CN">Codex · codex/first · 第 2 行</span>
                 </div>
                 <blockquote lang="zh-CN" class="quote">“我们决定使用 800 像素。”</blockquote>
-                <p class="note" lang="en">Before the correction, you approved 800 px. The next assistant can check the exact line in the Codex session.</p>
-                <p class="note" lang="zh-CN">更正前，你确认了 800 像素。接手的助手可按出处和行号核对 Codex 会话里的原句。</p>
+                <p class="note" lang="en">You asked for 800 px thumbnails and shared that instruction. The next assistant can check your words in the Codex conversation.</p>
+                <p class="note" lang="zh-CN">你最初要求商品缩略图宽 800 像素。你分享了这条要求，接手的助手可以核对你在 Codex 里说过的话。</p>
               </div>
               <div class="evidence" data-step="2">
                 <div class="source">
@@ -402,32 +462,29 @@
                   <span lang="zh-CN">Claude Code · claude-code/revision · 第 1 行</span>
                 </div>
                 <blockquote lang="zh-CN" class="quote">“我们决定改用 640 像素。”</blockquote>
-                <p class="note" lang="en">You change the decision to 640 px. The old reference expires. Reconnect with a new configuration and check the new quote.</p>
-                <p class="note" lang="zh-CN">你把宽度改为 640 像素。旧引用失效。请用新配置重连，获取新引用并核对原句。</p>
+                <p class="note" lang="en">To help images load faster, you change the width to 640 px. You confirm the change in OwnRecall and share it with the next assistant. This replaces the 800 px rule.</p>
+                <p class="note" lang="zh-CN">为了让图片加载得更快，你把宽度改成了 640 像素。你在 OwnRecall 里确认这次变更并重新分享，原来的 800 像素就作废了。</p>
               </div>
               <div class="evidence" data-step="3">
                 <div class="source">
-                  <span lang="en">Claude Code · source disabled</span>
-                  <span lang="zh-CN">Claude Code · 来源已停用</span>
+                  <span lang="en">You stop sharing the Claude Code conversation</span>
+                  <span lang="zh-CN">你停止分享那段 Claude Code 对话</span>
                 </div>
-                <p class="stop"><span lang="en">Stop and ask the owner.</span><span lang="zh-CN">暂停修改，向库主确认。</span></p>
-                <p class="note" lang="en">You disabled the correction source. After reindexing and restart, 800 px stays retired. The 640 px build can’t prove approval.</p>
-                <p class="note" lang="zh-CN">你停用了更正来源。重建索引并重启后，旧决定 800 像素仍然失效。代码里的 640 像素无法证明当前批准的宽度。</p>
+                <p class="stop"><span lang="en">“What width should I use this time?”</span><span lang="zh-CN">“这批商品图要做多宽？”</span></p>
+                <p class="note" lang="en">The old 800 px rule no longer applies. The assistant can no longer look up your new instruction, so OwnRecall returns <code>unknown</code>.</p>
+                <p class="note" lang="zh-CN">原来的 800 像素已经作废。助手现在也查不到你改尺寸时说的那句话，所以 OwnRecall 返回 <code>unknown</code>。</p>
               </div>
+              <details class="independent" data-step="3">
+                <summary><span lang="en">The code says 640 px. Why ask?</span><span lang="zh-CN">代码里写着 640，为什么还要问？</span></summary>
+                <p lang="en">A separate development note tells us what was built last time. It says nothing about the next batch.</p>
+                <p lang="zh-CN">还有一份开发笔记可以查。它记的是上次做了什么，没说这次要用多宽。</p>
+                <p lang="zh-CN" class="quote">“代码已实现 640 像素，部署未知。”</p>
+                <div class="source"><span lang="en">Developer note · line 2</span><span lang="zh-CN">开发笔记 · 第 2 行</span></div>
+              </details>
             </div>
-          </div>
-          <div class="independent">
-            <div class="source">
-              <code>build</code>
-              <span lang="en">· markdown/notes · line 2</span>
-              <span lang="zh-CN">· markdown/notes · 第 2 行</span>
-            </div>
-            <p lang="zh-CN" class="quote">“代码已实现 640 像素，部署未知。”</p>
-            <p lang="en">A separate Markdown note confirms the 640 px implementation. Deployment is unverified.</p>
-            <p lang="zh-CN">独立的 Markdown 笔记只证明实现情况。</p>
           </div>
         </fieldset>
-      </section>
+      </details>
 
       <div class="trial">
         <section>

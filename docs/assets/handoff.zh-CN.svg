@@ -1,27 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="236" viewBox="0 0 960 236" role="img" aria-labelledby="summary">
-  <title id="summary">当前批准的缩略图宽度 · 800 → 640 → unknown</title>
+  <title id="summary">下一批商品图该做多宽？ · 800 → 640 → unknown</title>
   <rect width="960" height="236" fill="#073F36" rx="18"/>
   <g font-family="system-ui, sans-serif" fill="#FFFCF3">
     <g transform="translate(24 11)">
       <path d="M8 11h10v11l-7 7H8l4-8H8z"/>
       <path fill="#FAC074" d="M22 11h10v11l-7 7h-3l4-8h-4z"/>
     </g>
-    <text x="69" y="39" font-size="21" font-weight="650">当前批准的缩略图宽度</text>
+    <text x="69" y="39" font-size="21" font-weight="650">下一批商品图该做多宽？</text>
     <path stroke="#488277" d="M32 59H928 M32 178H928"/>
     <g transform="translate(32 0)">
-      <text y="96" fill="#B2E6D4" font-size="21" font-weight="500">批准</text>
+      <text y="96" fill="#B2E6D4" font-size="21" font-weight="500">最初的要求</text>
       <text y="150" font-size="49" font-weight="650">800<tspan dx="10" font-size="24" font-weight="400">像素</tspan></text>
     </g>
     <g transform="translate(344 0)">
-      <text y="96" fill="#B2E6D4" font-size="21" font-weight="500">更正</text>
+      <text y="96" fill="#B2E6D4" font-size="21" font-weight="500">改了尺寸</text>
       <text y="150" font-size="49" font-weight="650">640<tspan dx="10" font-size="24" font-weight="400">像素</tspan></text>
     </g>
     <g transform="translate(656 0)">
-      <text y="96" fill="#FAC074" font-size="21" font-weight="500">停用更正来源</text>
+      <text y="96" fill="#FAC074" font-size="21" font-weight="500">停止分享新要求</text>
       <text y="150" font-size="43" font-weight="650" fill="#FAC074">unknown</text>
     </g>
     <path d="M264 121h37m-12-12 12 12-12 12m287-12h37m-12-12 12 12-12 12" fill="none" stroke="#82C8AF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="m34 207 6 6 13-15" stroke="#B2E6D4" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="69" y="214" font-size="20" fill="#D8F1E7">独立笔记仍能证明代码实现了 640 像素。</text>
+    <text x="69" y="214" font-size="20" fill="#D8F1E7">上次的代码用了 640 像素。做下一批图前，助手要先问你。</text>
   </g>
 </svg>
