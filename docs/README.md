@@ -4,7 +4,9 @@
 
 | I want to… | Start here |
 | --- | --- |
-| See both use cases | [Guest checkout and train choice](https://tzrea1-q.github.io/ownrecall/) · [Try a personal preference](clients.md#personal) · [Run the thumbnail self-check](start.md#check) |
+| Explore OwnRecall | [Features](https://tzrea1-q.github.io/ownrecall/#features) · [How it works](https://tzrea1-q.github.io/ownrecall/#how) · [Developer and personal examples](https://tzrea1-q.github.io/ownrecall/#examples) |
+| Check what gets shared | [Preview sharing one line](https://tzrea1-q.github.io/ownrecall/#preview) · [Try it locally](clients.md#personal) |
+| Change or retire a decision | [Explore the thumbnail example](https://tzrea1-q.github.io/ownrecall/#changes) · [Run the one-time check](start.md#check) |
 | Keep a copy | [Verify, install and create a sample project](start.md#install) |
 | Check what leaves my machine | [Privacy and revocation](privacy.md) |
 | Connect Codex or Claude Code | [Supported inputs](clients.md#inputs) · [Owner menu](clients.md#menu) · [Configure](clients.md#configure) · [Verify](clients.md#verify) |

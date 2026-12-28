@@ -73,6 +73,12 @@ class RepositoryTests(unittest.TestCase):
                 url = urlsplit(link)
                 if url.scheme:
                     self.assertEqual(url.scheme, "https", link)
+                    if url.netloc == "tzrea1-q.github.io":
+                        self.assertEqual(url.path, "/ownrecall/")
+                        if url.fragment:
+                            self.assertIn(f'id="{url.fragment}"', text(SITE), link)
+                            self.assertEqual(url.fragment.split("-")[0] == "zh",
+                                             path.name.endswith(".zh-CN.md"), link)
                     continue
                 target = (path.parent / unquote(url.path)).resolve() if url.path else path
                 self.assertTrue(target.is_relative_to(ROOT) and target.exists(), (path.name, link))
@@ -113,30 +119,71 @@ class RepositoryTests(unittest.TestCase):
             self.assertIn("800 → 640 → unknown", home)
             ElementTree.parse(ROOT / f"docs/assets/handoff{lang}.svg")
 
-    def test_both_examples_match_the_guides_and_precede_the_self_check(self):
-        hero, _, walkthrough = text(SITE).partition('<details class="walkthrough">')
-        self.assertNotIn("800 像素", hero)
-        self.assertIn("800 像素", walkthrough)
-        examples = re.findall(r"<article\b[^>]*>(.*?)</article>", hero, re.S)
+    def test_bilingual_product_path(self):
+        page = text(SITE)
+        sections = ["preview", "features", "how", "examples", "changes", "start"]
+        steps = [page.index(f'id="{section}"') for section in sections]
+        self.assertEqual(steps, sorted(steps))
+        intro, stories, changes = page[:steps[3]], page[steps[3]:steps[4]], page[steps[4]:steps[5]]
+        self.assertEqual(intro.count('<li class="feature">'), 6)
+        self.assertNotIn("800 像素", page[:steps[4]])
+        self.assertIn("800 像素", changes)
+        self.assertNotIn("<details", changes)
+        self.assertIn("unknown", changes)
+        self.assertIn('id="share-line"', intro)
+        self.assertIn('for="share-line"', intro)
+        examples = re.findall(r"<article\b[^>]*>(.*?)</article>", stories, re.S)
         self.assertEqual(len(examples), 2)
-        for lang in ("", ".zh-CN"):
+
+        for lang, fragment, rule in (
+            ("", "", "Guests can check out without signing in."),
+            (".zh-CN", "zh-", "游客可以直接下单，不用先登录。"),
+        ):
             with self.subTest(lang=lang):
-                intro = text(f"README{lang}.md").split("node scripts/try-alpha.mjs", 1)[0]
-                quotes = re.findall(r"^> ([^*\n].*)$", intro, re.M)
-                self.assertEqual(len(quotes), 2)
-                for quote, example in zip(quotes, examples):
-                    self.assertIn(quote, example)
-                self.assertNotIn("unknown", intro)
+                home = text(f"README{lang}.md")
+                image = f"docs/assets/memory{lang}.svg"
+                ElementTree.parse(ROOT / image)
+                self.assertIn(image, home)
+                self.assertLess(home.index(image), home.index("node scripts/try-alpha.mjs"))
+                self.assertLess(home.index("node scripts/try-alpha.mjs"), home.index(rule))
                 guide = f"docs/clients{lang}.md"
-                self.assertIn(guide + "#personal", examples[1])
-                self.assertIn(guide + "#personal", intro)
-                exercise = text(guide).partition('<a name="personal"></a>')[2].split('<a name=', 1)[0]
-                self.assertIn(quotes[1], exercise)
+                exercise = text(guide).split('<a name="personal"></a>')[1]
+                preference, seat = exercise.split("~~~text\n")[1].split("~~~")[0].splitlines()
+                for passage in (intro, examples[1], home):
+                    self.assertIn(preference, passage)
+                    self.assertIn(seat, passage)
+                for passage in (examples[0], home):
+                    self.assertIn(rule, passage)
+                for passage in (examples[1], home):
+                    self.assertIn(guide + "#personal", passage)
+                for section in sections:
+                    self.assertIn(f'id="{fragment}{section}"', page)
+                for target in ("preview", "changes"):
+                    self.assertIn(f"https://tzrea1-q.github.io/ownrecall/#{fragment}{target}", home)
+
+    def test_site_navigation_and_step_controls(self):
+        page = text(SITE)
+        ids = re.findall(r'\sid="([^"]+)"', page)
+        self.assertEqual(len(ids), len(set(ids)))
+        for target in re.findall(r'(?:href="#|aria-controls="|aria-labelledby="|for=")([^"]+)"', page):
+            self.assertIn(target, ids)
+        for index, step in enumerate(("approve", "correct", "revoke"), start=1):
+            self.assertIn(f'<label for="{step}">', page)
+            self.assertIn(f'#{step}:checked ~ .panels [data-step="{index}"]', page)
+            self.assertIn(f'class="evidence" data-step="{index}"', page)
+        self.assertIn('class="independent"', page)
+        self.assertEqual(re.findall(r'<input [^>]*?id="([^"]+)"[^>]*? checked>', page),
+                         ["share-line", "revoke"])
 
     def test_demo_is_a_self_contained_illustration(self):
         self.assertEqual({item.name for item in SITE.parent.iterdir()}, {"index.html", "share.png"})
         page = text(SITE)
         self.assertIn('content="https://tzrea1-q.github.io/ownrecall/share.png"', page)
+        image = SITE.with_name("share.png").read_bytes()
+        self.assertTrue(image.startswith(b"\x89PNG\r\n\x1a\n"))
+        for offset, field in [(16, "width"), (20, "height")]:
+            size = int.from_bytes(image[offset:offset + 4], "big")
+            self.assertIn(f'property="og:image:{field}" content="{size}"', page)
         self.assertIn("default-src 'none'", page)
         scripts = re.findall(r"<script>(.*?)</script>", page, re.S)
         self.assertEqual(len(scripts), 1)

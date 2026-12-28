@@ -1,87 +1,86 @@
 # OwnRecall
 
-**Choose what your assistant remembers.** OwnRecall keeps conversations and notes on your machine. Share a project rule or a personal preference so your assistant can check the original words and their source.
+**AI memory you control.** OwnRecall is a local memory tool for Codex and Claude Code. Pick the words an assistant can cite from your conversations and notes. Switch assistants without retelling the story, check the source and correct or withdraw a decision when plans change.
 
-[简体中文](README.zh-CN.md) · [Local Alpha v0.1.0-alpha.1](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1) · [MIT](LICENSE) · [Build checks](https://github.com/tzrea1-Q/ownrecall/actions/workflows/checks.yml)
+[简体中文](README.zh-CN.md) · [Website](https://tzrea1-q.github.io/ownrecall/) · [Guides](docs/README.md) · [Local Alpha v0.1.0-alpha.1](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1) · [MIT](LICENSE) · [Build checks](https://github.com/tzrea1-Q/ownrecall/actions/workflows/checks.yml)
 
-**[Download OwnRecall for local use](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip)** · [Verify & install](docs/start.md#install) · [See both examples](https://tzrea1-q.github.io/ownrecall/)
+**[Download the local ZIP](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip)** · [Verify & install](docs/start.md#install) · [Preview sharing one line](https://tzrea1-q.github.io/ownrecall/#preview)
 
-## For developers · Switch assistants while building a cart
+![Import a local copy, confirm a quote and give your assistant read-only access by topic. You can correct or withdraw it later.](docs/assets/memory.svg)
 
-Yesterday you gave Codex a checkout rule.
+## What you control
 
-> Guests can check out without signing in.
+| Capability | How it works |
+| --- | --- |
+| Local library | Import a finished Codex or Claude Code conversation (JSONL) or a Markdown note. OwnRecall never watches folders or syncs accounts. |
+| Human approval | Check the speaker and full quote. Save a decision, fact, preference or experience. Importing alone shares nothing. |
+| Cross-assistant handoff | Take a rule you agreed on in Codex into Claude Code, or go the other way. |
+| Sharing by topic | Generate a read-only MCP configuration for 1–16 topics. The tools have no library-wide search. |
+| Traceable answers | Your assistant can [check the exact words and their location](docs/clients.md#verify). Compare the original statement with the recommendation. |
+| Corrections and revocation | A correction retires the old decision. Withdraw a single topic or disable a whole source. |
 
-Today you switch to Claude Code to finish the cart. You import yesterday’s conversation into OwnRecall, confirm that sentence and share just the checkout rule with Claude Code.
+## Try it locally
 
-> **You** Should the Checkout button send guests to the sign-in page?
->
-> **Claude Code (example reply)** No. The rule you gave Codex lets guests go straight to checkout.
+Use **Node.js 24.12–24.x** with built-in TypeScript and SQLite enabled, a POSIX shell and `unzip` on macOS or Linux. The ZIP includes its runtime dependency. **Terminal prompts and sample quotes are in Chinese.** The check needs no account, model, API key or personal data.
 
-**How does Claude Code know?** It asks OwnRecall for the checkout rule and gets back the sentence you chose and its location in the original conversation. You don’t have to send the whole chat.
-
-## For personal agents · Help me pick a train
-
-You once wrote this in your travel notes.
-
-> I’d rather arrive up to 30 minutes later than change trains.
-
-You import the Markdown file into OwnRecall and share just that line. Before your next trip, you look up two trains and ask Codex to help you choose.
-
-> **You** I can arrive at 10:00 with one change or at 10:20 on a direct train. Which would you pick?
->
-> **Codex (example reply)** Take the direct train arriving at 10:20. You avoid a transfer and arrive just 20 minutes later, within your 30-minute limit.
-
-**Why the later train?** You supplied the arrival times in your question. Codex got your preference for a direct train from the line you shared through OwnRecall. [Try it with a sample note](docs/clients.md#personal).
-
-## Get started
-
-Use **Node.js 24.12–24.x** with built-in TypeScript and SQLite enabled, a POSIX shell and `unzip` on macOS or Linux. The packaged program includes its runtime dependency. **Terminal prompts and sample quotes are in Chinese.** The self-check needs no account, model, API key or personal data.
-
-- **Keep the program.** [Verify and extract the program ZIP](docs/start.md#install), then [create and reopen a sample project](docs/start.md#sample). The green Code button downloads source, which needs a [build](docs/build.md).
-- **Just looking?** [Explore the two examples online](https://tzrea1-q.github.io/ownrecall/) or save [try.html](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html) and open it offline to explore the thumbnail example below.
-
-## Run a one-time check from main
-
-In a trusted checkout, run this from the repository root. It downloads the pinned ZIP, verifies its digest, runs the real program with scripted approvals and removes the temporary installation. It leaves your client settings alone.
+From the root of a trusted checkout of `main`, run the following command. It downloads the pinned release from GitHub, verifies its SHA-256 digest and runs the actual program with sample data. It removes the temporary installation and leaves client settings alone.
 
 ~~~sh
 node scripts/try-alpha.mjs --download
 ~~~
 
-Look for `PASS`. The program uses a separate thumbnail example to test a change of plan. Expect `width   800 → 640 → unknown`.
+Look for `PASS` and `width   800 → 640 → unknown`. Disabling the new instruction’s source makes the requested width unavailable. The old instruction stays retired. [Explore the thumbnail demo](https://tzrea1-q.github.io/ownrecall/#changes) · [Check a local ZIP offline](docs/start.md#check) · [Troubleshoot](docs/troubleshooting.md)
 
-<details>
-<summary>Why does the result end in unknown?</summary>
+To keep the program, [verify and install the ZIP](docs/start.md#install). Try the [built-in sample](docs/start.md#sample) or [approve a quote](docs/clients.md#menu) in a separate practice library and [connect a client](docs/clients.md#configure). The green Code button downloads [source that needs a build](docs/build.md).
 
-You set the thumbnail width to 800 px, then change it to 640 px. Later you stop sharing the conversation with the new instruction. The old one was superseded, and the assistant can no longer look up the new one through OwnRecall.
+## Two ways to use OwnRecall
 
-A separate development note says the code used 640 px last time. Before generating the next batch, the assistant should ask, “Should I use 640 px again?”
+### For developers · Switch assistants while building a cart
 
-[Follow the self-check step by step](docs/validation.md)
+Import yesterday’s Codex conversation, confirm one rule and share just the checkout topic with Claude Code.
 
-</details>
+> Guests can check out without signing in.
 
-[Use a local ZIP](docs/start.md#check) for a fully offline check. [Troubleshoot a failed step](docs/troubleshooting.md).
+**You** Should the Checkout button send guests to the sign-in page?
 
-## What you can share
+**Claude Code (example reply)** No. The rule you gave Codex lets guests go straight to checkout.
 
-| Source | Import from an authorized copy | Read selected topics |
-| --- | --- | --- |
-| Codex | One completed session in JSONL | [Read-only MCP](docs/clients.md#configure) |
-| Claude Code | One completed session in JSONL | [Read-only MCP](docs/clients.md#configure) |
-| Markdown | UTF-8 text, one full line per quote | Evidence for either client |
+Claude Code can check where that sentence came from in your Codex conversation. Other messages stay out of the tool response.
 
-Files are limited to 32 MiB each. OwnRecall does not monitor directories or sync accounts. Review the speaker and quote before approval. Share 1–16 topics per configuration.
+### For personal agents · Share one line from a travel note
 
-**Try it with sample data. Keep personal records out of the trial.** Imported files can leave unapproved text in plaintext on disk. Clients can forward results. Revocation limits future reads through OwnRecall and cannot recall copies already shared. [Read the privacy guide](docs/privacy.md) before connecting a client.
+Import both lines into your local library. Confirm and share only the first.
 
-## Try a handoff of your own
+| Your note | Can Codex read it through this configuration? |
+| --- | --- |
+| I’d rather arrive up to 30 minutes later than change trains. | Yes |
+| I like a window seat. | No |
 
-[Create a local project](docs/start.md#sample) → [review and share a quote](docs/clients.md#menu) → [verify it from the next client](docs/clients.md#verify). After a correction, replace the configuration and check the new reference. [See what the tests cover](docs/validation.md).
+**You** I can arrive at 10:00 with one change or at 10:20 on a direct train. Which would you pick?
 
-## Work on OwnRecall
+**Codex (example reply)** Take the direct train arriving at 10:20. You avoid a transfer and arrive just 20 minutes later, within your 30-minute limit.
 
-`main` contains the [application](app/preview/alpha.ts), [builder](build.py) and [verifier](verify.py). A fresh checkout can rebuild the Alpha without downloading a release. [Build from source](docs/build.md) or [make a first contribution](CONTRIBUTING.md).
+You supply the train times, OwnRecall supplies your preference and the assistant makes the recommendation. [Test both lines with a sample note](docs/clients.md#personal)
 
-[Documentation](docs/README.md) · [Get help](SUPPORT.md) · [Report privately](SECURITY.md) · [Changes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Historical research](research/p32/README.md)
+## Can an old decision come back?
+
+You first ask for 800 px thumbnails for your store. You correct the width to 640 px in OwnRecall and share it with a fresh configuration. Now the design is under review, so you disable the conversation that contains the new instruction.
+
+| Ask again | What the evidence supports |
+| --- | --- |
+| What did the code use last time? | **640 px.** A separately shared development note records the implementation. Deployment is still unknown. |
+| How wide should the next batch be? | **Ask first.** The correction retired the 800 px rule and the 640 px instruction is unavailable. The tool returns `unknown`. |
+
+[Follow the self-check step by step](docs/validation.md) · [Download the offline illustration](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html)
+
+## Trial limits and privacy
+
+Use authorized offline UTF-8 copies up to 32 MiB per file. JSONL imports cover one session at a time. Markdown quotes use whole lines. [Supported inputs and clients](docs/clients.md#inputs)
+
+**Try sample data first. Keep personal records out of the trial.** The local library can store unapproved passages in plaintext. Keep it outside the assistant’s direct reach. Revoking access limits future reads through OwnRecall. It cannot recall copies that clients have saved or forwarded. Check a real assistant separately to see how it uses the quotes. [Privacy and revocation](docs/privacy.md)
+
+## Contribute
+
+`main` contains the [application](app/preview/alpha.ts), [builder](build.py) and [verifier](verify.py). [Build from source](docs/build.md) without downloading a release, or [make your first contribution](CONTRIBUTING.md).
+
+[Get help](SUPPORT.md) · [Report privately](SECURITY.md) · [Changes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Historical research](research/p32/README.md)
