@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private security report · 私密安全报告
+    url: https://github.com/tzrea1-Q/ownrecall/security/advisories/new
+    about: Report unexpected access, disclosure or data loss privately · 越权、泄露或资料丢失请私下报告
+  - name: Guides and troubleshooting · 指南与故障排查
+    url: https://github.com/tzrea1-Q/ownrecall/blob/main/SUPPORT.md
+    about: Find the right guide or feedback form · 查找适用指南或反馈表单

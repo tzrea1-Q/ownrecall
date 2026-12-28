@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OwnRecall Local Alpha · A width decision / 宽度决定的交接</title>
+  <style>
+    :root {
+      --ink: #162f2c;
+      --muted: #48605a;
+      --line: #c6d0c9;
+      --paper: #f6f6f0;
+      --green: #08594d;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: auto;
+      width: min(65rem, 100% - 2rem);
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem/1.55 system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    fieldset, h1, h2, p, dl, dd { margin: 0; padding: 0; border: 0; min-width: 0 }
+    code { font: 0.93em var(--mono) }
+    .sr-only, input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    label { display: flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer }
+    label:hover { text-decoration: underline; text-underline-offset: 0.25em }
+    input:focus-visible + label { outline: 3px solid #a44300; outline-offset: -4px }
+    header, .brand, .languages { display: flex; align-items: center }
+    header { justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--line); gap: 0.5rem }
+    .brand { flex-wrap: wrap; gap: 0 0.8rem; line-height: 1.25 }
+    .brand strong { font-size: 1.3rem; letter-spacing: -0.04em }
+    .brand span { font: 0.84rem var(--mono); color: var(--green) }
+    .languages { flex: none; font-size: 0.9rem; gap: 0.2rem }
+    .languages label { padding: 0 0.75rem; border-radius: 0.4rem }
+    .languages input:checked + label { background: #dce9df; font-weight: 650 }
+    body:has(#en:checked) main [lang="zh-CN"],
+    body:has(#zh:checked) main [lang="en"] { display: none }
+    @supports not selector(body:has(*)) {
+      .languages { display: none }
+      main [lang] { display: block }
+    }
+    .intro { margin: clamp(1.5rem, 4vw, 3rem) 0 1.75rem }
+    h1 { font: 500 clamp(2.1rem, 5.1vw, 3.45rem)/1.12 Georgia, serif; letter-spacing: -0.035em; text-wrap: balance }
+    h1 [lang="zh-CN"] { font-family: system-ui, sans-serif; font-weight: 650; letter-spacing: 0 }
+    .intro p, .run p { margin-top: 0.75rem; max-width: 49rem; color: var(--muted) }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 0.8rem;
+      overflow: hidden;
+    }
+    .steps label { gap: 0.6rem; padding: 1rem 0.2rem; background: #eeefe9; border-bottom: 3px solid var(--line); font-weight: 600 }
+    .steps label + input + label { border-left: 1px solid var(--line) }
+    .steps input:checked + label { color: var(--green); background: white; border-bottom-color: var(--green) }
+    .num { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; font: 0.85rem var(--mono) }
+    .steps input:checked + label .num { color: white; background: var(--green) }
+    .panels { grid-column: 1 / -1 }
+    article { display: none; grid-template-columns: 38% minmax(0, 1fr) }
+    #step-1:checked ~ .panels #panel-1,
+    #step-2:checked ~ .panels #panel-2,
+    #step-3:checked ~ .panels #panel-3 { display: grid }
+    .readout, .evidence { padding: clamp(1.3rem, 3.4vw, 2.5rem) }
+    .readout {
+      display: grid;
+      align-content: space-between;
+      gap: 1.5rem;
+      background-color: #103e38;
+      background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px);
+      background-size: 1.5rem 1.5rem;
+      color: #b7ead9;
+    }
+    .readout p { display: flex; align-items: baseline; justify-content: space-between; font-size: 0.9rem }
+    .readout strong { font-size: clamp(4.5rem, 9vw, 6.5rem); line-height: 1; color: #fff; letter-spacing: -0.06em }
+    .readout small { font-size: 0.38em; font-weight: 450; letter-spacing: normal }
+    .ruler { border-right: 1px solid #7da398; height: 1.1rem; background: repeating-linear-gradient(90deg, #7da398 0 1px, transparent 1px 5%) }
+    .ruler::before { content: ""; display: block; height: 0.38rem; background: currentColor }
+    #panel-2 .ruler::before { width: 80% }
+    #panel-3 .readout { color: #ffcf96 }
+    #panel-3 .readout strong { font: 500 clamp(1.7rem, 5vw, 3.25rem)/1.2 var(--mono); color: inherit; letter-spacing: -0.05em }
+    #panel-3 .ruler { border-top: 2px dashed currentColor }
+    #panel-3 .ruler::before { display: none }
+    h2 { font-size: clamp(1.25rem, 2.3vw, 1.6rem); line-height: 1.3; letter-spacing: -0.02em }
+    .evidence p { margin-top: 0.9rem }
+    .evidence p + p { border-top: 1px solid var(--line); padding-top: 0.9rem; color: var(--muted) }
+    .run { margin: 2rem 0 3rem }
+    details.run { border-top: 1px solid var(--line); padding-top: 1rem }
+    summary { color: var(--green); font-weight: 650; cursor: pointer; padding: 0.6rem 0 }
+    details p > code { display: block; margin-top: 0.5rem; font-weight: 600; user-select: all }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem }
+    dt { font-size: 0.9rem; font-weight: 600 }
+    dd { margin-top: 0.5rem; background: #e7ebe4; border-radius: 0.4rem; padding: 0.8rem 1rem; user-select: all }
+    @media (max-width: 46rem) {
+      article, dl { grid-template-columns: minmax(0, 1fr) }
+      .readout { gap: 1rem }
+      .steps label { font-size: 0.92rem; gap: 0.3rem }
+      .languages label { padding: 0 0.5rem }
+    }
+    @media (max-width: 26rem) {
+      .steps label { flex-direction: column; padding: 0.6rem 0.15rem }
+    }
+    @media (forced-colors: active) {
+      input:checked + label { border: 2px solid Highlight }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><strong>OwnRecall</strong><span>Local Alpha v0.1.0-alpha.1</span></div>
+    <fieldset class="languages">
+      <legend class="sr-only">Language / <span lang="zh-CN">语言</span></legend>
+      <input type="radio" name="language" id="en" checked>
+      <label for="en">English</label>
+      <input type="radio" name="language" id="zh">
+      <label for="zh" lang="zh-CN">简体中文</label>
+    </fieldset>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>
+        <span lang="en">Which width should the next assistant use?</span>
+        <span lang="zh-CN">换个助手，宽度该用多少？</span>
+      </h1>
+      <p>
+        <span lang="en">Follow a synthetic handoff using Codex and Claude Code snapshots. The terminal check simulates the owner’s approvals. No real user conversations or model inference are involved.</span>
+        <span lang="zh-CN">用合成的 Codex 和 Claude Code 快照演示交接。终端复现时由脚本模拟库主确认，不涉及真实用户对话或模型推理。</span>
+      </p>
+    </div>
+    <fieldset>
+      <legend class="sr-only"><span lang="en">Choose a handoff step</span><span lang="zh-CN">选择交接步骤</span></legend>
+      <div class="steps">
+        <input type="radio" name="step" id="step-1" aria-controls="panel-1" checked>
+        <label for="step-1"><span class="num">01</span><span lang="en">Approve</span><span lang="zh-CN">确认</span></label>
+        <input type="radio" name="step" id="step-2" aria-controls="panel-2">
+        <label for="step-2"><span class="num">02</span><span lang="en">Correct</span><span lang="zh-CN">更正</span></label>
+        <input type="radio" name="step" id="step-3" aria-controls="panel-3">
+        <label for="step-3"><span class="num">03</span><span lang="en">Revoke</span><span lang="zh-CN">撤权</span></label>
+        <div class="panels" aria-live="polite" aria-atomic="true">
+          <article id="panel-1">
+            <div class="readout">
+              <p><code>width</code><span lang="en">Approved</span><span lang="zh-CN">已确认</span></p>
+              <strong>800 <small>px</small></strong>
+              <div class="ruler" aria-hidden="true"></div>
+            </div>
+            <div class="evidence">
+              <h2><span lang="en">Start with the Codex quote</span><span lang="zh-CN">先核对 Codex 原句</span></h2>
+              <p>
+                <span lang="en">The owner approves a width of 800 px. The next assistant gets read-only access to the selected quote and its location in the Codex snapshot.</span>
+                <span lang="zh-CN">库主确认宽度为 800 像素。接手的助手通过只读配置，可以查看选中的原句和它在 Codex 快照中的位置。</span>
+              </p>
+              <p>
+                <span lang="en">Before acting, call <code>get_context</code> and use the returned reference with <code>read_evidence</code> to verify the quote.</span>
+                <span lang="zh-CN">行动前，先调用 <code>get_context</code> 取得引用，再用 <code>read_evidence</code> 核对原句。</span>
+              </p>
+            </div>
+          </article>
+          <article id="panel-2">
+            <div class="readout">
+              <p><code>width</code><span lang="en">Corrected</span><span lang="zh-CN">已更正</span></p>
+              <strong>640 <small>px</small></strong>
+              <div class="ruler" aria-hidden="true"></div>
+            </div>
+            <div class="evidence">
+              <h2><span lang="en">Check the new Claude Code quote</span><span lang="zh-CN">用 Claude Code 的原句更正</span></h2>
+              <p>
+                <span lang="en">The owner replaces 800 px with 640 px. The old configuration and reference expire. Reconnect with a new configuration and get a fresh reference.</span>
+                <span lang="zh-CN">库主把宽度从 800 像素改为 640 像素。旧配置和旧引用都已失效。接手的助手需要用新配置重连，重新获取引用。</span>
+              </p>
+              <p>
+                <span lang="en">The owner also approves a separate Markdown note for <code>build</code>. It records the 640 px implementation. Deployment is unverified.</span>
+                <span lang="zh-CN">库主还单独确认了 Markdown 中的 <code>build</code> 记录。代码已实现 640 像素，部署情况尚未证实。</span>
+              </p>
+            </div>
+          </article>
+          <article id="panel-3">
+            <div class="readout">
+              <p><code>width</code><span lang="en">Source revoked</span><span lang="zh-CN">来源已撤权</span></p>
+              <strong>unknown</strong>
+              <div class="ruler" aria-hidden="true"></div>
+            </div>
+            <div class="evidence">
+              <h2><span lang="en">Stop and ask the owner</span><span lang="zh-CN">停手，向库主重新确认</span></h2>
+              <p>
+                <span lang="en">The owner disables the Claude Code source. Even after reindexing and restart, the approved width is unknown. Never fall back to 800 px or reuse a cached 640 px.</span>
+                <span lang="zh-CN">库主停用 Claude Code 来源。重建索引并重启后，批准的宽度仍然未知。不能回退到 800 像素，也不能沿用缓存的 640 像素。</span>
+              </p>
+              <p>
+                <span lang="en">The independent Markdown evidence for <code>build</code> still confirms that 640 px was implemented. It cannot establish the current approval or prove deployment.</span>
+                <span lang="zh-CN">独立的 Markdown 记录（<code>build</code>）仍能证明代码已实现 640 像素。它不能代替库主确认当前宽度，也不能证明已经部署。</span>
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </fieldset>
+    <section class="run">
+      <h2><span lang="en">Test this handoff on your machine</span><span lang="zh-CN">在本机验证这次交接</span></h2>
+      <p>
+        <span lang="en">This offline illustration uses invented data. To run the real checks, verify <code>OwnRecall_Local_Alpha.zip</code> against its SHA-256 digest on the release page. In the extracted program folder, use Node.js 24.12–24.x and a POSIX terminal.</span>
+        <span lang="zh-CN">本页仅用合成资料演示。要实际验证，请对照发布页的 SHA-256 摘要核对 <code>OwnRecall_Local_Alpha.zip</code>。进入解压后的程序目录，使用 Node.js 24.12 至 24.x 和 POSIX 终端。</span>
+      </p>
+      <dl>
+        <div>
+          <dt><span lang="en">1 · Check the installation</span><span lang="zh-CN">1 · 核对安装</span></dt>
+          <dd><code>node ownrecall.mjs --check-install</code></dd>
+        </div>
+        <div>
+          <dt><span lang="en">2 · Run the synthetic handoff</span><span lang="zh-CN">2 · 运行合成交接</span></dt>
+          <dd><code>node ownrecall.mjs self-check</code></dd>
+        </div>
+      </dl>
+    </section>
+    <details class="run">
+      <summary>
+        <span lang="en">What happens to a quote the assistant already read?</span>
+        <span lang="zh-CN">助手已经读到的内容还能收回吗？</span>
+      </summary>
+      <p>
+        <span lang="en">Revocation can stop future reads through OwnRecall. Clients may keep or forward earlier results. Use invented examples for this trial. No account, assistant, API key or personal files are needed.</span>
+        <span lang="zh-CN">撤权可以阻止之后通过 OwnRecall 读取该依据。客户端可能保留或转发先前的结果。试用只用虚构资料，无需账号、已安装的助手、密钥或个人文件。</span>
+      </p>
+    </details>
+  </main>
+</body>
+</html>

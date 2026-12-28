@@ -1,38 +1,41 @@
-# Security and privacy
+# Security and private reporting
 
-The [Local Alpha](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1) is a prerelease for local trials with invented data. See the [product precautions](https://github.com/tzrea1-Q/ownrecall/blob/v0.1.0-alpha.1/SECURITY.md). The research prototypes on `main` have separate limits below.
+[简体中文](#中文)
 
-## Reporting
+**[Report a vulnerability privately on GitHub](https://github.com/tzrea1-Q/ownrecall/security/advisories/new)**
 
-Keep private information out of public issues, discussions and pull requests. Use [GitHub private reporting](https://github.com/tzrea1-Q/ownrecall/security/advisories/new). If unavailable, ask for a private contact method without describing the problem publicly.
+Use this route for suspected unauthorized access, unintended disclosure, data loss or a withdrawn approval becoming readable again. Keep the issue and any proposed fix out of public issues, discussions and pull requests.
 
-A private report should include the affected tag or commit, environment, impact and a minimal synthetic reproduction. Never include credentials, logs, paths, screenshots, client settings or real personal records. If a revoked approval returns, disconnect clients and preserve the current library privately.
+1. Stop sharing, disconnect clients and pause writes. Keep the latest original library private. Never overwrite it with an older copy.
+2. Include the release tag or commit, OS and runtime versions, and impact. If safe, describe the smallest reproduction using entirely invented data.
+3. Even in private, omit files, logs, command output, screenshots, paths, credentials, keys, client configurations and personal records.
 
-Local Alpha 仅供使用虚构资料在本机试用。若已撤销的批准重新出现，请断开客户端，私下保留最新原库。通过 [GitHub 私密报告](https://github.com/tzrea1-Q/ownrecall/security/advisories/new)说明版本、环境、影响及合成复现步骤。请勿附凭据、日志、路径、截图、客户端配置或私人记录。若入口不可用，只公开询问私下联系方式。
+If the form is unavailable, ask a maintainer only for a private contact method. Keep all details private. There is no guaranteed response time.
 
-## Running experiments
+## Local Alpha boundaries
 
-- Node replay is limited to repository fixtures. Its in-memory session cannot authenticate a caller or persist a revocation. Never point the fixture readers at a live archive.
-- The two Python demonstrations construct their data in memory. Their access checks illustrate proposed rules. They do not secure a real archive.
-- Optional compatibility tests execute upstream programs. Review the pinned code and run in an isolated, disposable environment without personal files, credentials or network access after setup.
-- The compatibility wrapper and Git ignore patterns do not provide process isolation.
+- Use invented data on a trusted local machine. A library may contain plaintext, unapproved passages and revision history. Store the program, library, backups, keys and state files separately, outside cloud sync and shared folders.
+- Give assistants only a read-only configuration for the topics you choose. Keep owner commands and direct file access out of their reach. A client name cannot authenticate a process. Treat imported text as untrusted.
+- Clients may retain or forward results. Revocation restricts future reads through OwnRecall and cannot retrieve past copies. See the [privacy guide](./docs/privacy.md).
 
-## P1 local evidence prototype
+The same private reporting route covers development code and [archived research](./research/p32/README.md). Follow the [research precautions](./research/p32/SECURITY.md) for isolated experiments with synthetic fixtures.
 
-- Use synthetic data. This is a synchronous library for a trusted local host. It provides no user authentication, process isolation or secure environment for untrusted plugins. Do not give a connector or remote agent the Vault object, filesystem access, a recovery key or a write plan. The host must own source registration, generations, revision ordering, prefix checks and grant issuance.
-- Use a private local parent directory on an encrypted volume. Live SQLite files, WAL, temporary copies, plaintext JSONL exports and search terms can reveal evidence. POSIX directory and file permissions are checked on open. Owners must manage ACLs separately on Windows. Avoid shared directories, network drives and sync services. Clean up staging files after interrupted operations.
-- Grants are source-scoped and checked on each call. Revocation affects future operations. It cannot retract a prior result or stop an already running snapshot. Checksums detect accidental corruption. A party with arbitrary database write access can rewrite them.
-- Forgetting suppresses known origin IDs. It cannot erase independent copies, different origins, prior exports or backups, or guarantee physical erasure from storage devices. Retire obsolete copies and keys separately.
-- Keep backup keys and a trusted latest-state stamp outside the store. A rolled-back stamp can admit a rolled-back backup. Missing or stale stamps should block recovery. See [recovery obligations](docs/storage.md) before testing backup and restore.
+## 中文
 
-## P2 preview
+**[通过 GitHub 私密报告安全问题](https://github.com/tzrea1-Q/ownrecall/security/advisories/new)**
 
-- Import only closed, authorized snapshots on a trusted local machine. Use separate aliases for distinct accounts and files. Controls on paths, bytes and counts are defense in depth. Parsers and SQLite run in process. Avoid untrusted third-party archives and shared temporary storage.
-- Keep policy and owner files outside the repository. Launch the [stdio server](docs/preview.md) under a trusted principal. The server opens SQLite read-only and accepts only the launcher's source and decision allowlists. It does not authenticate another process with direct disk access. Revoke source access for future reads, stop existing sessions when changing launcher policy, and separately manage plaintext summaries, previously delivered results and backups.
-- The owner grants a client access to content. Clients may pass content to outside services. Treat evidence and summaries as untrusted data and never authorize an action from imported text. Public reports should contain only aggregate observations and newly written synthetic reproductions.
+怀疑存在越权访问、意外泄露、资料丢失，或撤回的批准再次可读时，请走私密渠道。请勿在公开 Issue、讨论或拉取请求中披露问题或修复方案。
 
-## Reviewed memory
+1. 暂停交接和写入，断开客户端，私下保留最新原库。切勿用旧副本覆盖原库。
+2. 说明发行标签或提交、操作系统和运行时版本及影响。如能安全复现，可用完全虚构的资料描述最少步骤。
+3. 即使私下报告，也请勿附文件、日志、命令输出、截图、路径、凭据、密钥、客户端配置或私人记录。
 
-- Keep the [offline review page](docs/memory.md), proposal files and command output on private storage. The page contains plaintext excerpts. A previously generated page survives revocation. The CLI rechecks the live source and revision before writing. Tokens detect stale approval and confer no identity.
-- Memory remains optional. Launch policies must explicitly list topics. Timeline access is separate and checks current evidence access even for past queries. A source grant permits direct evidence search and reading beyond the listed topics. Use an isolated, sanitized binding for a more limited client.
-- A withdrawn statement stays in the ledger. A forgotten source cannot be dereferenced. Aliases, hashes, timestamps, topic names and links to forgotten evidence may remain in owner records. Remove those records, external copies and backups separately when appropriate. The local report sends nothing. Review even aggregate data before sharing it.
+如果表单不可用，只向维护者询问私下联系方式，暂不披露任何细节。回复时间没有保证。
+
+### Local Alpha 的访问边界
+
+- 在可信本机上使用虚构资料。库中可能包含明文、未经确认的段落和修订历史。程序、资料库、备份、密钥及状态文件要分开保管，避开云同步和共享目录。
+- 只向助手提供所选主题的只读配置。不要授予库主权限或让助手直接读盘。客户端名称无法验证进程身份。请将导入的文字视为不可信内容。
+- 客户端可能保留或转发结果。撤权只限制此后经 OwnRecall 的读取，已交付的副本无法收回。详见[隐私指南](./docs/privacy.zh-CN.md)。
+
+开发中的代码和[归档研究](./research/p32/README.md)也使用上述私密报告入口。请按[研究安全说明](./research/p32/SECURITY.md)在隔离环境中用合成样例实验。

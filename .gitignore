@@ -42,3 +42,8 @@ proposal.json
 
 # Optional local validation summary
 ownrecall-pilot.json
+
+# Personal exports and local trial libraries
+*.jsonl
+*.db*
+.ownrecall-alpha/

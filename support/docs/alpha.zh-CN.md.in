@@ -1,0 +1,166 @@
+# OwnRecall Local Alpha 使用指南
+
+把一个项目的决定带到另一个助手，保留可核对的出处。先试合成示例，再决定是否导入获准资料。程序不扫描账户、不自动修改助手配置、不发起模型请求。完整体验可以离线运行。
+
+## 先试一次
+
+需要启用内置 TypeScript 和 SQLite 的 Node.js 24.12 至 24.x。当前在 macOS 上验收，其他平台待单独核对。离线包已含运行依赖。请在仅自己可读、无云端同步的新目录中解压可信的 `OwnRecall_Local_Alpha.zip`，进入解压出的同名目录。避免将程序、资料库和项目源码放在一起。
+
+在安装目录中运行一条命令即可复查整次交接。无需指定项目、安装助手或登录账户。
+
+~~~sh
+node ownrecall.mjs self-check
+~~~
+
+程序在独立临时库里导入三份合成快照，用脚本确认决定，按 Codex 的 TOML 和 Claude Code 的 JSON 配置启动本机 stdio 服务。它实际调用 `get_context` 和 `read_evidence`，核对原句、来源与位置，结束后清理临时库。没有启动助手或模型，无法据此判断助手会怎样使用引文。
+
+**通过时**，输出一行 JSON，`ok` 为 `true`。第一次读到 800 像素，更正后读到 640。旧配置失效，重连需要新引用，`staleRefRejected` 为 `true`。撤销第二份来源、重建索引并重启后，`afterRevocationAndRestart` 为 `unknown`。独立旁证仍说明代码已实现 640、部署未知。单独撤回这条旁证后，`afterWithdrawal` 也为 `unknown`。
+
+**失败时**，命令以非零状态结束，按终端提示检查失败步骤。先暂停实际交接。离线包可运行 `node ownrecall.mjs --check-install` 核对 Node 和随包运行文件，该检查无法认证发布者。若要快速查看进程内示例，可用 `node ownrecall.mjs demo`。它不会启动独立的交接服务。
+
+想分步试用，请在同一终端运行以下命令。它会新建独立的临时目录，任何一步失败都会停止。记下打印的路径，便于复查和清理。
+
+~~~sh
+LAB=$(mktemp -d) && printf '%s\n' "$LAB" &&
+  node ownrecall.mjs sample "$LAB/sample" &&
+  node ownrecall.mjs status "$LAB/sample" &&
+  node ownrecall.mjs activity "$LAB/sample" &&
+  node ownrecall.mjs recall "$LAB/sample" width &&
+  node ownrecall.mjs setup "$LAB/sample" codex width &&
+  node ownrecall.mjs setup "$LAB/sample" claude-code width &&
+  node ownrecall.mjs revoke "$LAB/sample" claude-code/revision &&
+  node ownrecall.mjs reindex "$LAB/sample" &&
+  node ownrecall.mjs recall "$LAB/sample" width &&
+  node ownrecall.mjs recall "$LAB/sample" build
+~~~
+
+预期先读到 640，后读到 `unknown / source_disabled`。最后的 `build` 不受影响。`setup` 仅在标准输出生成配置，含本机路径与授权信息，请勿提交或分享。合成库和实际项目分开。
+
+下载的是源码时，请先按源码根目录的 `README.zh-CN.md` 构建并解压成品。上面的命令都在解压后的成品目录运行。使用成品无需 npm。
+
+## 创建自己的项目
+
+仅使用自己有权处理的本机离线副本，尽量选用不含私人信息的测试材料。每个项目独立建库。**库中保留来源投影与历史，可能含明文、未批准的原句和其他参与者的内容。** 请选择受保护的独立目录，避免备份外传和终端日志。拥有同一用户权限的程序可能绕过交接工具直接读文件。不要在可被外部模型访问的环境中放置私人资料、输出、库或配置。
+
+### 一次打开，连续处理多个主题
+
+第一次在真实终端使用 `node ownrecall.mjs work "$DB" --new` 新建项目，之后用 `node ownrecall.mjs work "$DB"` 续做。把 `DB` 设置为受保护的新目录路径。可以用 `DB="$LAB/sample"` 指向刚创建的合成库来练习续做，省去新建步骤。
+
+1. 选 `1` 导入或更新快照，核对权限和数量。选 `2` 逐条记住不同主题，选 `3` 更正。可以回车复用本轮上次确认且仍启用的来源代号。每次都要核对候选、说话人和整条原句，输入 `yes` 才保存。换词用 `r`。
+2. 选 `4` 撤回一个主题，选 `5` 停用整个来源。选 `6` 核对单个主题，选 `8` 查看来源与主题清单，清单含历史。选 `7` 指定助手及空格分隔的主题来生成只读配置。输入 `q` 退出。
+3. 取消或中断后，已确认的每步都保留。重新打开同一目录，先看清单，再核对要继续的主题。不要重复导入未变化的快照。若导入的是修订后的 Markdown，依赖旧版本的主题都需要重新核对。
+
+### 只做一次首次交接
+
+以下示例会新建临时项目，只用虚构资料演练。记下输出的目录，长期使用请选择自己的受保护存储位置。
+
+~~~sh
+unset DB
+PROJECT=$(mktemp -d) && printf '%s\n' "$PROJECT" &&
+  node ownrecall.mjs start "$PROJECT/project" &&
+  DB="$PROJECT/project"
+~~~
+
+依次输入来源代号、快照路径、导入确认、主题代号、类型、关键词和选中的编号。核对每份资料的权限和每条引文的完整语义。只有输入小写 `yes` 才确认当前步骤。最后可按回车跳过生成配置。
+
+在 `start`、`remember` 和 `correct` 的终端中，没找到引文可以直接换词。选句时输错编号可以重选，输入 `r` 可换词重新查找，接下来只按新列表编号选择。回车结束查找或取消选句，Ctrl+C 或 Ctrl+D 退出。之前已确认的操作会保留。`start` 只新建，退出后先用 `status` 核对，已导入的来源可以用 `remember` 继续。也可用 `init` 只创建空库。
+
+| 输入 | 来源代号示例 | 接受与限制 |
+| --- | --- | --- |
+| Codex | `codex/first` | 已关闭的单会话 JSONL。仅从可识别的用户消息中找候选，跳过已知子智能体和代理转发等内容 |
+| Claude Code | `claude-code/work` | 已关闭的单会话 JSONL。过滤已知系统标记、工具结果及分支消息 |
+| Markdown | `markdown/notes` | UTF-8 文档。选择整行，包括该行的其他内容。文档可由多人或机器编写，库主必须核对归属 |
+
+使用普通文件，非空且不超过 32 MiB，JSONL 末行也要换行。名称使用 1 至 80 个英文字母、数字、点、下划线或连字符，首位为字母或数字。输入内容与关键词可用中文。会话变动时用**新代号**，核对旧来源是否仍应保留权限。Markdown 可以沿用原代号导入修订版，旧依据失效后需重新确认。修改磁盘上的原文件不会自动通知库。
+
+### 接着导入、更正和撤回
+
+下面假定已用 `start` 确认了 `width`，并有一份有权导入的新文件。先核对 `DB` 指向刚创建的项目。以下是独立操作，请按需逐条执行，不要整段粘贴。将文件路径替换为自己的合成示例。不存在的主题用 `remember`。有现行或失去依据的旧批准时用 `correct`，两者都要选原句。可选类型为 `decision`、`fact`、`preference` 和 `experience`。
+
+~~~sh
+node ownrecall.mjs import "$DB" markdown/revision "/path/to/approved.md"
+node ownrecall.mjs correct "$DB" width decision markdown/revision
+node ownrecall.mjs remember "$DB" build fact markdown/revision
+node ownrecall.mjs recall "$DB" width
+node ownrecall.mjs status "$DB"
+node ownrecall.mjs verify "$DB"
+~~~
+
+仅在确定要撤回该批准时，单独运行 `node ownrecall.mjs withdraw "$DB" width` 并核对原句。
+
+- 导入预览中 `records` 为投影条目，`skipped` 为跳过项，`omitted` 为省略项，`missingTimes` 为时间缺失项。`duplicate` 表示重复快照。导入只存可支持的投影，附件、分支、关系和部分元数据会缺失。发现数量异常时先取消核对。
+- 关键词搜索最多检查 25 条命中，最多显示 10 条候选。关键词和单条引文上限均为 512 个 UTF-16 代码单元。对话会过滤部分代码、引用和可疑消息。筛选可能漏掉合格内容，也不能证明作者身份。没有候选只说明本次窗口未找到，请改用更具体的词或核对原件。若一句话缺上下文或混有无关内容，请取消。
+- 每个主题对应一条当前批准。`withdraw` 经确认后撤回该主题，`revoke DIR FORMAT/ALIAS` **立即**停用整份来源，影响所有依赖它的主题。撤权失败应暂停使用，重新核对 `status` 中的 `enabled`。停用与撤回都保留历史，也无法远程收回先前已交付的副本。默认新库每主题 256 个事件，简化入口为撤回保留最后一格。本次试用不提供并列、定时或复杂历史审核入口。
+- 自动化调用时，标准输入重定向后 `import`、`remember`、`correct`、`withdraw` 先返回 JSON 预览。关键词通过标准输入传入，不放在命令参数中。核对后重复原命令和输入，追加 `--confirm TOKEN`。导入使用 `token`，其余使用所选 `candidates` 项中的 `token`。记忆确认有效期为 15 分钟。库状态或对应输入发生变化时重新预览，切勿从私人记录自动批准。`applied: false` 代表尚未写入。
+
+### 查看自己的维护记录
+
+运行 `node ownrecall.mjs activity "$DB"` 可以核对本库的写入次数。它只读已有批准账本，不另记日志，不显示正文、名称或具体日期。`sample` 合成库也会计数，例如新建后应有两次记录、一次更正。导入、查询、整份来源撤权和重建索引均不计入写入。计数也包括脚本确认，不能据此推断用户留存或节省的时间。
+
+| 字段 | 含义 |
+| --- | --- |
+| `recorded`、`corrected`、`withdrawn` | 分别为未替代旧批准的记录、替代旧批准的更正和单独撤回次数 |
+| `daysWithWritesUTC`、`topicsOnMultipleDaysUTC` | 分别为有写入的 UTC 日期数、在多个 UTC 日期写入的主题数 |
+| `writesAfterWeek` | `no_events` 表示没有写入，`too_early` 表示首次写入距今不足 168 小时。满 168 小时后，若有写入与首次相隔至少 168 小时则为 `observed`，否则为 `not_observed` |
+
+## 给另一个助手读取
+
+**多主题交接**在库主菜单选 `7` 或直接运行 `node ownrecall.mjs handoff "$DB" codex width build`。换成 `claude-code` 可生成另一种配置。只列出接手所需的 1 至 16 个不同主题。缺少有效批准时整份配置不生成。客户端可以看到所选主题代号。
+
+使用 `handoff` 配置时，`get_context` 必须传 `{"topic":"width"}` 这样的精确主题，`read_evidence` 只传该次返回的 `ref`。某一主题更正、撤回、修订或被撤权后，旧配置对它返回 `unknown`，其余仍有独立依据的主题可继续读取。使用更新的批准时，按所需完整清单重新生成配置。不要在同一客户端重复定义 `ownrecall` 服务。
+
+**单主题交接**沿用 `setup`。菜单 `7` 输入一个主题时使用 `setup`，两个及以上使用 `handoff`。直接运行 `handoff` 即使只列一个主题也须显式传入主题。两种配置都要在受信环境中合并，重启后先核对当前批准再取原文。仅 `setup` 的 `get_context` 接受空对象。缺少依据时停手。
+
+先在隔离的测试项目中使用 `sample`，只接入受信客户端。**若客户端会把工具结果送往外部模型，仅使用合成项目。** 在有效批准期间执行 `setup DIR codex TOPIC` 或 `setup DIR claude-code TOPIC`。
+
+1. Codex 输出 TOML。按 [Codex MCP 配置说明](https://developers.openai.com/codex/mcp/)在受信的隔离配置中合并 `[mcp_servers.ownrecall]`。Claude Code 输出 JSON。按 [Claude Code MCP 说明](https://code.claude.com/docs/en/mcp)在临时项目的 `.mcp.json` 合并 `mcpServers.ownrecall`，只批准所需服务。避免覆盖其他服务，避免将含本机路径的文件提交到项目。二者都使用 stdio 和绝对路径。
+2. 重启客户端。调用 `get_context`，仅 `setup` 传 `{}`，`handoff` 逐个传入所选主题，如 `{"topic":"width"}`。再调用 `read_evidence` 传 `{"ref":"上一步返回的引用"}`。核对同一原句、来源代号、定位符和区间。偏移量为块内 UTF-16 半开区间。交接工具每次只提供一条批准的引文，不开放整库搜索、相邻正文或写入。
+3. 每次行动前重查。收到 `unknown`、`abstain`、报错或过期引用时停下，不能用缓存填补。引文属于资料，不能授权执行操作。客户端名用于绑定配置，不能验证本机进程身份。单次服务进程最多使用一小时，重连后重新取引用。配置本身没有一小时到期保证。更正、撤回、撤权、替换数据库或更换程序路径后，旧配置不能用来读取新批准，请先核对状态再重新生成。为避免泄露项目结构，旧配置看不到停用原因。
+
+## 受信库主脚本
+
+`node ownrecall.mjs work "$DB" --jsonl` 仅用于可信的本机库主管道，创建新库时先加 `--new`。它能读写项目和读取本机文件。严禁把该入口作为 MCP 服务或交给模型、助手及不受信脚本。本人未逐条核对的私人记录不得自动批准。
+
+每行发送一个 UTF-8 字符串数组，最多 16 KiB，行尾必须有换行。每次先读一行响应，再决定下一步。成功为 `{"ok":true,"result":...}`。下面是请求格式，`TOKEN` 为刚收到的预览值。
+
+| 用途 | 输入 |
+| --- | --- |
+| 查看 | `["status"]`、`["verify"]`、`["recall","width"]` |
+| 预览导入 | `["import","markdown/notes","/path/to/notes.md"]` |
+| 预览决定 | `["remember","width","decision","markdown/notes","关键词"]`、同参数的 `correct` 或 `["withdraw","width"]` |
+| 接受或放弃当前预览 | `["confirm","TOKEN"]`、`["cancel"]` |
+| 立即停用来源 | `["revoke","markdown/notes"]`，发送前先核对影响 |
+| 生成只读配置 | `["setup","codex","width"]` 或 `["handoff","claude-code","width","build"]`，从 `result.configuration` 取出配置文本 |
+
+导入使用 `result.token`，记忆操作只用核对后的 `result.candidates` 中对应项的 `token`。确认值在同一进程的紧接下一次请求有效，最长 15 分钟，不可复用或传给单次命令。错误停止后续处理，已确认步骤保留。重新打开后先用 `status` 和 `recall` 核实，再重新预览。关闭标准输入可退出。工作期间不要替换安装目录、库或程序。
+
+## 库主备份与隔离恢复
+
+**仅在原库仍可核实最新状态时使用。** 先关闭客户端和其他写入进程，全程停写。这个流程可以在升级前演练恢复、在新目录核验修订。原库丢失、被替换或无法读取状态时会拒绝恢复。请另行保管获准的原始材料。不要把备份、密钥、状态或这两个命令交给助手。
+
+在受信的本机 POSIX 文件系统上试一次。以下命令只生成合成数据。记下打印的临时目录，核对后自行清理。
+
+~~~sh
+LAB=$(mktemp -d) && printf '%s\n' "$LAB" &&
+  mkdir -m 700 "$LAB/archives" "$LAB/keys" "$LAB/state" &&
+  node ownrecall.mjs sample "$LAB/project" &&
+  node ownrecall.mjs backup "$LAB/project" "$LAB/archives/one" "$LAB/keys/one" "$LAB/state/one" &&
+  node ownrecall.mjs restore "$LAB/check" "$LAB/archives/one" "$LAB/keys/one" "$LAB/state/one" &&
+  node ownrecall.mjs verify "$LAB/check" &&
+  node ownrecall.mjs status "$LAB/check"
+~~~
+
+样例的备份、恢复和核验均应显示 `revisions: 6`。恢复返回 `allSourcesDisabled: true`。三个来源的 `enabled` 都是 `false`。原先已撤权的来源也会保持停用。批准账本同时停用，`topics` 为空，`recall` 无法读取旧批准，`setup` 和 `handoff` 不能据此生成配置。
+
+- `backup DIR ARCHIVE KEY_FILE STATE_FILE` 在三个分开的私有目录中新建加密归档、随机的 32 字节密钥文件和状态文件。参数只填路径。状态文件记录原库绝对路径、身份及从原库独立读取的状态戳。三个目录都需预先建好、仅限本人访问，与项目库分开且互不嵌套。请用加密卷，避开同步目录和链接。程序不会覆盖已有文件。
+- `restore NEW_DIR ARCHIVE KEY_FILE STATE_FILE` 只向已有私有父目录下的**全新目录**恢复。目标与原库、备份材料都要分开。原库新增、更正、撤回或撤权后，旧备份失效，包括旧版程序做出的写入。请重新停写，用三个新文件名备份。保管好状态文件及所在目录，切勿改名、改写或回滚。原库必须一直可信且保持最新。即使状态文件保持不变，仅将原库内容原地退回旧版也可能让旧备份通过。这里没有独立的防回退计数器。
+- 预检后程序独占新建 `STATE_FILE.restore`，每份状态只用一次。核验通过后写入隔离库的新状态。中断、失败或没收到成功结果时，停止操作，保护密钥、目标和可能含明文的 `.ownrecall-*`、`.restore-*` 暂存目录。即使已有目录或回执也需核对现场。不要删除领取记录、手动补写状态或自动重试。
+
+**继续使用**时请把隔离库留作核验。原库的配置和已交付内容不会被远程撤回，请单独停用旧客户端。确认原库仍可信时，核对 `status`、`recall` 后继续使用原库。需要另建工作库时，运行 `node ownrecall.mjs work "$NEW_DB" --new`，只重导有权使用的最新版原件，逐条重新批准，再按当前所需主题生成并整体替换配置。不要从旧备份推断今天仍然有效的授权。
+
+## 排查、升级与卸载
+
+- `recall` 显示 `not_recorded` 时核对主题和项目，`withdrawn` 表示已撤回，`source_disabled` 表示依据被停用，`source_changed` 表示指向的版本不再有效，`needs_review` 需要进一步核对。有冲突时先完成审核。不要自动恢复旧值或放宽权限。
+- 路径错误时先用 `help` 核对命令。若怀疑索引异常，先停止相关客户端，保留完整独立备份，再用 `verify` 核对。`reindex` 会重建索引并验证，不会恢复被撤权的依据。数据损坏时停止写入，保留现场，在独立目录验证备份。
+- 重装或升级前停写，保留旧程序和可核验的独立备份。将新程序解压到另一目录，先运行 `--check-install` 和 `self-check`，再在受保护的独立副本上运行 `verify`、`status` 并核对授权。普通目录副本仍含明文和原授权，请勿连接到助手。出错时先停写核对，切勿用升级前的副本覆盖后来的更正或撤权。不要混装文件或假定任意历史库可直接迁移。此入口使用固定库标识 `local-alpha` 和任务 `project`。
+- 卸载时先停用客户端配置、关闭服务。核对数据目录与程序目录相互独立后，仅移除解压出的程序目录。项目库、离线快照、终端记录与备份由库主分别管理。不要将真实记录、路径、配置、授权值或数据库附到问题单。复现请使用 `demo` 或自己编写的合成例子。

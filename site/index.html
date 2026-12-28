@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-CSGPCd/yT5cMSDjj6sIXYRkamAJuwOcAdi5iW1bkFdY='; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Hand a project decision to your next coding assistant with the quote you approved. Explore a three-step example and download the OwnRecall Local Alpha.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tzrea1-q.github.io/ownrecall/">
+  <meta property="og:title" content="OwnRecall · What can the next assistant still cite?">
+  <meta property="og:description" content="Keep project decisions on your machine. Share the exact quote, correct it and see when a client should stop.">
+  <meta property="og:image" content="https://tzrea1-q.github.io/ownrecall/share.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Approved at 800 px, corrected to 640 px, unknown after the source is disabled.">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>OwnRecall · Hand off decisions with exact quotes</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23045143' rx='10'/%3E%3Cpath fill='%23FFFBEF' d='M8 11h10v11l-7 7H8l4-8H8z'/%3E%3Cpath fill='%23FAC074' d='M22 11h10v11l-7 7h-3l4-8h-4z'/%3E%3C/svg%3E">
+  <script>
+    function setLanguage() {
+      const hash = location.hash;
+      const chinese = hash === '#zh' || (hash !== '#en' && new URLSearchParams(location.search).get('lang') === 'zh');
+      document.documentElement.lang = chinese ? 'zh-CN' : 'en';
+      for (const link of document.querySelectorAll('.locale')) {
+        link.setAttribute('aria-current', link.lang === document.documentElement.lang ? 'page' : 'false');
+      }
+      document.title = chinese ? 'OwnRecall · 把决定和原话一起交给新助手' : 'OwnRecall · Hand off decisions with exact quotes';
+    }
+    setLanguage();
+    document.addEventListener('DOMContentLoaded', setLanguage);
+    window.addEventListener('hashchange', setLanguage);
+  </script>
+  <style>
+    :root {
+      --ink: #102f29;
+      --pine: #045143;
+      --accent: #076859;
+      --muted: #506760;
+      --paper: #f8f8f1;
+      --line: #ccd6cb;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --serif: Georgia, "Times New Roman", serif;
+      font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      overflow-wrap: anywhere;
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, p, blockquote, fieldset, legend { margin: 0; padding: 0; border: 0 }
+    a { color: var(--pine); text-underline-offset: 0.22em; text-decoration-thickness: 1px }
+    a:hover { text-decoration-thickness: 2px }
+    a:focus-visible, input:focus-visible + label { outline: 3px solid #ad4b03; outline-offset: 0.22rem }
+    svg { display: block; flex: none }
+    code { font: 0.93em var(--mono) }
+    .sr-only, input[type="radio"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+      margin: 0;
+    }
+    /* Fragment links and native radios keep both languages and all three steps usable offline without JS. */
+    html[lang="en"] #zh:not(:target) [lang="zh-CN"]:not(.locale,.quote),
+    :is(html[lang="zh-CN"], #zh:target) [lang="en"]:not(.locale) { display: none }
+    #zh { width: min(75rem, 100% - clamp(2rem, 10vw, 10rem)); margin: 0 auto }
+    header, footer, nav, .identity, .languages, .actions, .download, .external, .links {
+      display: flex;
+      align-items: center;
+    }
+    header, footer { justify-content: space-between; gap: 1rem }
+    header { padding: 1.3rem 0; border-bottom: 1px solid var(--line) }
+    .identity { gap: 0.65rem; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.05em }
+    nav, .links, .actions { font-size: 0.95rem; font-weight: 550 }
+    nav, .links { gap: 1.6rem }
+    nav a, .links a, .external { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: none }
+    nav a:hover, .links a:hover, .external:hover { text-decoration: underline }
+    .external { gap: 0.32rem }
+    .external svg { width: 0.95rem; height: 0.95rem }
+    .languages { gap: 0.15rem; font-size: 0.86rem }
+    .locale { justify-content: center; min-width: 2.75rem; position: relative }
+    .locale::before { content: ""; position: absolute; inset: 0.3rem 0; z-index: -1; border-radius: 0.4rem }
+    html[lang="en"] #zh:not(:target) [href="#en"]::before,
+    :is(html[lang="zh-CN"], #zh:target) [href="#zh"]::before { background: #dae9dc; border: 1px solid #bfd5c6 }
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1.03fr;
+      align-items: center;
+      gap: clamp(2rem, 4.75vw, 4.75rem);
+      padding: clamp(3.25rem, 6vw, 6rem) 0;
+    }
+    .intro, fieldset { min-width: 0 }
+    .release, .example, .source, .topic {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font: 0.8rem/1.4 var(--mono);
+      color: var(--muted);
+    }
+    .release { gap: 0.82rem; color: var(--accent) }
+    .release strong, .example { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.09em; font-weight: 650 }
+    .release strong { display: flex; align-items: center; gap: 0.55rem }
+    .release strong::before { content: ""; width: 1.35rem; height: 0.14rem; background: currentColor }
+    h1 {
+      margin: 1.35rem 0;
+      font: 400 clamp(3.2rem, 5.15vw, 4.35rem)/1.06 var(--serif);
+      letter-spacing: -0.048em;
+      text-wrap: balance;
+    }
+    h1 em { color: var(--accent) }
+    h1 [lang="zh-CN"] {
+      font: 650 clamp(2.8rem, 4.1vw, 3.55rem)/1.27 "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      letter-spacing: 0;
+    }
+    h1 [lang="zh-CN"] em { font-style: normal }
+    .lede { text-wrap: pretty; max-width: 30rem; color: #37554c; font-size: clamp(1.07rem, 1.38vw, 1.18rem); line-height: 1.64 }
+    .actions { margin: 2rem 0 1.1rem; gap: 0.5rem 1.4rem; flex-wrap: wrap }
+    .download {
+      gap: 0.64rem;
+      padding: 0.95rem 1.35rem;
+      color: white;
+      background: var(--pine);
+      border-radius: 0.58rem;
+      font-size: 1rem;
+      font-weight: 620;
+      text-decoration: none;
+    }
+    .download:hover { background: #076957 }
+    .actions .external { text-decoration: underline }
+    .requirements { color: var(--muted); font-size: 0.87rem; line-height: 1.7 }
+    /* Handoff illustration */
+    fieldset {
+      position: relative;
+      border-radius: 1.13rem;
+      border: 1px solid #c4d1c5;
+      background: #fffffc;
+      box-shadow: 0 1.1rem 2.2rem -1rem #17392620, 0 0.28rem 0.4rem -0.2rem #17392608;
+      --inset: clamp(1.3rem, 2.25vw, 2rem);
+    }
+    .example { padding: 1.45rem var(--inset) 0; color: var(--accent) }
+    .question { display: block; padding: 0.45rem var(--inset) 1.05rem; font-size: clamp(1.13rem, 1.58vw, 1.36rem); font-weight: 620; line-height: 1.3; letter-spacing: -0.025em }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.52rem;
+      min-height: 3rem;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 560;
+      border-top: 1px solid var(--line);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    label + input + label { border-left: 1px solid var(--line) }
+    label:hover { background: #f0f5ee }
+    input:checked + label { background: #e1f1e7; color: var(--pine); border-bottom-color: var(--accent) }
+    input:focus-visible + label { outline-offset: -4px }
+    .number { font: 0.8rem/1 var(--mono); font-weight: 600 }
+    .panels { grid-column: 1 / -1 }
+    .panels [data-step] { display: none }
+    #approve:checked ~ .panels [data-step="1"],
+    #correct:checked ~ .panels [data-step="2"],
+    #revoke:checked ~ .panels [data-step="3"] { display: block }
+    .diagram {
+      display: grid;
+      grid-template-columns: 52% 1fr;
+      align-items: center;
+      gap: 7%;
+      padding: 1.9rem var(--inset);
+      background-color: #0b3933;
+      background-image: radial-gradient(#ffffff24 0.8px, transparent 1px);
+      background-size: 14px 14px;
+      color: white;
+    }
+    .landscape { position: relative; color: #c8f2da }
+    .landscape svg { width: 100% }
+    .frame { width: 100%; padding: 3px; border: 1px solid currentColor; transition: width 0.32s ease }
+    .measure {
+      position: absolute;
+      inset: auto 0 -10px;
+      width: 100%;
+      height: 8px;
+      border-inline: 1px solid;
+      transition: width 0.32s ease;
+    }
+    .measure::after { content: ""; display: block; margin-top: 3px; border-top: 1px solid }
+    .landscape { aspect-ratio: 2 / 1; display: grid; align-items: center; margin-bottom: 0.55rem }
+    #correct:checked ~ .panels :is(.frame, .measure) { width: 80% }
+    #revoke:checked ~ .panels .frame { border: 1px dashed #ffcc94 }
+    #revoke:checked ~ .panels .frame svg { opacity: 0.17; filter: grayscale(1) }
+    #revoke:checked ~ .panels .measure { display: none }
+    .topic { color: #c1dfd4; font-size: 0.94rem }
+    .result { font-weight: 520; font-size: clamp(3.6rem, 5.55vw, 4.8rem); letter-spacing: -0.055em; line-height: 1.1; font-variant-numeric: tabular-nums }
+    .result small { font-size: 0.4em; letter-spacing: -0.035em; font-weight: 400 }
+    .result code { font-size: 0.55em; color: #ffcc94; letter-spacing: -0.06em }
+    .evidence { margin: 0 var(--inset); padding: 1.35rem 0; min-height: 9rem }
+    .source { text-wrap: balance; color: var(--accent); font-size: 0.8rem }
+    blockquote, .stop { font-weight: 600; font-size: 1.1rem; margin: 0.33rem 0 0.42rem; letter-spacing: -0.015em }
+    .stop { color: #8c410c }
+    .note, .independent { font-size: 0.93rem; color: #435f56; line-height: 1.5 }
+    .independent { margin: 0 var(--inset); padding: 1.05rem 0 1.35rem; border-top: 1px solid var(--line) }
+    .independent .source { margin-bottom: 0.25rem }
+    .independent code { color: var(--ink); font-size: 1em; font-weight: 650 }
+    /* Local trial and documentation */
+    .trial {
+      padding: 2.15rem 0 2.45rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: clamp(1.5rem, 4vw, 4rem);
+      border-top: 1px solid var(--line);
+    }
+    .trial h2 { font-size: 1.1rem; letter-spacing: -0.018em; margin-bottom: 0.55rem }
+    .trial p { font-size: 0.95rem; color: var(--muted); line-height: 1.65 }
+    footer { border-top: 1px solid var(--line); padding: 1rem 0 1.35rem; flex-wrap: wrap; color: var(--muted); font-size: 0.88rem }
+    .links { flex-wrap: wrap; gap: 0 1.6rem; font-size: 0.9rem }
+    @media (max-width: 62rem) {
+      #zh { max-width: 38rem }
+      .hero { grid-template-columns: 1fr; gap: 2.5rem }
+      .lede { max-width: 32rem }
+      h1 { font-size: clamp(2.5rem, 9.8vw, 4.3rem) }
+      h1 [lang="zh-CN"] { font-size: clamp(2rem, 7.5vw, 3.3rem) }
+      .trial { grid-template-columns: 1fr }
+      .diagram { padding: 1.55rem var(--inset) }
+      .result { font-size: clamp(2.5rem, 10.2vw, 4.25rem) }
+      .evidence { min-height: auto }
+    }
+    @media (max-width: 34rem) {
+      header { gap: 0.35rem; padding: 0.9rem 0 }
+      .identity { font-size: 1.23rem; gap: 0.4rem }
+      .identity svg { width: 1.85rem; height: 1.85rem }
+      nav { gap: 0.55rem; font-size: 0.87rem }
+      .hero { gap: 1.8rem; padding: 2rem 0 }
+      h1 { margin: 1.1rem 0 0.9rem; font-size: 10.15vw }
+      h1 [lang="zh-CN"] { font-size: 8.15vw }
+      .lede { font-size: 1rem; line-height: 1.55 }
+      .actions { gap: 0.4rem 1rem; margin: 1.35rem 0 0.75rem; font-size: 0.9rem }
+      .download { padding: 0.85rem 0.95rem; gap: 0.48rem; font-size: 0.94rem }
+      .requirements { font-size: 0.8rem }
+      fieldset { --inset: 1.05rem }
+      .question { font-size: 1.09rem }
+      label { font-size: 0.88rem; gap: 0.32rem }
+      .number { font-size: 0.72rem }
+      .diagram { grid-template-columns: 50% 1fr; gap: 6%; padding: 1.34rem var(--inset) }
+      .topic { font-size: 0.85rem }
+      .result code { font-size: 0.53em }
+      .trial { padding-bottom: 2.1rem }
+      footer { flex-direction: column-reverse; align-items: start; gap: 0.8rem }
+      .links { gap: 0 1rem }
+    }
+    @media (max-width: 23rem) {
+      nav .external svg { display: none }
+      .languages { gap: 0 }
+      nav { gap: 0.4rem }
+      .number { display: none }
+      .actions { gap: 0.35rem 0.6rem }
+      .actions .external svg { display: none }
+      .result { font-size: 2.1rem }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .frame, .measure { transition: none }
+    }
+    @media (forced-colors: active) {
+      input:checked + label, .download { border: 2px solid Highlight }
+      html[lang="en"] #zh:not(:target) [href="#en"],
+      :is(html[lang="zh-CN"], #zh:target) [href="#zh"] { outline: 2px solid Highlight }
+    }
+  </style>
+</head>
+<body id="en">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="arrow" viewBox="0 0 16 16">
+      <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+  <div id="zh">
+    <header>
+      <div class="identity">
+        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40">
+          <rect width="40" height="40" fill="#045143" rx="10"/>
+          <path fill="#fffbef" d="M8 11h10v11l-7 7H8l4-8H8z"/>
+          <path fill="#fac074" d="M22 11h10v11l-7 7h-3l4-8h-4z"/>
+        </svg>
+        OwnRecall
+      </div>
+      <nav>
+        <a class="external" href="https://github.com/tzrea1-Q/ownrecall">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div class="languages">
+          <a class="locale" lang="en" hreflang="en" href="#en" aria-label="English">EN</a>
+          <a class="locale" lang="zh-CN" hreflang="zh-CN" href="#zh" aria-label="简体中文">中文</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="headline">
+        <div class="intro">
+          <div class="release"><strong>Local Alpha</strong> v0.1.0-alpha.1</div>
+          <h1 id="headline">
+            <span lang="en">Hand off decisions<br><em>with exact quotes.</em></span>
+            <span lang="zh-CN">把决定和原话<br><em>一起交给新助手。</em></span>
+          </h1>
+          <p class="lede">
+            <span lang="en">OwnRecall keeps project records on your machine. You choose which topics to share. Your next coding assistant can check each approved quote at its source.</span>
+            <span lang="zh-CN">项目记录留在本机。你选择分享哪些主题，接手的编程助手就能核对你确认过的原话、出处和位置。</span>
+          </p>
+          <div class="actions">
+            <a class="download" title="OwnRecall_Local_Alpha.zip" href="https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip">
+              <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 2v10m-4-4 4 4 4-4M2.5 13v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3"/>
+              </svg>
+              <span lang="en">Download ZIP</span><span lang="zh-CN">下载成品 ZIP</span>
+            </a>
+            <a class="external" lang="en" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/start.md">Verify &amp; install <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="external" lang="zh-CN" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/start.zh-CN.md">校验与安装 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+          <p class="requirements">
+            <span lang="en">macOS or Linux · Node.js 24.12–24.x<br>Chinese prompts · Use invented data only</span>
+            <span lang="zh-CN">macOS 或 Linux · Node.js 24.12 至 24.x<br>中文终端提示 · 试用时只用虚构资料</span>
+          </p>
+        </div>
+
+        <fieldset aria-labelledby="question">
+          <legend class="sr-only"><span lang="en">Choose a step</span><span lang="zh-CN">选择交接步骤</span></legend>
+          <div class="example">
+            <span lang="en">Illustration · Synthetic data</span>
+            <span lang="zh-CN">三步图解 · 合成资料</span>
+          </div>
+          <div class="question" id="question">
+            <span lang="en">Which thumbnail width is approved?</span>
+            <span lang="zh-CN">现在批准的缩略图宽度是多少？</span>
+          </div>
+          <div class="steps">
+            <input type="radio" id="approve" name="step" aria-controls="handoff" checked>
+            <label for="approve"><span class="number">01</span><span lang="en">Approve</span><span lang="zh-CN">确认</span></label>
+            <input type="radio" id="correct" name="step" aria-controls="handoff">
+            <label for="correct"><span class="number">02</span><span lang="en">Correct</span><span lang="zh-CN">更正</span></label>
+            <input type="radio" id="revoke" name="step" aria-controls="handoff">
+            <label for="revoke"><span class="number">03</span><span lang="en">Revoke</span><span lang="zh-CN">撤权</span></label>
+
+            <div class="panels" id="handoff" aria-live="polite" aria-atomic="true">
+              <div class="diagram">
+                <div class="landscape" aria-hidden="true">
+                  <div class="frame">
+                    <svg viewBox="0 0 320 150" fill="none">
+                      <defs>
+                        <linearGradient id="sky" x2="0" y2="1">
+                          <stop stop-color="#91d4c2"/><stop offset="0.68" stop-color="#f9e5b9"/>
+                        </linearGradient>
+                        <linearGradient id="lake" x2="0.1" y2="1">
+                          <stop stop-color="#f4d190"/><stop offset="1" stop-color="#6fb2a6"/>
+                        </linearGradient>
+                        <path id="fir" fill="#0a413b" d="M0 0-5 12-2 11-9 22-4 21-12 33-5 31-14 44-2 42-2 50H2V42L14 44 5 31 12 33 4 21 9 22 2 11 5 12Z"/>
+                      </defs>
+                      <path fill="url(#sky)" d="M0 0h320v150H0z"/>
+                      <circle cx="220" cy="50" r="29" fill="#ffad58"/>
+                      <path stroke="#fff6dd" stroke-width="2.5" stroke-linecap="round" d="M15 28h37m-8-6h26m87 21h40m73-22h26"/>
+                      <path fill="#75b7a8" d="m0 50 32 18 47-29 43 32 39-21 55 33 40-26 40 27 24-9v48H0Z"/>
+                      <path fill="#39897d" d="m0 86 35-26 15 7 62-47 46 43 19-8 40 32 49-16 54 15v30H0Z"/>
+                      <path fill="#fcf3cd" d="m74 49 38-29 31 29-25-13 5 10-17-9-14 14 1-9Z"/>
+                      <path fill="#226459" d="m0 62 23 8 17-5 51 23 26-8 64 26 27-10 34-14 28-20 10 2 40-32v85H0Z"/>
+                      <path fill="url(#lake)" d="M0 103h320v47H0z"/>
+                      <path fill="#18534d" d="m0 88 34-4 35 13 51 6 24 5-48 4-96 1Zm320-18-43 12-9-3-30 17-20 3-17 7 119 2Z"/>
+                      <path stroke="#fff2c9" stroke-width="2" stroke-linecap="round" d="M156 110h34m-54 10h31m20-2h55m-38-5h13m-57 16h50m-12 5h37m-128 4h36"/>
+                      <path fill="#0a413b" d="M0 100q40-4 70 13l27 5 62 14-32 6-31 12H0Zm320-12-57 17-40 5 34 7 34 7-50 11-56 15h135Z"/>
+                      <use href="#fir" transform="translate(20 48) scale(1.52)"/>
+                      <use href="#fir" transform="translate(46 66)"/>
+                      <use href="#fir" transform="translate(67 86) scale(.70)"/>
+                      <use href="#fir" transform="translate(85 92) scale(.60)"/>
+                      <use href="#fir" transform="translate(308 42) scale(1.6)"/>
+                      <use href="#fir" transform="translate(282 64) scale(.95)"/>
+                      <use href="#fir" transform="translate(260 80) scale(.64)"/>
+                    </svg>
+                  </div>
+                  <div class="measure"></div>
+                </div>
+                <div>
+                  <div class="topic">width</div>
+                  <div class="result" data-step="1">800 <small>px</small></div>
+                  <div class="result" data-step="2">640 <small>px</small></div>
+                  <div class="result" data-step="3"><code>unknown</code></div>
+                </div>
+              </div>
+
+              <div class="evidence" data-step="1">
+                <div class="source">
+                  <span lang="en">Codex · codex/first · line 2</span>
+                  <span lang="zh-CN">Codex · codex/first · 第 2 行</span>
+                </div>
+                <blockquote lang="zh-CN" class="quote">“我们决定使用 800 像素。”</blockquote>
+                <p class="note" lang="en">Before the correction, you approved 800 px. The next assistant can check the exact line in the Codex session.</p>
+                <p class="note" lang="zh-CN">更正前，你确认了 800 像素。接手的助手可按出处和行号核对 Codex 会话里的原句。</p>
+              </div>
+              <div class="evidence" data-step="2">
+                <div class="source">
+                  <span lang="en">Claude Code · claude-code/revision · line 1</span>
+                  <span lang="zh-CN">Claude Code · claude-code/revision · 第 1 行</span>
+                </div>
+                <blockquote lang="zh-CN" class="quote">“我们决定改用 640 像素。”</blockquote>
+                <p class="note" lang="en">You change the decision to 640 px. The old reference expires. Reconnect with a new configuration and check the new quote.</p>
+                <p class="note" lang="zh-CN">你把宽度改为 640 像素。旧引用失效。请用新配置重连，获取新引用并核对原句。</p>
+              </div>
+              <div class="evidence" data-step="3">
+                <div class="source">
+                  <span lang="en">Claude Code · source disabled</span>
+                  <span lang="zh-CN">Claude Code · 来源已停用</span>
+                </div>
+                <p class="stop"><span lang="en">Stop and ask the owner.</span><span lang="zh-CN">暂停修改，向库主确认。</span></p>
+                <p class="note" lang="en">You disabled the correction source. After reindexing and restart, 800 px stays retired. The 640 px build can’t prove approval.</p>
+                <p class="note" lang="zh-CN">你停用了更正来源。重建索引并重启后，旧决定 800 像素仍然失效。代码里的 640 像素无法证明当前批准的宽度。</p>
+              </div>
+            </div>
+          </div>
+          <div class="independent">
+            <div class="source">
+              <code>build</code>
+              <span lang="en">· markdown/notes · line 2</span>
+              <span lang="zh-CN">· markdown/notes · 第 2 行</span>
+            </div>
+            <p lang="zh-CN" class="quote">“代码已实现 640 像素，部署未知。”</p>
+            <p lang="en">A separate Markdown note confirms the 640 px implementation. Deployment is unverified.</p>
+            <p lang="zh-CN">独立的 Markdown 笔记只证明实现情况。</p>
+          </div>
+        </fieldset>
+      </section>
+
+      <div class="trial">
+        <section>
+          <h2><span lang="en">Run the offline check</span><span lang="zh-CN">运行离线自查</span></h2>
+          <p lang="en">Verify the ZIP against a <a href="https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/SHA256SUMS">SHA-256 digest</a> you trust independently. Use a POSIX shell, <code>shasum</code>, <code>unzip</code> and Node.js with built-in TypeScript and SQLite. The check needs no account, assistant or API key.</p>
+          <p lang="zh-CN">请从独立可信渠道核对 <a href="https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/SHA256SUMS">SHA-256 摘要</a>，再校验成品。需要 POSIX shell、<code>shasum</code>、<code>unzip</code> 及启用内置 TypeScript 和 SQLite 的 Node.js。自查无需账号、助手或 API 密钥。</p>
+        </section>
+        <section>
+          <h2><span lang="en">Choose what to share</span><span lang="zh-CN">选择分享的内容</span></h2>
+          <p lang="en">Use authorized offline copies of UTF-8 Markdown or a single finished Codex or Claude Code session in JSONL, up to 32 MiB per file. Review the speaker and full quote, then <a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/clients.md">share selected topics via read-only MCP</a>.</p>
+          <p lang="zh-CN">只导入获准使用的离线副本。支持 UTF-8 Markdown 或 Codex、Claude Code 已结束的单会话 JSONL，每份最多 32 MiB。请先核对说话人和完整原句，再<a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/clients.zh-CN.md">通过只读 MCP 分享选定的主题</a>。</p>
+        </section>
+        <section>
+          <h2><span lang="en">Use invented data</span><span lang="zh-CN">只用虚构资料试用</span></h2>
+          <p lang="en">The library may store unapproved passages in plaintext. <a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/privacy.md">Keep it out of the assistant’s reach</a>. Revocation limits future reads through OwnRecall. Clients can keep or forward earlier copies.</p>
+          <p lang="zh-CN">资料库可能以明文保存未经确认的段落。请<a href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/privacy.zh-CN.md">把库放在助手读不到的位置</a>。撤权只限制今后通过 OwnRecall 的读取，客户端仍可能保留或转发已有副本。</p>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <span>OwnRecall · MIT</span>
+      <div class="links">
+        <a lang="en" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/troubleshooting.md">Troubleshooting</a>
+        <a lang="zh-CN" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/troubleshooting.zh-CN.md">故障排查</a>
+        <a lang="en" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/build.md">Build from source</a>
+        <a lang="zh-CN" href="https://github.com/tzrea1-Q/ownrecall/blob/main/docs/build.zh-CN.md">从源码构建</a>
+        <a href="https://github.com/tzrea1-Q/ownrecall/blob/main/SUPPORT.md"><span lang="en">Support</span><span lang="zh-CN">获取帮助</span></a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

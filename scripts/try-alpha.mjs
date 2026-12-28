@@ -6,10 +6,9 @@ import { isBuiltin } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const version = "v0.1.0-alpha.1";
-const name = "OwnRecall_Local_Alpha.zip";
-const size = 265036;
-const digest = "b6fbe4419dd7ef2e7af5f35ea35c7147151f92dd5abf5895e6eff0f8ebc16751";
+const { version, name, size, digest } = JSON.parse(
+  readFileSync(new URL("../release.json", import.meta.url), "utf8")
+);
 const usage = "usage: node scripts/try-alpha.mjs --download | ./OwnRecall_Local_Alpha.zip";
 const help = {
   runtime: "Use Node.js 24.12–24.x on macOS or Linux with TypeScript and SQLite enabled. 请先检查 Node 版本和内置功能。",

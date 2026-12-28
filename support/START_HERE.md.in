@@ -1,0 +1,6 @@
+# OwnRecall Local Alpha v0.1.0-alpha.1
+
+[English quickstart](docs/alpha.md) · [本机安装、试用、升级和卸载说明](docs/alpha.zh-CN.md)。
+请将程序和数据分开存放。在此目录运行 `node ownrecall.mjs --check-install`，
+通过后运行 `node ownrecall.mjs self-check` 自动核对两种配置及撤权，
+也可运行 `node ownrecall.mjs demo` 查看合成案例。

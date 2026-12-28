@@ -1,14 +1,51 @@
-name: Research checks
+name: OwnRecall checks
 
 on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  product:
+    name: Source build on Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24.12.0', '24.x']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Exercise the proposed program independently of frozen digests
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check:changes
+      - name: Check reviewed inputs and verify the actual program archive
+        run: |
+          sha256sum --strict -c SOURCE.sha256
+          npm run check
+          git diff --exit-code
+      - name: Rebuild from the standalone source with an offline npm cache
+        run: |
+          python3 -I -B scripts/source.py "$RUNNER_TEMP/source.zip"
+          cd "$RUNNER_TEMP"
+          unzip -q source.zip
+          cd OwnRecall_Alpha_Source
+          sha256sum --strict -c SOURCE.sha256
+          npm ci --offline --ignore-scripts --no-audit --no-fund
+          npm run check
+
   alpha:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
@@ -26,6 +63,9 @@ jobs:
           node scripts/try-alpha.mjs --download
 
   snapshot:
+    defaults:
+      run:
+        working-directory: research/p32
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -38,6 +78,9 @@ jobs:
         run: python3 research/repro/evidence_probe.py
 
   contract:
+    defaults:
+      run:
+        working-directory: research/p32
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
@@ -70,7 +113,7 @@ jobs:
         with:
           repository: byteowlz/hstry
           ref: 0a780c01ee8b93741ee220a65a5c15c7ebd12da0
-          path: hstry
+          path: research/p32/hstry
           sparse-checkout: |
             adapters
             testdata/claude-code
@@ -80,3 +123,49 @@ jobs:
         run: |
           npm run compare:upstream -- ./hstry
           node research/repro/preview-raw.mjs ./hstry
+
+  site:
+    name: Stage the public example
+    needs: [product, alpha, snapshot, contract]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  deploy:
+    name: GitHub Pages
+    needs: site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Skip a superseded main build inside the deployment lock
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "A newer main revision owns the next deployment."
+          fi
+      - name: Deploy only the example
+        if: steps.revision.outputs.current == 'true'
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
