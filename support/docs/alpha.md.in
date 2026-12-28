@@ -1,0 +1,130 @@
+# OwnRecall Local Alpha
+
+Carry a project decision from one assistant to another with a quote you can check against its source.
+
+## Try it offline
+
+Use Node.js 24.12 through 24.x with built-in TypeScript and SQLite enabled. This alpha was tested on macOS. Extract a trusted `OwnRecall_Local_Alpha.zip` into a new, private folder outside cloud sync. Open a terminal in the extracted `OwnRecall_Local_Alpha` folder. Dependencies are bundled. **Terminal prompts are in Chinese.**
+
+```sh
+node ownrecall.mjs self-check
+```
+
+Look for one JSON line with `"ok":true`. The Chinese quotes in `before` and `corrected` change from 800 to 640 pixels. The old configuration expires. Reconnecting requires a fresh reference (`staleRefRejected: true`). After revocation, reindexing and restart, `afterRevocationAndRestart` is `unknown`. Independent evidence still says 640 was implemented, with deployment unknown. Withdrawing it gives `afterWithdrawal: "unknown"`.
+
+The check imports three synthetic snapshots into a temporary library and scripts the approvals. It starts local stdio servers using Codex TOML and Claude Code JSON, calls `get_context` and `read_evidence`, checks quotes, sources and locations, then cleans up. No assistant or model runs. How an assistant uses the evidence remains untested.
+
+**If the check exits nonzero**, pause the handoff. Read the failing step and run `node ownrecall.mjs --check-install` to check Node and bundled files. This cannot authenticate the publisher. Fix the reported issue and rerun `self-check`. For a quick in-process example without a separate server, run `node ownrecall.mjs demo`.
+
+## Inspect the steps yourself
+
+Keep the same terminal open. Save the printed test folder for cleanup. Stop if any command fails.
+
+```sh
+unset TRIAL_DB
+LAB=$(mktemp -d) && printf '%s\n' "$LAB" &&
+  node ownrecall.mjs sample "$LAB/sample" &&
+  node ownrecall.mjs recall "$LAB/sample" width &&
+  node ownrecall.mjs activity "$LAB/sample" &&
+  TRIAL_DB="$LAB/sample"
+```
+
+Check the 640-pixel quote and its source. Expect `recorded: 2`, `corrected: 1`, `withdrawn: 0`. Activity reads the existing approval ledger without adding logs or showing text, names or exact dates. Scripted approvals count. Imports, queries, source revocations and reindexing do not. Counts cannot establish retention or time saved.
+
+Practice resuming with `node ownrecall.mjs work "$TRIAL_DB"` in the same terminal. Choose `8` to list sources and topics, `6` then `width` to check its current approval, and `q` to quit. Leave the sample unchanged for now.
+
+## Share read-only access
+
+Use a trusted client in an isolated test project. Give assistants only the read-only MCP configuration. **Never grant owner access. Use only synthetic data with external models.** OwnRecall does not scan accounts, change client settings or call models.
+
+Choose **one** command below. To share multiple topics, use `handoff` or choose `7` in the owner menu and enter the client and space-separated topic IDs.
+
+```sh
+node ownrecall.mjs handoff "$TRIAL_DB" codex width build
+node ownrecall.mjs handoff "$TRIAL_DB" claude-code width build
+```
+
+List only what the assistant needs (1–16 distinct topics). The client sees these IDs. If any approval is missing or invalid, no configuration is generated.
+
+For a single topic, you can still use `setup`. Menu option `7` chooses `setup` for one topic and `handoff` for two or more. Calling `handoff` directly always requires an explicit topic in `get_context`, even for a list of one.
+
+```sh
+node ownrecall.mjs setup "$TRIAL_DB" codex width
+node ownrecall.mjs setup "$TRIAL_DB" claude-code width
+```
+
+If you connect a client, add the printed configuration or replace its existing `ownrecall` entry. Keep only one entry. Restart the client and ask the assistant to check each topic before acting.
+
+1. With `handoff`, call `get_context` with an exact topic ID, such as `{"topic":"width"}`. With `setup` only, pass `{}`.
+2. Call `read_evidence` with only the `ref` from that response. Check the full quote, source and location. Stop if the evidence is missing.
+
+After a correction, withdrawal, source revision or revocation, the old configuration returns `unknown` for the affected topic. Other topics with independent evidence remain available. To use new approvals, regenerate the configuration with the full list of topics you still need.
+
+## Test revocation and withdrawal
+
+Run these commands only on the sample. Revocation immediately disables the entire source.
+
+```sh
+test -n "$LAB" && test "$TRIAL_DB" = "$LAB/sample" &&
+  node ownrecall.mjs revoke "$TRIAL_DB" claude-code/revision &&
+  node ownrecall.mjs reindex "$TRIAL_DB" &&
+  node ownrecall.mjs recall "$TRIAL_DB" width &&
+  node ownrecall.mjs recall "$TRIAL_DB" build &&
+  node ownrecall.mjs withdraw "$TRIAL_DB" build
+```
+
+Expect `width` to be `unknown` and `build` to remain confirmed. The last command previews withdrawal. Review the quote and type `yes` at the prompt. In noninteractive use, repeat the command with `--confirm TOKEN`, replacing `TOKEN` with the candidate token from the preview. Recall `build` again to see `unknown`.
+
+## Your own project
+
+Use only authorized offline copies, preferably without personal information. **Stored excerpts and history may include plaintext, unapproved quotes and other participants' words.** Keep a private library per project, separate from the program and source code. Avoid off-device backups and terminal logs. Programs running as your user may read files directly. Keep private snapshots, libraries, output and configurations out of reach of external models.
+
+Set `DB` to a fresh path in a protected directory. In an interactive terminal, run `node ownrecall.mjs work "$DB" --new` once. Resume with `node ownrecall.mjs work "$DB"` at the same path.
+
+| Menu | Action |
+| --- | --- |
+| `1` 导入或更新快照 | Import or update a snapshot. Enter a source ID such as `markdown/notes` and the file path. Check permission and record counts before typing `yes`. |
+| `2` 记住 · `3` 更正 | Add one topic or correct one. When prompted, press Enter to reuse this session's last confirmed source if still active. |
+| `4` 撤回主题 · `5` 停用来源 | Withdraw one topic or disable an entire source. |
+| `6` 核对主题 · `8` 查看来源与主题 | Check one current approval or list sources and topics, including history. |
+| `7` 交接给助手 · `q` 退出 | Print a read-only configuration or quit. |
+
+For example, after importing `markdown/notes` with a line containing `640`, choose `2`. Enter `width` for the topic, `markdown/notes` for the source, `decision` for the type, then `640` as the search term. Option `3` uses the same order. Enter `r` to try another keyword. Check the candidate's source, speaker and **entire quote** before selecting its number and typing `yes` to save. Markdown has no verified speaker. Check authorship yourself.
+
+Confirmed steps survive cancellation or interruption. Reopen the library, choose `8`, then `6` to check your topic. Skip unchanged snapshots. After importing revised Markdown, use `3` to review and correct each topic that relied on the previous version.
+
+For the single-topic walkthrough, set `NEW_DB` to another fresh private path and run `node ownrecall.mjs start "$NEW_DB"`. Review the import and quote as above. Press Enter at the configuration prompt to skip sharing.
+
+**Owner scripts only.** Reserve `node ownrecall.mjs work "$DB" --jsonl` for trusted local scripts. For a new library, insert `--new` before `--jsonl`. It can read and write the project and read local files. Never expose it as an MCP server or give it to an assistant, model or untrusted script. Never auto-approve private records without personally reviewing each one.
+
+## Back up and verify an isolated restore
+
+**The owner must still be able to verify the current state of the original library.** Stop clients and all writers for the entire operation. Use this procedure to rehearse recovery before an upgrade or verify revisions in a new directory. If the original is lost, replaced or its current state is unreadable, recovery stops. Keep authorized source materials separately. Never give an assistant these commands, the backup, key or state files.
+
+Try this synthetic example on a trusted local POSIX filesystem. Save the printed test folder for cleanup.
+
+```sh
+LAB=$(mktemp -d) && printf '%s\n' "$LAB" &&
+  mkdir -m 700 "$LAB/archives" "$LAB/keys" "$LAB/state" &&
+  node ownrecall.mjs sample "$LAB/project" &&
+  node ownrecall.mjs backup "$LAB/project" "$LAB/archives/one" "$LAB/keys/one" "$LAB/state/one" &&
+  node ownrecall.mjs restore "$LAB/check" "$LAB/archives/one" "$LAB/keys/one" "$LAB/state/one" &&
+  node ownrecall.mjs verify "$LAB/check" &&
+  node ownrecall.mjs status "$LAB/check"
+```
+
+Check for `revisions: 6` in all three results from backup, restore and verification. Restore reports `allSourcesDisabled: true`. All three sources show `enabled: false`. Any previously revoked sources stay disabled. The approval ledger is disabled too, so `topics` is empty, `recall` cannot read previous approvals and neither `setup` nor `handoff` can issue configurations for them.
+
+- `backup DIR ARCHIVE KEY_FILE STATE_FILE` creates an encrypted archive, a file with a fresh 32-byte key and a state file. Pass only paths. The state records the original path, project identity and a stamp read independently from the original library. Use three existing private directories separate from each other and the library. Avoid nesting, links and cloud sync. Use encrypted storage. Existing files are never replaced.
+- `restore NEW_DIR ARCHIVE KEY_FILE STATE_FILE` requires a **new directory** under an existing private parent. Keep it separate from the original and backup materials. New imports, corrections, withdrawals or revocations invalidate earlier backups, even when an older client made the change. Stop writes and create a fresh backup with three new filenames. Keep the state file in place and protect its directory against edits and rollback. The original must remain current and trustworthy. An in-place rollback of the original alone can make an old backup pass, even with unmodified state files. There is no independent monotonic counter.
+- After preflight, restore reserves the credential by creating `STATE_FILE.restore` exclusively. Each state file can be used once. The reservation receives the new isolated library's state after verification. On interruption, failure or missing acknowledgement, stop and protect the key, target and any `.ownrecall-*` or `.restore-*` folders, which may contain plaintext. Inspect them even if a directory or receipt exists. Never delete the reservation to retry, reconstruct credentials from an archive or retry automatically.
+
+**To resume work**, leave the restored copy isolated. Stop old clients separately. Restoring cannot revoke the original project's active configurations or recall delivered content. If the original remains trustworthy, check `status` and `recall` before resuming there. To start over, use `node ownrecall.mjs work "$NEW_DB" --new` at a fresh path. Import only current, authorized originals. Review and approve each topic again, then replace the whole client configuration with one for the topics still needed.
+
+## Upgrade
+
+Stop writers and keep the previous installation and a verified independent backup. Extract the new program to a separate folder, run `--check-install` and `self-check`, then check `verify`, `status` and grants on a private copy. Plain directory copies retain plaintext and previous permissions. Keep them disconnected from assistants. If anything fails, pause and reconcile changes before switching programs. Never overwrite later corrections or revocations with an older copy. Compatibility with arbitrary historical libraries is unverified.
+
+## Uninstall
+
+Disconnect clients and remove any OwnRecall configuration you added. Stop running servers. Delete the extracted folder and the printed test folder. Remove other libraries and original snapshots separately only if you intend to discard them.

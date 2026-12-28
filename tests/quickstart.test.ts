@@ -4,6 +4,7 @@ import { chmodSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import release from "../release.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
 
 const entry = fileURLToPath(new URL("../scripts/try-alpha.mjs", import.meta.url));
@@ -12,7 +13,7 @@ function trial(args: string[], flags: string[] = [], unreadable = false) {
   const dir = mkdtempSync(join(tmpdir(), "trial α "));
   try {
     const local = "not-a-user-record.zip";
-    writeFileSync(join(dir, local), Buffer.alloc(265036));
+    writeFileSync(join(dir, local), Buffer.alloc(release.size));
     if (unreadable) chmodSync(join(dir, local), 0);
     const result = spawnSync(process.execPath, [...flags, entry, ...args], {
       cwd: dir, encoding: "utf8", timeout: 10000,

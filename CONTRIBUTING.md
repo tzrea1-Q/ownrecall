@@ -1,46 +1,61 @@
 # Contributing to OwnRecall
 
-The most useful early contribution is a small, reproducible example of a memory error or an export format the project could lose information from. English and Chinese reports are welcome.
+[简体中文](#中文)
+
+We welcome contributions in English or Chinese. **Start from `main` and target `main`** for both code and documentation. Follow this guide even if a guide bundled with a release names another branch.
 
 ## Local Alpha
 
-Try the [one-time check](README.md#run-a-one-time-check-from-main) with invented data. A failure shows a short step name. For a routine problem with v0.1.0-alpha.1, [choose the step in the public form](https://github.com/tzrea1-Q/ownrecall/issues/new?template=local-alpha.yml). Keep the preset title. If possible, repeat once in a fresh temporary directory. Update the same issue when the outcome changes.
+For a routine problem, [choose a public form](./SUPPORT.md). Keep the preset title, use only the dropdowns and attach nothing. For unexpected access, disclosure or data loss, stop sharing and [report privately](./SECURITY.md).
 
-Only submit the choices. Never include output, files, screenshots, paths, configurations or personal records. For unexpected access, disclosure or data loss, stop sharing and [report privately](SECURITY.md). A successful self-check sends no report. CI and repeated downloads are not independent trials.
+### A small first contribution
 
-用虚构资料做[一次性自查](README.zh-CN.md#从-main-运行一次性自查)。遇到普通问题时，尽量在新临时目录复试一次，然后在[公开表单](https://github.com/tzrea1-Q/ownrecall/issues/new?template=local-alpha.yml)选择出错的步骤，保留预设标题。结果变化时更新原问题即可。请只提交选项，不附输出、文件、截图、路径、配置或私人记录。涉及越权、泄露、资料损失时请暂停交接并[私下报告](SECURITY.md)。自查不会自动提交反馈。
+Try the sample in the [English](./docs/start.md) and [Chinese](./docs/start.zh-CN.md) guides. Add a short question and answer after the revocation step. Why does `width` become `unknown` while `build` still says 640 px? Explain what each source can establish. The sample needs no personal files or assistant.
 
-Target `main` for the entry script, documentation and research baseline. For changes to the released program, follow the [product contribution guide](https://github.com/tzrea1-Q/ownrecall/blob/v0.1.0-alpha.1/CONTRIBUTING.md) and target `release/local-alpha`. 入口脚本、首页和研究基线的改动提交到 `main`，成品改动按[产品贡献说明](https://github.com/tzrea1-Q/ownrecall/blob/v0.1.0-alpha.1/CONTRIBUTING.md#中文)提交到 `release/local-alpha`。
+## Prepare a pull request
 
-## Propose a change
+1. Keep the change focused. Update both language versions when guidance changes. Put current instructions in `docs/`. Leave published archives and the historical [research baseline](./research/p32/README.md) intact.
+2. For a behavior change, add a small regression test with data invented from scratch. Include a case where a quote should be unavailable. If you reuse code, identify its source, revision and license.
+3. Follow the [build guide](./docs/build.md). From the root of a trusted checkout, run the checks below. They build and run the local package and check the documentation.
 
-1. Describe the source, version, channel, expected behavior and observed gap. Check [the inventory](docs/sources.csv) before adding a new group.
-2. Build a **synthetic** fixture from scratch. Use fictitious identities, paths, timestamps and content. Include the case that should fail or stay unknown.
-3. Explain which fields can be preserved and which are unavailable. Address duplicate imports, partial input, corrections and loss of access.
-4. Document the original license and pinned revision of any reused material. Keep upstream snapshots separate from product support claims.
-5. Run the local checks and include the commands and outcome in the pull request.
-
-## Check a change
-
-Use Node.js 24.12+ (24.x), npm and Python 3.12 with SQLite FTS5. Run these commands from the repository root.
-
-~~~sh
-npm ci --ignore-scripts
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
 npm run check
-npm run bench:vault -- --quick
-npm run bench:preview -- --quick
-npm run demo:handoff
-python3 -m unittest discover -s tests -v
-python3 research/repro/evidence_probe.py
 git diff --check
-~~~
+```
 
-For entry changes, also run `node scripts/try-alpha.mjs /path/to/OwnRecall_Local_Alpha.zip` using the original release ZIP. The separate `alpha` CI job uses `--download` to exercise the same check at the minimum supported Node version.
+The checkout check reads staged paths. For a new document, add its path to `PUBLIC_FILES` in sorted order and stage both files. The build inputs are listed separately in `SOURCE.sha256`. GitHub's automatic source archives include the entire tagged tree. Review every added file, including history and notices, even if the program won't ship it.
 
-[Input v1](docs/input-v1.md) explains schema updates and replay invariants. Add a negative test for any new loss or cursor behavior. The Python suite checks the source inventory, evidence records, local Markdown links and memory rules. The larger synthetic experiment reports timings that vary by machine. See [research](research/README.md) for optional upstream replays.
+Test edits first with `npm run check:changes` against trusted working sources. This exercises behavior independently of release verification. A source or package change can fail verification against `SOURCE.sha256` or `PRODUCT.sha256`. Explain expected differences for review. Never refresh digests just to pass a check.
 
-## Protect contributors and users
+Review the staged diff before committing. Describe the change, checks run, outcomes and any checks skipped. Keep logs, output, screenshots, local paths, credentials, configurations, archives, libraries and personal records out of commits and pull requests.
 
-Keep raw data, exports, credentials, private repository names, screenshots and production logs out of issues, tests and commits. Inspect the staged diff before pushing. Treat imported content as untrusted data. See [SECURITY.md](SECURITY.md) for sensitive findings.
+## 中文
 
-For storage and memory changes run `npm run bench:scale -- --quick` and `npm run bench:memory`. Check the [fixed questions](fixtures/preview/memory-questions.jsonl) and document any changed failure counts. Use `node research/repro/review-smoke.mjs` on a Chrome host. The browser test accepts a trusted `CHROME_BIN` executable and uses synthetic local data only. See [reproduction instructions](research/README.md).
+欢迎用中文或英文贡献。代码和文档都从 **`main`** 创建分支，拉取请求的目标也选 **`main`**。若旧版随包指南指定了其他分支，请以本页为准。
+
+### 反馈试用问题
+
+普通问题请[选择公开表单](./SUPPORT.md#中文)，保留预设标题，只选下拉项，不上传附件。遇到越权、泄露或资料丢失，请暂停交接并[私密报告](./SECURITY.md#中文)。
+
+### 适合第一次贡献的小改动
+
+对照[中文上手指南](./docs/start.zh-CN.md)和[英文版](./docs/start.md)中的样例，在停用来源的步骤后加一组简短问答。`width` 已变成 `unknown`，为什么 `build` 仍显示 640 像素？解释两份来源各能证明什么。内置样例无需个人文件，也无需连接助手。
+
+### 准备拉取请求
+
+1. 一次聚焦一个改动。使用说明有变化时，同步更新中英文版本。现行指南放在 `docs/`，保留已发布的附件和[历史研究基线](./research/p32/README.md)。
+2. 修改行为时，用完全虚构的资料补充最小回归测试，覆盖引文应该不可读的情况。复用代码时请注明来源、版本及许可证。
+3. 按[构建指南](./docs/build.zh-CN.md)准备环境，在可信源码的根目录运行以下命令。检查会在本机构建并运行成品，也会检查文档。
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+git diff --check
+```
+
+仓库检查核对暂存区的路径。新增文档时，按排序把路径加入 `PUBLIC_FILES`，将两份文件一起暂存。构建输入另列在 `SOURCE.sha256`。GitHub 自动生成的源码归档包含整个标签文件树。即使成品无需某份文件，也要检查新增文件、提交历史和许可声明。
+
+可先对可信改动运行 `npm run check:changes`，单独验证行为。源码或成品内容变动可能导致 `SOURCE.sha256` 或 `PRODUCT.sha256` 校验失败。请说明预期差异，留待评审。切勿只为通过检查而刷新摘要。
+
+提交前核对暂存的改动。拉取请求中简述改动、运行过的检查、结果和未检查的部分。请勿在提交或拉取请求中包含日志、输出、截图、本机路径、凭据、配置、压缩包、资料库或私人记录。

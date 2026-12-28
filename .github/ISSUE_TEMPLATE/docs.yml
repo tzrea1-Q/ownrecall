@@ -1,0 +1,53 @@
+name: Documentation · 文档问题
+description: Flag a problem in a guide using only the choices below · 仅用下拉选项反馈指南问题
+title: "[Docs] OwnRecall"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public. Keep the preset title and select only the dropdown choices.**
+        Never include files, screenshots, output, logs, paths, credentials, configurations or personal records.
+        For unexpected access, disclosure or data loss, stop here and [report privately](https://github.com/tzrea1-Q/ownrecall/security/advisories/new).
+
+        **内容公开。请保留预设标题，只提交下拉选项。**
+        请勿提供文件、截图、输出、日志、路径、凭据、配置或私人记录。
+        涉及越权、泄露或资料丢失时请停止填写并[私密报告](https://github.com/tzrea1-Q/ownrecall/security/advisories/new)。
+  - type: dropdown
+    id: guide
+    attributes:
+      label: Guide · 指南
+      options:
+        - "README · 首页"
+        - "Get started · 快速上手"
+        - "Clients · 客户端"
+        - "Privacy · 隐私"
+        - "Troubleshooting · 故障排查"
+        - "Build from source · 从源码构建"
+        - "Support or contributing · 帮助或贡献指南"
+        - "Guide in the Local Alpha ZIP · 成品包内的指南"
+        - "Other or unsure · 其他或不确定"
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language · 语言
+      options:
+        - "English · 英文"
+        - "Simplified Chinese · 简体中文"
+        - "Both · 两种语言"
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: Problem · 问题类型
+      options:
+        - "Broken link · 链接失效"
+        - "Unclear step · 步骤不清楚"
+        - "Missing prerequisite · 缺少前置条件"
+        - "Example differs from the guide · 示例与说明不一致"
+        - "Translation or wording · 翻译或措辞问题"
+        - "Other or unsure · 其他或不确定"
+    validations:
+      required: true
