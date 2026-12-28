@@ -1,0 +1,40 @@
+name: Local Alpha
+
+on:
+  push:
+    branches: [release/local-alpha]
+  pull_request:
+    branches: [release/local-alpha]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Rebuild and test on Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24.12.0', '24.x']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Check the committed source inventory
+        run: |
+          sha256sum --check --strict SHA256SUMS
+          git ls-files | LC_ALL=C sort > "$RUNNER_TEMP/actual.txt"
+          { cut -c 67- SHA256SUMS; echo SHA256SUMS; } | LC_ALL=C sort > "$RUNNER_TEMP/expected.txt"
+          diff -u "$RUNNER_TEMP/expected.txt" "$RUNNER_TEMP/actual.txt"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Rebuild and test a synthetic handoff from the resulting ZIP
+        run: |
+          python3.12 -I -B build.py "$RUNNER_TEMP/OwnRecall_Local_Alpha.zip"
+          python3.12 -I -B verify.py "$RUNNER_TEMP/OwnRecall_Local_Alpha.zip"
+          git diff --exit-code
