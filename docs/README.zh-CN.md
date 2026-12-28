@@ -4,7 +4,9 @@
 
 | 我想做什么 | 从哪里开始 |
 | --- | --- |
-| 了解两种用法 | [写购物车和选火车](https://tzrea1-q.github.io/ownrecall/#zh) · [试用个人偏好](clients.zh-CN.md#personal) · [运行商品图尺寸自查](start.zh-CN.md#check) |
+| 认识 OwnRecall | [核心能力](https://tzrea1-q.github.io/ownrecall/#zh-features) · [工作原理](https://tzrea1-q.github.io/ownrecall/#zh-how) · [开发者和个人助手示例](https://tzrea1-q.github.io/ownrecall/#zh-examples) |
+| 了解分享范围 | [试试只分享一行](https://tzrea1-q.github.io/ownrecall/#zh-preview) · [在本机核对结果](clients.zh-CN.md#personal) |
+| 更正和停用 | [切换商品图要求](https://tzrea1-q.github.io/ownrecall/#zh-changes) · [运行一次性自查](start.zh-CN.md#check) |
 | 保留一份程序 | [校验、安装和创建样例项目](start.zh-CN.md#install) |
 | 了解哪些资料会离开本机 | [隐私和撤权](privacy.zh-CN.md) |
 | 接入 Codex 或 Claude Code | [支持范围](clients.zh-CN.md#inputs) · [库主菜单](clients.zh-CN.md#menu) · [配置](clients.zh-CN.md#configure) · [验收](clients.zh-CN.md#verify) |

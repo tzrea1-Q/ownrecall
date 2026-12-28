@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="236" viewBox="0 0 960 236" role="img" aria-labelledby="summary">
+  <title id="summary">You choose what to share</title>
+  <rect width="960" height="236" fill="#073F36" rx="18"/>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#A4DFBF">
+      <path d="M141 35h22l13 13v27h-35z M163 35v13h13 M150 56h17m-17 9h12"/>
+      <path d="M783 51v-6a14 14 0 0 1 28 0v6 M778 51h38v24h-38z M797 61v5"/>
+      <path d="M274 99h48l-10-10m10 10-10 10m318-10h48l-10-10m10 10-10 10"/>
+    </g>
+    <circle cx="480" cy="55" r="23" fill="#FAC074"/>
+    <path d="m469 55 8 8 14-16" stroke="#073F36" stroke-width="4"/>
+  </g>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <text x="158" y="111" fill="#FFFDF2" font-size="25" font-weight="650">Import locally</text>
+    <text x="158" y="144" fill="#BFE2D4" font-size="21">Chats or notes</text>
+    <text x="480" y="111" fill="#FFFDF2" font-size="25" font-weight="650">Approve a quote</text>
+    <text x="480" y="144" fill="#BFE2D4" font-size="21">You pick the words</text>
+    <text x="797" y="111" fill="#FFFDF2" font-size="25" font-weight="650">Share by topic</text>
+    <text x="797" y="144" fill="#BFE2D4" font-size="21">Read-only with sources</text>
+    <path d="M33 171H927" stroke="#40746C"/>
+    <text x="480" y="212" fill="#FAC074" font-size="22" font-weight="550">Change of plan? Correct the quote or stop sharing.</text>
+  </g>
+</svg>
