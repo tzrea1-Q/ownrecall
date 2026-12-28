@@ -1,21 +1,31 @@
 # OwnRecall
 
-**换一个编程助手接手项目时，把你确认过的决定和原话一起交给它。** 记录留在本机。你可以选择分享哪些主题，随时更正决定，或停用不再适用的来源。
+**换个编程助手，不用从头讲起。** OwnRecall 把记录保存在本机。你选出要分享的那句话，新助手就能核对原话和出处。
 
 [English](README.md) · [Local Alpha v0.1.0-alpha.1](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1) · [MIT 许可](LICENSE) · [构建检查](https://github.com/tzrea1-Q/ownrecall/actions/workflows/checks.yml)
 
-**[下载本机试用版](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip)** · [校验与安装](docs/start.zh-CN.md#install) · [在线体验三步交接](https://tzrea1-q.github.io/ownrecall/#zh)
+**[下载本机试用版](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/OwnRecall_Local_Alpha.zip)** · [校验与安装](docs/start.zh-CN.md#install) · [看交接示例](https://tzrea1-q.github.io/ownrecall/#zh)
 
-[![合成示例。先批准 800 像素，再更正为 640 像素，停用更正来源后，当前批准值为未知。](docs/assets/handoff.zh-CN.svg)](https://tzrea1-q.github.io/ownrecall/#zh)
+## “去结账”按钮该跳到哪儿？
 
-如果代码已经用了 640 像素呢？独立笔记仍能证明**实现了多少**，却无法证明**目前批准了多少**。遇到 `unknown` 时，助手应暂停这项决定，向库主确认。
+假设你在开发一家网店。昨天，你在 Codex 里定下了一条规则。
+
+> 游客可以直接下单，不用先登录。
+
+今天，你换用 Claude Code 写购物车页面。你把昨天的对话导入 OwnRecall，确认这句话，只把结账规则分享给 Claude Code。
+
+> **你**　没登录的顾客点“去结账”，要跳到登录页吗？
+>
+> **Claude Code（示例回答）**　不用。你在 Codex 里说过，游客可以直接下单。我会让按钮打开结账页。
+
+你可以让 Claude Code 找出这句话在原对话里的位置，核对它有没有理解错。你不用把整段聊天再发一遍。
 
 ## 开始使用
 
 在 macOS 或 Linux 上准备 **Node.js 24.12 至 24.x**，启用内置 TypeScript 和 SQLite，并安装 POSIX shell 和 `unzip`。成品已含运行依赖。终端提示和样例原句使用中文。自查无需账号、模型、密钥或个人文件。
 
 - **保留程序。** [校验并解压成品 ZIP](docs/start.zh-CN.md#install)，再[创建和重开样例项目](docs/start.zh-CN.md#sample)。绿色 Code 按钮下载的是源码，使用前需[构建](docs/build.zh-CN.md)。
-- **先看效果。** [在线点选三步示例](https://tzrea1-q.github.io/ownrecall/#zh)，也可以下载 [try.html](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html) 离线打开。两种图解都只用虚构资料。
+- **先看效果。** [在线查看交接示例](https://tzrea1-q.github.io/ownrecall/#zh)，也可以下载 [try.html](https://github.com/tzrea1-Q/ownrecall/releases/download/v0.1.0-alpha.1/try.html) 离线查看下方的缩略图自查示例。
 
 ## 从 main 运行一次性自查
 
@@ -25,7 +35,20 @@
 node scripts/try-alpha.mjs --download
 ~~~
 
-成功时会看到 `PASS` 和 `width   800 → 640 → unknown`。已有成品时可以[全程离线自查](docs/start.zh-CN.md#check)。失败时按[出错步骤排查](docs/troubleshooting.zh-CN.md)。
+看到 `PASS` 就表示自查成功。程序用另一个虚构场景测试需求变更，结果是 `width   800 → 640 → unknown`。
+
+<details>
+<summary>为什么最后会显示 unknown？</summary>
+
+你把商品缩略图的宽度从 800 像素改为 640 像素。后来，你停止分享讨论新尺寸的那段对话。助手查不到新要求，也不能擅自改回已经作废的 800 像素。
+
+开发笔记只写了上次用的是 640 像素。轮到下一批商品图，助手应该问你“这次也用 640 像素吗？”
+
+[查看自查的每一步](docs/validation.zh-CN.md)
+
+</details>
+
+已有成品时可以[全程离线自查](docs/start.zh-CN.md#check)。失败时按[出错步骤排查](docs/troubleshooting.zh-CN.md)。
 
 ## 可以分享哪些内容
 

@@ -4,7 +4,7 @@
 
 | I want to… | Start here |
 | --- | --- |
-| See how a correction works | [Interactive example](https://tzrea1-q.github.io/ownrecall/) or [run the actual program once](start.md#check) |
+| See a handoff | [Guest checkout example](https://tzrea1-q.github.io/ownrecall/) · [Run the thumbnail self-check](start.md#check) |
 | Keep a copy | [Verify, install and create a sample project](start.md#install) |
 | Check what leaves my machine | [Privacy and revocation](privacy.md) |
 | Connect Codex or Claude Code | [Supported inputs](clients.md#inputs) · [Owner menu](clients.md#menu) · [Configure](clients.md#configure) · [Verify](clients.md#verify) |

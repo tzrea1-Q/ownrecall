@@ -2,7 +2,7 @@
 
 [简体中文](start.zh-CN.md) · [Home](../README.md) · [Release v0.1.0-alpha.1](https://github.com/tzrea1-Q/ownrecall/releases/tag/v0.1.0-alpha.1)
 
-Try a decision that changes from **800 px** to **640 px**. Disable the source of the correction and check what the next assistant can still cite.
+Try the bundled example without connecting an assistant. Your store changed its thumbnail size. How wide should the next batch be? The program uses invented records.
 
 | Goal | Start here |
 | --- | --- |
@@ -33,6 +33,8 @@ node scripts/try-alpha.mjs "$HOME/Downloads/OwnRecall_Local_Alpha.zip"
 ```
 
 Both paths verify the ZIP’s size and SHA-256, run the installation check and synthetic handoff in a temporary folder, then clean up. Your original ZIP and client settings stay untouched. Look for **`PASS`** and `800 → 640 → unknown` on the `width` line. You can stop here.
+
+The final `unknown` is expected. You replaced the 800 px instruction, then stopped sharing the conversation with the new size. Before creating the next batch, the assistant should ask you. [See each step](validation.md).
 
 <a name="install"></a>
 ## Keep the program for reuse

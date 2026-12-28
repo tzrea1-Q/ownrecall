@@ -2,11 +2,19 @@
 
 [简体中文](validation.zh-CN.md) · [Guides](README.md) · [Source](../verify.py)
 
-Which thumbnail width is approved? The answer may differ from what the code implements. The [example records](../app/preview/alpha-demo.ts) are invented. The owner approvals in the self-check are scripted.
+## How wide should the next batch of thumbnails be?
+
+You pick 800 px for your store’s thumbnails, then switch to 640 px to speed up loading. Later, you decide to keep the conversation about the new size private and disable it in OwnRecall.
+
+A separate development note says the code uses 640 px. That tells the assistant what someone built. Before creating new thumbnails, it should ask which size you want now. You already replaced the 800 px instruction and it can no longer read the new one, so `width` returns `unknown`.
+
+![Self-check. You change the width from 800 to 640 px, then stop sharing the new instruction. The assistant should ask before making more thumbnails.](assets/handoff.svg)
+
+The [example records](../app/preview/alpha-demo.ts) are invented. The self-check scripts the owner’s actions.
 
 | Action | Expected evidence |
 | --- | --- |
-| Approve the Codex quote | The approved `width` is 800 px. |
+| Approve the Codex quote | The requested `width` is 800 px. |
 | Correct it with the Claude Code quote | The value is 640 px. The client must use a fresh configuration and reference. |
 | Disable the correction source, reindex and restart | `width` is `unknown`. The old 800 px decision stays retired. Ask the owner before acting. |
 | Check the independent Markdown note | `build` still confirms that 640 px was implemented. Deployment remains unknown. |
@@ -14,7 +22,7 @@ Which thumbnail width is approved? The answer may differ from what the code impl
 
 ## Which test should I run?
 
-- The [interactive example](https://tzrea1-q.github.io/ownrecall/) illustrates the states. It does not start a server or read your files.
+- The [online example](https://tzrea1-q.github.io/ownrecall/) shows an invented checkout conversation. Expand the thumbnail example below it to follow the self-check. The page runs no assistant and reads no local files.
 - [Check the pinned release](start.md#check) to exercise a real local program, its temporary library and its read-only tools with two client configurations. No assistant, model or personal data participates.
 - [Rebuild and verify](build.md) to test this checkout against the reviewed program inventory. The verifier starts fresh processes, checks citations and tests the behavior after revocation. `sample` starts after correction. Use `self-check` to exercise the earlier transition too.
 - [Check your client](clients.md#verify) separately. Test a new read and the refusal of an outdated reference with invented text. A local self-check cannot prove how an assistant will use evidence.

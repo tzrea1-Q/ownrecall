@@ -109,6 +109,17 @@ class RepositoryTests(unittest.TestCase):
             self.assertIn("800 → 640 → unknown", home)
             ElementTree.parse(ROOT / f"docs/assets/handoff{lang}.svg")
 
+    def test_handoff_example_precedes_the_separate_self_check(self):
+        hero, _, walkthrough = text(SITE).partition('<details class="walkthrough">')
+        self.assertNotIn("800 像素", hero)
+        self.assertIn("800 像素", walkthrough)
+        for name in ("README.md", "README.zh-CN.md"):
+            with self.subTest(page=name):
+                intro = text(name).split("node scripts/try-alpha.mjs", 1)[0]
+                quote = next(line[2:] for line in intro.splitlines() if line.startswith("> "))
+                self.assertIn(quote, hero)
+                self.assertNotIn("unknown", intro)
+
     def test_demo_is_a_self_contained_illustration(self):
         self.assertEqual({item.name for item in SITE.parent.iterdir()}, {"index.html", "share.png"})
         page = text(SITE)
