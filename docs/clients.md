@@ -106,4 +106,4 @@ For each topic, ask the assistant to check `get_context` for `confirmed` and `ci
 
 **Stop on `unknown`, `abstain`, a mismatch, error or expired reference.** Ask the owner before proceeding. Never fill gaps with an old answer. A quote cannot grant permission to act.
 
-Each server session lasts at most one hour. Reconnect when it expires and fetch references again after any reconnect. The configuration itself can remain usable longer. After a correction or revision, review all needed topics and replace the entire configuration to share the new approval. When finished, remove the entry, disconnect and stop the server. Delete `practice` and `notes` only if you created them for this exercise and no longer need them.
+Each reference lasts at most one hour. Call `get_context` again when it expires and after any reconnect. The configuration itself can remain usable longer. After a correction or revision, review all needed topics and replace the entire configuration to share the new approval. When finished, remove the entry, disconnect and stop the server. Delete `practice` and `notes` only if you created them for this exercise and no longer need them.

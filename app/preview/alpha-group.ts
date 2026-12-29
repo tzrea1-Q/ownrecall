@@ -55,21 +55,18 @@ export function groupReader(root: string, client: Client, args: string[]) {
   try {
     check(checksum(client, session.location, grant) === expected, "invalid grant");
     const byTopic = new Map(topics.map((topic, i) => [topic, scopedCall(session, topic, grant[2 * i + 2]!)]));
-    const byRef = new Map<string, ReturnType<typeof scopedCall>>();
     function call(tool: string, args: unknown) {
       check(isObject(args) && Object.keys(args).length === 1);
       if (tool === "read_evidence") {
         check(typeof args.ref === "string" && Object.hasOwn(args, "ref"));
-        const read = byRef.get(args.ref);
+        const read = byTopic.get(session.refs.get(args.ref)?.topic ?? "");
         check(read);
         return read(tool, args);
       }
       check(tool === "get_context" && typeof args.topic === "string" && Object.hasOwn(args, "topic"));
       const read = byTopic.get(args.topic);
       check(read);
-      const result = read(tool, {});
-      if (result.ref) byRef.set(result.ref, read);
-      return result;
+      return read(tool, {});
     }
     check(projectIdentity(root).session === session.identity, "invalid grant");
     return { topics, call, close: session.db.close };

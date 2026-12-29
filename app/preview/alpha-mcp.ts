@@ -81,27 +81,33 @@ export function setup(root: string, client: Client, topic: string, launcher = pr
 export function readerSession(root: string, client: Client, group: readonly string[] = []) {
   const { location, session: identity } = projectIdentity(root);
   const db = Vault.inspectOwner(root, vaultId);
-  return { root, location, identity, db, client, group, until: performance.now() + 3_600_000 };
+  // Newer clients may share one process between conversations. References are
+  // issued one by one, so neither a refresh nor an expiry affects another holder.
+  const refs = new Map<string, { topic: string; until: number }>();
+  return { root, location, identity, db, client, group, refs };
 }
 
 export function scopedCall(session: ReturnType<typeof readerSession>, topic: string, lock: string) {
-  const { root, location, db, client, group, until } = session;
-  const ref = randomUUID();
-  let issued = false;
+  const { root, location, db, client, group, refs } = session;
   return (tool: string, args: unknown) => {
     check(isObject(args));
     const read = tool === "read_evidence";
-    if (read) check(issued && args.ref === ref && Object.keys(args).length === 1);
-    else check(tool === "get_context" && Object.keys(args).length === 0);
+    if (!read) check(tool === "get_context" && Object.keys(args).length === 0);
+    else check(typeof args.ref === "string" && refs.get(args.ref)?.topic === topic && Object.keys(args).length === 1);
+    const until = read ? refs.get(args.ref as string)!.until : performance.now() + 3_600_000;
     check(performance.now() < until && projectIdentity(root).session === session.identity, "session expired");
     const record = approved(db, topic, client, location, group);
     check(performance.now() < until && projectIdentity(root).session === session.identity, "session expired");
     if (!record || record.lock !== lock) {
-      issued = false;
+      for (const [ref, issued] of refs) if (issued.topic === topic) refs.delete(ref);
       check(!read, "unavailable evidence");
       return { topic, status: "unknown", use: "abstain" };
     }
-    issued = true;
+    const ref = read ? args.ref as string : randomUUID();
+    if (!read) {
+      refs.set(ref, { topic, until });
+      if (refs.size > 1024) refs.delete(refs.keys().next().value!);
+    }
     // Never delegate full record, raw search, or history access through a
     // quote-only configuration. Revalidate approval even for a previously issued ref.
     return read ? { ref, text: record.value.quote, source: record.value.source, next: null }

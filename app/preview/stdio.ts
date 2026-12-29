@@ -4,14 +4,49 @@ import { check, decode, isObject, snapshot } from "./records.ts";
 import { policy, session, tools } from "./access.ts";
 
 type Id = number | string | null;
-const version = "2025-11-25";
-const failure = (id: Id, code: number, message: string) => ({ jsonrpc: "2.0", id, error: { code, message } });
+const legacy = "2025-11-25";
+const modern = "2026-07-28";
+const key = "io.modelcontextprotocol/";
+const serverInfo = { name: "ownrecall", version: "0.1.0" };
+const failure = (id: Id, code: number, message: string, data?: object) =>
+  ({ jsonrpc: "2.0", id, error: { code, message, ...(data && { data }) } });
 
 type Tool = { name: string; description: string; inputSchema: unknown; annotations: unknown };
 type Call = (tool: string, args: unknown) => unknown;
 
 function handler(call: Call, advertised: readonly Tool[], instructions: string) {
   let state: "new" | "negotiated" | "ready" = "new";
+  function invoke(id: Id, params: Record<string, unknown>, ok: (result: object) => object) {
+    if (typeof params.name !== "string" || !advertised.some(t => t.name === params.name)) {
+      return failure(id, -32602, "Unknown tool");
+    }
+    try {
+      const answer = call(params.name, params.arguments ?? {});
+      return ok({ content: [{ type: "text", text: JSON.stringify(answer) }] });
+    } catch {
+      return ok({ isError: true, content: [{ type: "text", text: "Invalid or unavailable evidence request" }] });
+    }
+  }
+  // Each 2026-07-28 request names its own version. There is no session, and one
+  // process may serve several conversations, so this path never touches state.
+  function stateless(id: Id, method: string, params: Record<string, unknown>, meta: Record<string, unknown>) {
+    const requested = meta[key + "protocolVersion"];
+    if (typeof requested !== "string" || !isObject(meta[key + "clientCapabilities"])) {
+      return failure(id, -32602, "Invalid request metadata");
+    }
+    const supported = [modern, legacy];
+    if (requested !== modern) return failure(id, -32022, "Unsupported protocol version", { supported, requested });
+    const ok = (result: object) => ({ jsonrpc: "2.0", id,
+      result: { resultType: "complete", ...result, _meta: { [key + "serverInfo"]: serverInfo } } });
+    // An approval can end at any moment. Never let a client cache or share these.
+    const fresh = { ttlMs: 0, cacheScope: "private" };
+    if (method === "server/discover") {
+      return ok({ supportedVersions: supported, capabilities: { tools: {} }, instructions, ...fresh });
+    }
+    if (method === "tools/list") return ok({ tools: advertised, ...fresh });
+    if (method === "tools/call") return invoke(id, params, ok);
+    return failure(id, -32601, "Method not found");
+  }
   return (raw: Buffer) => {
     let input: unknown;
     try { input = JSON.parse(decode(raw)); }
@@ -27,29 +62,22 @@ function handler(call: Call, advertised: readonly Tool[], instructions: string) 
     if (typeof id !== "string" && !(typeof id === "number" && Number.isSafeInteger(id))) {
       return failure(null, -32600, "Invalid request");
     }
-    const ok = (result: unknown) => ({ jsonrpc: "2.0", id, result });
+    const ok = (result: object) => ({ jsonrpc: "2.0", id, result });
     if (!isObject(params)) return failure(id, -32602, "Invalid parameters");
+    const meta = params._meta;
+    if (isObject(meta) && Object.hasOwn(meta, key + "protocolVersion")) return stateless(id, method, params, meta);
     if (method === "ping") return ok({});
     if (method === "initialize" && state === "new") {
       if (typeof params.protocolVersion !== "string" || !isObject(params.capabilities) ||
           !isObject(params.clientInfo)) return failure(id, -32602, "Invalid initialization");
       state = "negotiated";
-      return ok({ protocolVersion: version, capabilities: { tools: {} },
-        serverInfo: { name: "ownrecall", version: "0.1.0" },
-        instructions });
+      return ok({ protocolVersion: legacy, capabilities: { tools: {} },
+        serverInfo, instructions });
     }
     if (state !== "ready") return failure(id, -32002, "Not initialized");
     if (method === "tools/list") return ok({ tools: advertised });
     if (method !== "tools/call") return failure(id, -32601, "Method not found");
-    if (typeof params.name !== "string" || !advertised.some(t => t.name === params.name)) {
-      return failure(id, -32602, "Unknown tool");
-    }
-    try {
-      const answer = call(params.name, params.arguments ?? {});
-      return ok({ content: [{ type: "text", text: JSON.stringify(answer) }] });
-    } catch {
-      return ok({ isError: true, content: [{ type: "text", text: "Invalid or unavailable evidence request" }] });
-    }
+    return invoke(id, params, ok);
   };
 }
 
