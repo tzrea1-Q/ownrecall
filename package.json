@@ -12,7 +12,7 @@
   "version": "0.1.0-alpha.1",
   "scripts": {
     "build": "python3 -I -B build.py",
-    "check": "node --test tests/quickstart.test.ts && python3 -B -m unittest discover -s tests -v",
+    "check": "node --test tests/quickstart.test.ts tests/mcp.test.ts && python3 -B -m unittest discover -s tests -v",
     "trial": "node scripts/try-alpha.mjs",
     "check:changes": "python3 -I -B scripts/check_changes.py"
   }
